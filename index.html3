@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thong68AI Review - Tạo Video 1 Chạm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #0b0f19; color: #f8fafc; }
+    .glass-card { background: rgba(30, 41, 59, 0.72); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+    .gradient-btn { background: linear-gradient(135deg, #f97316 0%, #ec4899 100%); }
+    .gemini-btn { background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%); }
+    .accent-orange { background-color: #ea6c34; }
+    @keyframes kenburns { 0% { transform: scale(1); } 100% { transform: scale(1.12); } }
+    .animate-kenburns { animation: kenburns 6s ease-in-out infinite alternate; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shadow-lg">68</div>
+      <div>
+        <h1 class="text-sm font-bold text-white leading-tight">Thong68AI Review</h1>
+        <p class="text-[11px] text-slate-400">Video 1 Chạm • Gemini & Flow</p>
+      </div>
+    </div>
+    <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-amber-400 flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> API / n8n
+    </button>
+  </header>
+
+  <!-- Tabs -->
+  <div class="px-4 pt-3">
+    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+      <button type="button" onclick="switchTab('single')" id="tab-single" class="py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow">Tạo Đơn</button>
+      <button type="button" onclick="switchTab('batch')" id="tab-batch" class="py-2 rounded-lg text-xs font-semibold text-slate-400">Hàng Loạt</button>
+      <button type="button" onclick="switchTab('history')" id="tab-history" class="py-2 rounded-lg text-xs font-semibold text-slate-400">Lịch Sử (<span id="hist-count">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: TẠO ĐƠN -->
+  <main id="view-single" class="px-4 pt-4 space-y-4">
+    <!-- 1. Mô tả sản phẩm & ảnh mô tả -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-orange-400">1. Mô tả sản phẩm</span>
+        <button type="button" onclick="fillSample()" class="text-[11px] text-sky-400 underline">Điền mẫu thử</button>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Mô tả sản phẩm *</label>
+        <textarea id="sp-desc" rows="3" placeholder="VD: Bột Dinh Dưỡng Royal Nutrition — bổ sung protein thực vật & vitamin, pha 30 giây, vị thanh dễ uống cho cả gia đình..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-orange-500 outline-none"></textarea>
+      </div>
+
+      <!-- Dán hoặc tải ảnh chụp mô tả sản phẩm để AI đọc -->
+      <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-300">📷 Dán hoặc tải ảnh chụp mô tả để AI đọc</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="pasteDescImage()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold">📋 Dán ảnh</button>
+            <label class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[11px] font-semibold cursor-pointer">
+              + Tải ảnh
+              <input id="desc-img-input" type="file" accept="image/*" class="hidden" onchange="handleDescImageUpload(event)">
+            </label>
+          </div>
+        </div>
+        <div id="desc-paste-zone" contenteditable="true" onpaste="handleDescPaste(event)" class="min-h-[38px] px-3 py-2 rounded-lg bg-slate-950/90 border border-dashed border-slate-700 text-xs text-slate-300 focus:border-amber-400 outline-none">
+          Chạm vào đây rồi bấm Dán (Paste) nếu bạn vừa chụp ảnh mô tả...
+        </div>
+        <div id="ocr-status" class="hidden text-[11px] text-amber-300 font-medium"></div>
+        <div id="desc-img-preview-wrap" class="hidden">
+          <img id="desc-img-preview" src="" alt="Ảnh mô tả sản phẩm" class="w-full max-h-44 object-contain rounded-lg border border-slate-700 bg-slate-950">
+          <button type="button" onclick="clearDescImage()" class="mt-1.5 text-[11px] text-rose-400 underline">Xóa ảnh mô tả</button>
+        </div>
+      </div>
+
+      <!-- THAY VỊ TRÍ HOOK 10S ĐẦU: GIỌNG NÓI, KHUNG HÌNH, ĐỘ DÀI CẢNH -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-700/90 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Giọng nói (giữ cố định mọi clip)</label>
+          <input id="voice-prompt" type="text" value="female, late 20s, warm, medium pace" placeholder="VD: female, late 20s, warm, medium pace" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none">
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-gender-female" onclick="setGender('female')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600">Giọng nữ</button>
+          <button type="button" id="btn-gender-male" onclick="setGender('male')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700">Giọng nam</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Giọng vùng miền (khóa trong mọi prompt)</label>
+          <div class="flex flex-wrap items-center gap-2 mb-2.5">
+            <button type="button" id="region-bac" onclick="setRegion('Miền Bắc')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-orange text-white">Miền Bắc</button>
+            <button type="button" id="region-trung" onclick="setRegion('Miền Trung')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-200 border border-slate-700">Miền Trung</button>
+            <button type="button" id="region-nam" onclick="setRegion('Miền Nam')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-200 border border-slate-700">Miền Nam</button>
+          </div>
+          <select id="voice-name" onchange="syncVoicePrompt()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+            <option value="Linh" selected>Linh</option>
+            <option value="Thảo">Thảo</option>
+            <option value="Ngọc">Ngọc</option>
+            <option value="Minh">Minh</option>
+            <option value="Huy">Huy</option>
+          </select>
+        </div>
+
+        <div>
+          <button type="button" onclick="previewVoice()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white flex items-center gap-1.5">
+            <span>▶</span> <span>Nghe thử</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Tỉ lệ khung hình</label>
+          <select id="aspect-ratio" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+            <option value="9:16" selected>9:16</option>
+            <option value="16:9">16:9</option>
+            <option value="1:1">1:1</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1.5">Độ dài mỗi cảnh (giây)</label>
+          <select id="scene-duration" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+            <option value="10" selected>10</option>
+            <option value="5">5</option>
+            <option value="8">8</option>
+            <option value="15">15</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CONTENT REVIEW TỪ MÔ TẢ -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-700/90 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <span>✨</span> <span>Content review từ mô tả</span>
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            Đưa ảnh hoặc nhập mô tả sản phẩm ở trên, ứng dụng sẽ viết sẵn kịch bản review để bạn chọn.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Số content</label>
+            <select id="content-count" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+              <option value="2" selected>2</option>
+              <option value="1">1</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Độ dài (giây)</label>
+            <select id="content-duration" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+              <option value="30" selected>30</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="45">45</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Hook</label>
+            <select id="hook-window" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none">
+              <option value="10s đầu" selected>10s đầu</option>
+              <option value="5s đầu">5s đầu</option>
+              <option value="3s đầu">3s đầu</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" onclick="generateContentOptions()" class="px-4 py-2.5 rounded-xl accent-orange hover:opacity-95 text-xs font-bold text-white shadow">
+            Viết content
+          </button>
+        </div>
+
+        <div id="content-options-list" class="space-y-2"></div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Điểm nổi bật / Công dụng chính</label>
+        <textarea id="sp-usp" rows="2" placeholder="Tự động cập nhật khi AI đọc ảnh mô tả, hoặc bạn tự nhập ý chính muốn nhấn mạnh..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:border-orange-500 outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- 2. KẾT NỐI GEMINI & FLOW -->
+    <section class="glass-card rounded-2xl p-4 space-y-3 border border-indigo-500/30">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">2. Kết nối nhanh Gemini & Flow</span>
+        <button type="button" onclick="previewPrompt()" class="text-[11px] text-slate-300 underline">Xem / Sửa Prompt</button>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">Tự động khóa giọng nói, vùng miền, khung hình & độ dài cảnh thành câu lệnh chuẩn và lưu vào bộ nhớ tạm để dán ngay.</p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="copyAndOpen('gemini')" class="col-span-2 gemini-btn py-3 px-3 rounded-xl font-bold text-xs text-white shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <span>✨ Copy Prompt & Mở Gemini</span>
+        </button>
+        <button type="button" onclick="copyAndOpen('flow')" class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-sky-300 flex items-center justify-center gap-1 active:scale-95 transition">
+          <span>🎬 Mở Flow</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Lời thoại & Media -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Lời thoại & Ảnh/Clip thật</span>
+        <button type="button" onclick="genScript()" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">⚡ Tự viết content</button>
+      </div>
+      <textarea id="sp-script" rows="3" placeholder="Bấm 'Viết content' ở trên để chọn 1 kịch bản, hoặc dán lời thoại từ Gemini vào đây..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs leading-relaxed text-white focus:border-emerald-500 outline-none"></textarea>
+
+      <div>
+        <label class="flex flex-col items-center justify-center w-full py-4 border-2 border-dashed border-slate-700 rounded-xl bg-slate-900/50 cursor-pointer hover:border-orange-500 transition">
+          <span class="text-xs font-semibold text-slate-200">+ Chọn ảnh / clip sản phẩm từ điện thoại</span>
+          <span class="text-[11px] text-slate-400 mt-0.5">Hỗ trợ chọn nhiều ảnh cùng lúc</span>
+          <input id="sp-files" type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleFiles(event)">
+        </label>
+        <div id="media-preview" class="grid grid-cols-4 gap-2 mt-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Nút xuất chính -->
+    <button type="button" onclick="startRender()" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm text-white shadow-xl shadow-orange-500/20 active:scale-98 transition">
+      🚀 XUẤT VIDEO REVIEW 1 CHẠM
+    </button>
+  </main>
+
+  <!-- TAB 2: HÀNG LOẠT -->
+  <main id="view-batch" class="hidden px-4 pt-4 space-y-4">
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Chạy hàng loạt nhiều sản phẩm</span>
+      <p class="text-xs text-slate-400">Nhập mỗi dòng 1 sản phẩm theo mẫu: <code class="text-amber-300">Mô tả sản phẩm | Hook mở đầu | Điểm nổi bật</code></p>
+      <textarea id="batch-input" rows="6" placeholder="Nước hoa vùng kín Dionel lưu hương 24h | Thơm quyến rũ suốt 24h | Lưu hương lâu, dịu nhẹ&#10;Bột dinh dưỡng Royal pha 30 giây | Bữa sáng đủ chất chỉ 30 giây | Đẹp da, khỏe dáng" class="w-full p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white outline-none"></textarea>
+      <button type="button" onclick="runBatch()" class="w-full py-3 rounded-xl gradient-btn font-bold text-xs text-white">⚡ Tạo Hàng Loạt & Đẩy Sang n8n</button>
+      <div id="batch-status" class="space-y-2 text-xs"></div>
+    </section>
+  </main>
+
+  <!-- TAB 3: LỊCH SỬ -->
+  <main id="view-history" class="hidden px-4 pt-4 space-y-3">
+    <div id="history-list" class="space-y-2.5"></div>
+  </main>
+
+  <!-- MODAL XEM / SỬA PROMPT -->
+  <div id="prompt-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Prompt chuẩn gửi Gemini / Flow</h3>
+        <button type="button" onclick="closeModal('prompt-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+      <textarea id="full-prompt-text" rows="9" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 leading-relaxed outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="copyOnlyPrompt()" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">📋 Chỉ Copy Prompt</button>
+        <button type="button" onclick="copyAndOpen('gemini')" class="py-2.5 rounded-xl gemini-btn text-xs font-bold text-white">✨ Copy & Mở Gemini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM TRƯỚC VIDEO -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col items-center justify-center p-4">
+    <div id="pv-frame" class="w-full max-w-[300px] aspect-[9/16] rounded-3xl overflow-hidden relative bg-slate-900 border-2 border-slate-700 shadow-2xl">
+      <img id="pv-img" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80" class="w-full h-full object-cover animate-kenburns">
+      <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80"></div>
+      <div class="absolute top-6 inset-x-3 bg-orange-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl text-center shadow-lg uppercase" id="pv-hook">HOOK MỞ ĐẦU</div>
+      <div class="absolute bottom-8 inset-x-3 bg-black/75 backdrop-blur-md text-amber-300 font-semibold text-xs px-3 py-2.5 rounded-xl text-center border border-white/10" id="pv-sub">Đang chạy phụ đề review...</div>
+    </div>
+    <div class="flex gap-3 mt-4 w-full max-w-[300px]">
+      <button type="button" onclick="closeModal('preview-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Đóng</button>
+      <button type="button" onclick="showToast('Đã lưu vào Lịch Sử! Gắn Webhook n8n để tải file .mp4 gốc.')" class="flex-1 py-2.5 rounded-xl gradient-btn text-xs font-bold text-white">Lưu Kết Quả</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT WEBHOOK N8N -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Kết nối Webhook n8n</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">Dán link Production Webhook từ n8n vào đây để xuất video tự động qua FFmpeg/Google Drive.</p>
+      <input id="webhook-url" type="url" placeholder="https://n8n-cua-ban.com/webhook/tao-video" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+      <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl gradient-btn text-xs font-bold text-white">Lưu Cấu Hình</button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    let uploadedImages = [];
+    let descImageDataUrl = '';
+    let ocrExtractedText = '';
+    let selectedGender = 'female';
+    let selectedRegion = 'Miền Bắc';
+    let historyItems = JSON.parse(localStorage.getItem('t68_history') || '[]');
+    document.getElementById('webhook-url').value = localStorage.getItem('t68_webhook') || '';
+    updateHistoryUI();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function switchTab(tab) {
+      ['single', 'batch', 'history'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById('tab-' + id);
+        btn.className = id === tab
+          ? 'py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-400';
+      });
+    }
+
+    function setGender(gender) {
+      selectedGender = gender;
+      const fBtn = document.getElementById('btn-gender-female');
+      const mBtn = document.getElementById('btn-gender-male');
+      if (gender === 'female') {
+        fBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600';
+        mBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700';
+      } else {
+        mBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600';
+        fBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700';
+      }
+      syncVoicePrompt();
+    }
+
+    function setRegion(region) {
+      selectedRegion = region;
+      const map = [
+        ['Miền Bắc', 'region-bac'],
+        ['Miền Trung', 'region-trung'],
+        ['Miền Nam', 'region-nam']
+      ];
+      map.forEach(([label, id]) => {
+        const el = document.getElementById(id);
+        el.className = label === region
+          ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-orange text-white'
+          : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-200 border border-slate-700';
+      });
+    }
+
+    function syncVoicePrompt() {
+      const promptEl = document.getElementById('voice-prompt');
+      const current = promptEl.value.trim();
+      if (selectedGender === 'male' && current.startsWith('female,')) {
+        promptEl.value = current.replace(/^female,/, 'male,');
+      } else if (selectedGender === 'female' && current.startsWith('male,')) {
+        promptEl.value = current.replace(/^male,/, 'female,');
+      }
+    }
+
+    function previewVoice() {
+      const voiceName = document.getElementById('voice-name').value;
+      const desc = document.getElementById('sp-desc').value.trim();
+      const sampleText = desc
+        ? `Chào bạn, mình là ${voiceName}, giọng ${selectedRegion}. ${desc.slice(0, 110)}`
+        : `Chào bạn, mình là ${voiceName}, giọng ${selectedRegion}. Nghe thử giọng đọc review sản phẩm 20 giây nhé!`;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(sampleText);
+        utter.lang = 'vi-VN';
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+        showToast(`Đang nghe thử giọng ${voiceName} (${selectedRegion})...`);
+      } else {
+        showToast(`Giọng ${voiceName} • ${selectedRegion} đã sẵn sàng`);
+      }
+    }
+
+    function fillSample() {
+      document.getElementById('sp-desc').value = 'Bột Dinh Dưỡng Royal Nutrition — bổ sung vitamin & protein thực vật, pha 30 giây, vị thanh ngọt tự nhiên, phù hợp cho người bận rộn và gia đình.';
+      document.getElementById('sp-usp').value = 'Bổ sung vitamin & protein thực vật, pha 30 giây, vị thanh ngọt tự nhiên';
+      generateContentOptions();
+      showToast('Đã điền mô tả mẫu!');
+    }
+
+    function buildContentVariants() {
+      const desc = document.getElementById('sp-desc').value.trim();
+      const ocr = ocrExtractedText.trim();
+      const usp = document.getElementById('sp-usp').value.trim();
+      const count = parseInt(document.getElementById('content-count').value || '2', 10);
+      const duration = document.getElementById('content-duration').value || '30';
+      const hookWindow = document.getElementById('hook-window').value || '10s đầu';
+      const voiceName = document.getElementById('voice-name').value;
+
+      const core = [desc, usp, ocr].filter(Boolean).join(' — ').replace(/\s+/g, ' ').trim() || 'sản phẩm review thực tế';
+      const shortCore = core.slice(0, 150);
+
+      const templates = [
+        `[${hookWindow} - Giữ chân] Đừng lướt qua nếu bạn chưa biết điều này về ${shortCore}! Mình đã trải nghiệm thực tế và thấy điểm ăn tiền nhất là dùng rất tiện, hiệu quả rõ rệt trong nhịp ${duration}s. Ai đang quan tâm bấm xem ngay giỏ hàng góc trái nhé!`,
+        `[${hookWindow} - Kể chuyện] Thật sự biết tới ${shortCore} sớm hơn thì đã đỡ mất công tìm hiểu bao nhiêu rồi. Từ lúc áp dụng hằng ngày, mọi thứ gọn gàng và dễ thấy kết quả hơn hẳn. Chốt đơn sớm để nhận ưu đãi tốt nhất nha!`,
+        `[${hookWindow} - So sánh nhanh] Cùng một nhu cầu nhưng cách chọn sẽ quyết định kết quả: ${shortCore}. Với giọng review ${voiceName} (${selectedRegion}), mình tóm gọn điểm đáng giá nhất trong ${duration} giây để bạn dễ quyết định trước khi đặt hàng.`,
+        `[${hookWindow} - Cảnh báo/Mẹo] 3 điều cần nắm trước khi chọn ${shortCore}. Dùng đúng cách sẽ tối ưu hiệu quả nhanh hơn nhiều. Lưu lại video hoặc bấm vào giỏ hàng xem chi tiết ngay hôm nay nhé!`,
+        `[${hookWindow} - Tổng kết nhanh] Review nhanh ${duration} giây cho ${shortCore}. Nếu bạn đang tìm một lựa chọn thực tế, dễ dùng và đáng tiền thì đây là gợi ý rất đáng cân nhắc. Bấm giỏ hàng tham khảo ngay!`
+      ];
+
+      return Array.from({ length: count }, (_, idx) => templates[idx % templates.length]);
+    }
+
+    function generateContentOptions() {
+      const variants = buildContentVariants();
+      const listEl = document.getElementById('content-options-list');
+      listEl.innerHTML = variants.map((txt, idx) => `
+        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-orange-400">Phương án #${idx + 1}</span>
+            <button type="button" onclick="selectContentOption(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
+              Chọn kịch bản này
+            </button>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed" id="opt-text-${idx}">${txt}</p>
+        </div>
+      `).join('');
+
+      if (!document.getElementById('sp-script').value.trim() && variants[0]) {
+        document.getElementById('sp-script').value = variants[0];
+      }
+      showToast(`Đã tạo ${variants.length} phương án content!`);
+    }
+
+    function selectContentOption(idx) {
+      const el = document.getElementById('opt-text-' + idx);
+      if (el) {
+        document.getElementById('sp-script').value = el.textContent.trim();
+        showToast(`Đã chọn Phương án #${idx + 1} vào ô lời thoại!`);
+      }
+    }
+
+    function genScript() {
+      const variants = buildContentVariants();
+      document.getElementById('sp-script').value = variants[0] || '';
+      if (!document.getElementById('content-options-list').innerHTML.
