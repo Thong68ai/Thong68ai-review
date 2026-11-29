@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thong68AI Review - Tạo Video 1 Chạm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #0b0f19; color: #f8fafc; }
+    .glass-card { background: rgba(24, 28, 36, 0.92); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .gradient-btn { background: linear-gradient(135deg, #f97316 0%, #ec4899 100%); }
+    .gemini-btn { background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%); }
+    .accent-orange { background-color: #ea6c34; }
+    @keyframes kenburns { 0% { transform: scale(1); } 100% { transform: scale(1.12); } }
+    .animate-kenburns { animation: kenburns 6s ease-in-out infinite alternate; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card backdrop-blur-md px-3.5 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shadow-lg shrink-0">68</div>
+      <div class="truncate">
+        <h1 class="text-sm font-bold text-white leading-tight truncate">Thong68AI Review</h1>
+        <p class="text-[11px] text-slate-400 truncate" id="member-role-badge">Chủ sở hữu • Chuẩn Tool & n8n</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-xs font-semibold text-indigo-200">
+        Chia sẻ
+      </button>
+      <button type="button" onclick="openSettings()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-amber-400 flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> API/n8n
+      </button>
+    </div>
+  </header>
+
+  <!-- Khung khóa truy cập nếu là thành viên được chia sẻ nhưng chưa xác nhận tài khoản Gemini -->
+  <div id="gemini-gate-banner" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-indigo-950/80 border border-indigo-400/40 space-y-2.5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="text-xs font-bold text-indigo-200">Yêu cầu tài khoản Gemini để sử dụng</p>
+        <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
+          Bạn đang truy cập theo quyền thành viên được cấp. Vui lòng đăng nhập tài khoản Gemini rồi bấm xác nhận để mở khóa công cụ.
+        </p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="openGeminiLogin()" class="px-3 py-1.5 rounded-xl gemini-btn text-xs font-bold text-white">
+        Mở trang Gemini
+      </button>
+      <button type="button" onclick="confirmMemberGeminiAccount()" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-200">
+        Tôi đã có & đăng nhập Gemini
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="px-4 pt-3">
+    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
+      <button type="button" onclick="switchTab('single')" id="tab-single" class="py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow">Tạo Đơn</button>
+      <button type="button" onclick="switchTab('batch')" id="tab-batch" class="py-2 rounded-lg text-xs font-semibold text-slate-400">Hàng Loạt</button>
+      <button type="button" onclick="switchTab('history')" id="tab-history" class="py-2 rounded-lg text-xs font-semibold text-slate-400">Lịch Sử (<span id="hist-count">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: TẠO ĐƠN -->
+  <main id="view-single" class="px-4 pt-4 space-y-3.5">
+    <!-- 1. Mô tả sản phẩm, Giọng nói & Content -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-orange-400">1. Mô tả, Giọng & Content</span>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="resetForNewProduct(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-bold text-emerald-300">
+            + Sản phẩm mới
+          </button>
+          <button type="button" onclick="fillSample()" class="text-[11px] text-sky-400 underline">Điền mẫu</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Mô tả chi tiết & cách dùng sản phẩm *</label>
+        <textarea id="sp-desc" rows="2" oninput="onDescriptionChanged()" placeholder="Nhập tên, đặc điểm & cách dùng sản phẩm (đổi sang sản phẩm khác sẽ tự tách & làm mới dữ liệu cũ)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none"></textarea>
+      </div>
+
+      <!-- Dán hoặc tải ảnh chụp mô tả để AI đọc -->
+      <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-300">📷 Dán / tải ảnh mô tả</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="pasteDescImage()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold">📋 Dán ảnh</button>
+            <label class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[11px] font-semibold cursor-pointer">
+              + Tải ảnh
+              <input id="desc-img-input" type="file" accept="image/*" class="hidden" onchange="handleDescImageUpload(event)">
+            </label>
+          </div>
+        </div>
+        <div id="desc-paste-zone" contenteditable="true" data-placeholder="Chạm giữ rồi Dán (Paste) ảnh mô tả tại đây nếu cần..." onfocus="onPasteZoneFocus()" onblur="onPasteZoneBlur()" onpaste="handleDescPaste(event)" class="px-3 py-2 rounded-lg bg-slate-900 border border-dashed border-slate-700 text-[11px] text-slate-400 focus:border-amber-400 outline-none">Chạm giữ rồi Dán (Paste) ảnh mô tả tại đây nếu cần...</div>
+        <div id="ocr-status" class="hidden text-[11px] text-amber-300 font-medium leading-relaxed"></div>
+        <div id="desc-img-preview-wrap" class="hidden">
+          <img id="desc-img-preview" src="" alt="Ảnh mô tả sản phẩm" class="w-full max-h-36 object-contain rounded-lg border border-slate-700 bg-slate-950">
+          <button type="button" onclick="clearDescImage(true)" class="mt-1 text-[11px] text-rose-400 underline">Xóa ảnh mô tả</button>
+        </div>
+      </div>
+
+      <!-- Giọng nói, Vùng miền, Khung hình -->
+      <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Giọng nói</label>
+          <input id="voice-prompt" type="text" value="giọng nói chuẩn tiếng Việt Nam." oninput="syncAllOutputs()" placeholder="giọng nói chuẩn tiếng Việt Nam." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none">
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-gender-female" onclick="setGender('female')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600">Giọng nữ</button>
+          <button type="button" id="btn-gender-male" onclick="setGender('male')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700">Giọng nam</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-200 mb-1">Giọng vùng miền</label>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <button type="button" id="region-bac" onclick="setRegion('Miền Bắc')" class="px-3 py-1.5 rounded-xl text-xs font-semibold accent-orange text-white">Miền Bắc</button>
+            <button type="button" id="region-trung" onclick="setRegion('Miền Trung')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700">Miền Trung</button>
+            <button type="button" id="region-nam" onclick="setRegion('Miền Nam')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700">Miền Nam</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="voice-name" onchange="syncVoicePrompt()" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              <option value="Linh" selected>Linh</option>
+              <option value="Thảo">Thảo</option>
+              <option value="Ngọc">Ngọc</option>
+              <option value="Minh">Minh</option>
+              <option value="Huy">Huy</option>
+            </select>
+            <button type="button" onclick="previewVoice()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white shrink-0">
+              ▶ Nghe thử
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-200 mb-1">Tỉ lệ khung hình</label>
+            <select id="aspect-ratio" onchange="syncAllOutputs()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              <option value="9:16" selected>9:16</option>
+              <option value="16:9">16:9</option>
+              <option value="1:1">1:1</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-200 mb-1">Nhịp cảnh & Lời thoại</label>
+            <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-semibold text-amber-300">
+              10s/cảnh • Đồng bộ CTA mua hàng
+            </div>
+            <input id="scene-duration" type="hidden" value="10">
+          </div>
+        </div>
+      </div>
+
+      <!-- Content review từ mô tả -->
+      <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
+              <span>✨</span> <span>Content review theo thời lượng</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+              Định vị 12 ngành chuẩn xác • Mỗi phương án khác góc nhìn, không lặp câu • Đồng bộ CTA mua hàng.
+            </p>
+          </div>
+          <span id="detected-niche-badge" class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">
+            Chờ mô tả mới
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Số content</label>
+            <select id="content-count" onchange="onAutoConfigChange()" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              <option value="2" selected>2</option>
+              <option value="1">1</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Độ dài video (giây)</label>
+            <select id="content-duration" onchange="onDurationSelectChange()" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              <option value="10">10s (1 cảnh)</option>
+              <option value="20" selected>20s (2 cảnh)</option>
+              <option value="30">30s (3 cảnh)</option>
+              <option value="40">40s (4 cảnh)</option>
+              <option value="50">50s (5 cảnh)</option>
+              <option value="60">60s (6 cảnh)</option>
+              <option value="75">75s (8 cảnh)</option>
+              <option value="90">90s (9 cảnh)</option>
+              <option value="120">120s (12 cảnh)</option>
+              <option value="custom">Tùy chỉnh giây...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-300 mb-1">Trần lời thoại</label>
+            <select id="max-dialogue-words" onchange="onAutoConfigChange()" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+              <option value="80" selected>Tối đa 80 từ</option>
+              <option value="75">Tối đa 75 từ</option>
+              <option value="70">Tối đa 70 từ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ô nhập số giây tùy chỉnh khi chọn "Tùy chỉnh giây..." -->
+        <div id="custom-duration-wrap" class="hidden p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/30 flex items-center gap-2">
+          <label for="custom-duration-input" class="text-[11px] font-semibold text-amber-300 shrink-0">Số giây tùy chỉnh (10–600s):</label>
+          <input id="custom-duration-input" type="number" min="10" max="600" step="5" value="60" oninput="onCustomDurationInput()" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white outline-none">
+          <span id="custom-duration-hint" class="text-[11px] text-slate-400">~6 cảnh</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="generateContentOptions(true)" class="px-4 py-2 rounded-xl accent-orange hover:opacity-95 text-xs font-bold text-white shadow">
+            Viết lại content
+          </button>
+          <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
+            ⚡ Chia cảnh & dựng prompt
+          </button>
+        </div>
+
+        <div id="content-options-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Lời thoại tổng hợp + Kho mẫu lời thoại triệu view đa ngành -->
+      <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-xs font-semibold text-slate-200">Lời thoại tổng hợp (<span id="script-stats">0 từ</span>)</label>
+          <button type="button" onclick="cycleViralScriptTemplate()" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold">
+            🎲 Đổi mẫu khác
+          </button>
+        </div>
+
+        <select id="viral-script-domain" onchange="applySelectedViralTemplate(true)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200 outline-none">
+          <option value="auto" selected>Tự động định vị ngành sản phẩm (Khuyên dùng)</option>
+          <option value="fashion">1. Thời trang (áo, quần, váy, giày dép, phom dáng & phối đồ)</option>
+          <option value="accessories">2. Phụ kiện (kính mắt, túi xách, ví, thắt lưng, mũ, trang sức, đồng hồ)</option>
+          <option value="electronics">3. Điện tử & Công nghệ (loa, tai nghe, sạc, camera, đèn LED, thiết bị số)</option>
+          <option value="food">4. Đồ ăn & Đồ uống (món ăn, đồ uống, gia vị, snack, trà, cà phê)</option>
+          <option value="nutrition">5. Dinh dưỡng (bột dinh dưỡng, sữa hạt, protein, ngũ cốc, bổ sung dưỡng chất)</option>
+          <option value="health">6. Sức khỏe (chăm sóc sức khỏe, hỗ trợ thể lực, giấc ngủ, thư giãn, bảo vệ cơ thể)</option>
+          <option value="beauty">7. Mỹ phẩm (nước hoa, chăm sóc da, hương thơm, trang điểm, làm sạch, dưỡng thể)</option>
+          <option value="household">8. Đồ gia dụng (nồi, chảo, máy xay, quạt, thiết bị bếp & vệ sinh gia đình)</option>
+          <option value="home">9. Nhà cửa & Đời sống (nội thất gọn, kệ, hộp lưu trữ, đèn trang trí, sắp xếp nhà)</option>
+          <option value="agriculture">10. Nông nghiệp & Cây cối (cây trồng, hoa kiểng, đất, phân bón, chăm sóc vườn)</option>
+          <option value="toys">11. Đồ chơi & Giải trí (đồ chơi trẻ em, lắp ráp, mô hình, vận động, trí tuệ)</option>
+        </select>
+
+        <textarea id="sp-script" rows="5" oninput="onScriptManualEdit()" placeholder="Content review đã viết sẽ tự đưa vào đây để chia thành các cảnh..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs leading-relaxed text-white focus:border-emerald-500 outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- 2. NHÂN VẬT -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-bold text-white">2. Nhân vật</span>
+        <button type="button" onclick="addCharacter()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white">
+          + Thêm
+        </button>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+        <span class="block text-[11px] font-semibold text-amber-300">Chế độ ảnh tham chiếu nhân vật</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="ref-mode-single" onclick="setRefImageMode('single')" class="py-2 px-2.5 rounded-xl text-xs font-semibold accent-orange text-white">
+            Dùng 1 ảnh cố định
+          </button>
+          <button type="button" id="ref-mode-auto" onclick="setRefImageMode('auto')" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700">
+            Chuyển cảnh tự động
+          </button>
+        </div>
+      </div>
+
+      <div id="characters-list" class="space-y-2.5">
+        <p id="characters-empty" class="text-xs text-slate-400 py-1">Chưa có nhân vật.</p>
+      </div>
+    </section>
+
+    <!-- 3. CÁC CẢNH (CHIA TRỰC TIẾP TỪ CONTENT ĐÃ VIẾT) -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-sm font-bold text-white">3. Các cảnh</span>
+          <p class="text-[11px] text-slate-400">Chia đồng bộ từ content • Giữ đủ CTA mua hàng</p>
+        </div>
+        <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-amber-300 shrink-0">
+          Chia lại từ content
+        </button>
+      </div>
+
+      <div id="scenes-list" class="space-y-2.5">
+        <p id="scenes-empty" class="text-xs text-slate-400 py-1">Đang tự động chia cảnh từ content...</p>
+      </div>
+    </section>
+
+    <!-- 4. PROMPT ĐẦU RA (THEO ĐÚNG TOOL • GIỮ TRỌN LỜI THOẠI CẢNH) -->
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-sm font-bold text-white">4. Prompt đầu ra</span>
+          <p class="text-[11px] text-emerald-400">Prompt không giới hạn từ • Nối tiếp lời thoại đồng nhất</p>
+        </div>
+        <button type="button" onclick="copyAllScenePrompts()" class="px-3.5 py-1.5 rounded-xl accent-orange hover:opacity-95 text-xs font-bold text-white shadow">
+          Sao chép tất cả
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-slate-300 mb-1">Cấu trúc câu lệnh theo tool tạo video</label>
+        <select id="video-tool-target" onchange="syncAllOutputs()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-sky-300 font-semibold outline-none">
+          <option value="flow" selected>Google Flow / Veo (Camera + Hành động khớp lời nói + Giữ nguyên SP)</option>
+          <option value="kling">Kling / Runway (Motion & Lip-sync + Giữ nguyên kích thước & chi tiết SP)</option>
+          <option value="storyboard">Kịch bản cảnh quay & Lồng tiếng (Dựng cảnh + CTA xem/thử/mua)</option>
+        </select>
+      </div>
+
+      <div id="scene-prompts-list" class="space-y-2.5">
+        <p id="prompts-empty" class="text-xs text-slate-400 py-1">Đang dựng prompt đầu ra theo từng cảnh...</p>
+      </div>
+    </section>
+
+    <!-- 5. KẾT NỐI FLOW & XUẤT VIDEO -->
+    <section class="glass-card rounded-2xl p-4 space-y-3 border border-indigo-500/30">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">5. Kết nối Flow & n8n</span>
+        <button type="button" onclick="previewPrompt()" class="text-[11px] text-slate-300 underline">Xem toàn bộ</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="copyAndOpen('gemini')" class="col-span-2 gemini-btn py-3 px-3 rounded-xl font-bold text-xs text-white shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <span>✨ Copy Prompt & Mở Gemini</span>
+        </button>
+        <button type="button" onclick="copyAndOpen('flow')" class="py-3 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-sky-300 flex items-center justify-center gap-1 active:scale-95 transition">
+          <span>🎬 Mở Flow</span>
+        </button>
+      </div>
+      <button type="button" onclick="startRender()" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm text-white shadow-xl shadow-orange-500/20 active:scale-98 transition">
+        🚀 XUẤT VIDEO / RENDER TỪNG CẢNH (N8N)
+      </button>
+    </section>
+  </main>
+
+  <!-- TAB 2: HÀNG LOẠT -->
+  <main id="view-batch" class="hidden px-4 pt-4 space-y-4">
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Chạy hàng loạt nhiều sản phẩm</span>
+      <p class="text-xs text-slate-400">Nhập mỗi dòng 1 sản phẩm theo mẫu: <code class="text-amber-300">Mô tả & cách dùng | Hook mở đầu | Điểm nổi bật</code></p>
+      <textarea id="batch-input" rows="6" placeholder="Nhập mỗi dòng 1 mặt hàng khác nhau để chạy hàng loạt..." class="w-full p-3 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-white outline-none"></textarea>
+      <button type="button" onclick="runBatch()" class="w-full py-3 rounded-xl gradient-btn font-bold text-xs text-white">⚡ Tạo Hàng Loạt & Đẩy Sang n8n</button>
+      <div id="batch-status" class="space-y-2 text-xs"></div>
+    </section>
+  </main>
+
+  <!-- TAB 3: LỊCH SỬ -->
+  <main id="view-history" class="hidden px-4 pt-4 space-y-3">
+    <div id="history-list" class="space-y-2.5"></div>
+  </main>
+
+  <!-- MODAL CHIA SẺ THÀNH VIÊN & YÊU CẦU TÀI KHOẢN GEMINI -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Chia sẻ thành viên & Tài khoản Gemini</h3>
+        <button type="button" onclick="closeModal('share-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+        <label class="flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer">
+          <input id="require-gemini-checkbox" type="checkbox" checked onchange="saveShareConfig()" class="rounded accent-orange-500">
+          <span>Bắt buộc thành viên được cấp có tài khoản Gemini mới dùng được</span>
+        </label>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Chỉ thành viên có trong danh sách cấp quyền và xác nhận có tài khoản Gemini mới thao tác được trên link chia sẻ.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-[11px] font-semibold text-slate-300">Cấp quyền cho thành viên mới (Email hoặc Tên/Mã)</label>
+        <div class="flex gap-2">
+          <input id="new-member-input" type="text" placeholder="VD: thanhvien@gmail.com hoặc Minh_01" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+          <button type="button" onclick="addAllowedMember()" class="px-3.5 py-2 rounded-xl accent-orange text-xs font-bold text-white shrink-0">Cấp quyền</button>
+        </div>
+      </div>
+
+      <div id="allowed-members-list" class="space-y-1.5"></div>
+
+      <div class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-2">
+        <span class="block text-[11px] font-semibold text-indigo-200">Link chia sẻ cho thành viên</span>
+        <input id="share-link-output" type="text" readonly class="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-300 outline-none">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyShareLink()" class="py-2 rounded-xl bg-slate-800 text-xs font-bold text-white">Copy link chia sẻ</button>
+          <button type="button" onclick="switchToOwnerMode()" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-xs font-bold text-emerald-300">Chế độ Chủ sở hữu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM / SỬA PROMPT -->
+  <div id="prompt-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Prompt đầu ra & fullVoiceover</h3>
+        <button type="button" onclick="closeModal('prompt-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+      <textarea id="full-prompt-text" rows="10" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 leading-relaxed outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="copyAllScenePrompts()" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">📋 Sao chép tất cả</button>
+        <button type="button" onclick="copyAndOpen('flow')" class="py-2.5 rounded-xl gradient-btn text-xs font-bold text-white">🎬 Copy & Mở Flow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM TRƯỚC VIDEO -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col items-center justify-center p-4">
+    <div id="pv-frame" class="w-full max-w-[300px] aspect-[9/16] rounded-3xl overflow-hidden relative bg-slate-900 border-2 border-slate-700 shadow-2xl">
+      <img id="pv-img" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80" class="w-full h-full object-cover animate-kenburns">
+      <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80"></div>
+      <div class="absolute top-6 inset-x-3 bg-orange-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl text-center shadow-lg uppercase" id="pv-hook">HOOK MỞ ĐẦU</div>
+      <div class="absolute bottom-8 inset-x-3 bg-black/75 backdrop-blur-md text-amber-300 font-semibold text-xs px-3 py-2.5 rounded-xl text-center border border-white/10" id="pv-sub">Đang chạy phụ đề review...</div>
+    </div>
+    <div class="flex gap-3 mt-4 w-full max-w-[300px]">
+      <button type="button" onclick="closeModal('preview-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Đóng</button>
+      <button type="button" onclick="showToast('Đã lưu vào Lịch Sử & xuất fullVoiceover + từng cảnh sang n8n!')" class="flex-1 py-2.5 rounded-xl gradient-btn text-xs font-bold text-white">Lưu Kết Quả</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT WEBHOOK N8N -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Kết nối Webhook n8n</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">API Key Gemini được đặt trong workflow n8n để giấu key. App tự động gửi ảnh tới n8n khi dán/tải ảnh và xuất kèm <b class="text-emerald-300">fullVoiceover</b>.</p>
+      <div>
+        <label class="block text-[11px] text-slate-300 mb-1">Webhook n8n URL</label>
+        <input id="webhook-url" type="url" placeholder="https://n8n-cua-ban.com/webhook/tao-video" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+      </div>
+      <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl gradient-btn text-xs font-bold text-white">Lưu Cấu Hình</button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    const PASTE_PLACEHOLDER = 'Chạm giữ rồi Dán (Paste) ảnh mô tả tại đây nếu cần...';
+    const INTERNAL_CONTENT_RULE = 'Dựa vào nội dung mô tả sản phẩm trên ảnh: hãy tạo cho tôi (số content) content review sản phẩm trên dài khoảng (độ dài video) giây. Có hook 10 giây đầu.';
+    const SCENE_SEC = 10;
+    const WORDS_PER_SECOND = 3.0;
+    const MAX_WORDS_PER_SCENE_10S = 30;
+
+    const PERFUME_SIGNAL_REGEX = /\b(nước\s*hoa|perfume|eau\s*de\s*parfum|eau\s*de\s*toilette|\bedp\b|\bedt\b|tầng\s*hương|lưu\s*hương|tỏa\s*hương|toả\s*hương|hương\s*đầu|hương\s*giữa|hương\s*cuối|xịt\s*thơm|chai\s*xịt|bám\s*mùi|thơm\s*lâu)\b/i;
+    const EXPLICIT_FOOD_REGEX = /\b(đồ\s*ăn|đồ\s*uống|thức\s*ăn|thức\s*uống|bữa\s*ăn|ăn\s*vặt|gia\s*vị|nước\s*chấm|nấu\s*ăn|pha\s*chế|trà|cà\s*phê|bánh|kẹo|snack)\b/i;
+
+    const NICHE_CATALOG = {
+      fashion: {
+        key: 'fashion',
+        label: 'Thời trang',
+        defaultDetails: 'phom dáng gọn gàng, chất vải mềm thoáng và dễ phối đồ',
+        defaultUsage: 'mặc đi làm, đi chơi hoặc dạo phố và gấp gọn cất tủ',
+        defaultValue: 'dáng mặc gọn gàng và thoải mái suốt cả ngày',
+        hooks: [
+          'Lên dáng với {name} xem có gọn người và dễ phối đồ không nhé.',
+          'Đang tìm item {name} mặc đi làm lẫn đi chơi thì xem ngay cùng mình.',
+          'Cầm trực tiếp {name} thấy chất vải khá nhẹ, xem nhanh cảm nhận nhé.',
+          'Ai mê phong cách {name} gọn gàng, dễ mix đồ thì lướt xem ngay nhé.',
+          'Review nhanh {name} cho tủ đồ hằng ngày thêm nhiều lựa chọn.'
+        ]
+      },
+      accessories: {
+        key: 'accessories',
+        label: 'Phụ kiện',
+        defaultDetails: 'thiết kế gọn nhẹ, chất liệu bền chắc và dễ kết hợp trang phục',
+        defaultUsage: 'đeo hoặc mang theo khi đi làm, lái xe hay dạo phố rồi cất gọn',
+        defaultValue: 'tạo điểm nhấn gọn gàng và tiện lợi khi di chuyển',
+        hooks: [
+          'Đeo thử {name} thấy gọn nhẹ và sáng dáng, xem nhanh cùng mình nhé.',
+          'Đang tìm mẫu {name} dễ phối đồ mà dùng bền thì xem ngay nhé.',
+          'Cầm trên tay {name} thấy chi tiết khá chỉn chu, review nhanh cho bạn.',
+          'Ai cần phụ kiện {name} gọn gàng cho ngày đi làm, đi chơi thì xem nhé.',
+          'Xem nhanh {name} trước khi chọn thêm điểm nhấn cho set đồ hằng ngày.'
+        ]
+      },
+      electronics: {
+        key: 'electronics',
+        label: 'Điện tử & Công nghệ',
+        defaultDetails: 'thiết kế gọn nhẹ, thao tác nhanh và tín hiệu ổn định',
+        defaultUsage: 'kết nối hoặc bật dùng hằng ngày và cất nơi khô ráo',
+        defaultValue: 'thao tác nhanh gọn và hỗ trợ công việc, giải trí tiện hơn',
+        hooks: [
+          'Cầm trên tay {name} thấy gọn nhẹ, test nhanh trải nghiệm dùng thực tế nhé.',
+          'Đang tìm thiết bị {name} dễ kết nối, dùng ổn định thì xem ngay nhé.',
+          'Kiểm tra nhanh {name} xem độ tiện lợi khi mang theo có hợp nhu cầu không.',
+          'Ai cần {name} nhỏ gọn, thao tác mượt mỗi ngày thì xem thử cùng mình.',
+          'Đánh giá nhanh {name} cho nhu cầu dùng thực tế hằng ngày.'
+        ]
+      },
+      food: {
+        key: 'food',
+        label: 'Đồ ăn & Đồ uống',
+        defaultDetails: 'hương vị vừa miệng, nguyên liệu rõ ràng và dễ thưởng thức',
+        defaultUsage: 'mở dùng trực tiếp hoặc pha chế nhanh rồi bảo quản kín sau khi mở',
+        defaultValue: 'đổi vị ngon miệng và tiện lợi cho bữa ăn, thức uống hằng ngày',
+        hooks: [
+          'Thử nhanh {name} xem hương vị có hợp khẩu vị dùng hằng ngày không nhé.',
+          'Đang tìm món {name} tiện lợi cho những lúc thèm ăn vặt hay giải khát thì xem ngay.',
+          'Pha thử {name} xem mùi vị và độ dễ uống có đúng gu không.',
+          'Ai mê {name} vị ngon, dễ dùng thì lướt xem cảm nhận nhanh nhé.',
+          'Review nhanh {name} cho ngày cần món ăn thức uống gọn nhẹ.'
+        ]
+      },
+      nutrition: {
+        key: 'nutrition',
+        label: 'Dinh dưỡng',
+        defaultDetails: 'thành phần bổ sung dưỡng chất cân đối, dễ hòa tan và dễ dùng',
+        defaultUsage: 'pha hoặc dùng đúng lượng hằng ngày theo hướng dẫn và đậy kín nắp',
+        defaultValue: 'bổ sung dinh dưỡng gọn nhẹ cho nhịp sống bận rộn mỗi ngày',
+        hooks: [
+          'Thử nhanh {name} xem có dễ pha và dễ dùng mỗi ngày không nhé.',
+          'Đang tìm {name} bổ sung dinh dưỡng gọn nhẹ cho ngày bận rộn thì xem ngay.',
+          'Pha thử {name} xem độ mịn và hương vị có dễ uống không.',
+          'Ai cần bổ sung {name} đều đặn mỗi ngày thì xem nhanh cùng mình nhé.',
+          'Cảm nhận thực tế khi dùng {name} cho bữa phụ nhanh gọn.'
+        ]
+      },
+      health: {
+        key: 'health',
+        label: 'Sức khỏe',
+        defaultDetails: 'thiết kế hỗ trợ chăm sóc cơ thể êm ái, an toàn và dễ áp dụng',
+        defaultUsage: 'dùng đều đặn hằng ngày theo hướng dẫn và giữ nơi thoáng sạch',
+        defaultValue: 'chăm sóc và nâng đỡ cơ thể nhẹ nhàng hơn mỗi ngày',
+        hooks: [
+          'Trải nghiệm nhanh {name} xem hỗ trợ chăm sóc sức khỏe hằng ngày thế nào nhé.',
+          'Đang tìm {name} dùng nhẹ nhàng, dễ duy trì mỗi ngày thì xem ngay nhé.',
+          'Dùng thử {name} xem cảm giác thực tế có êm và dễ chịu không.',
+          'Ai quan tâm chăm sóc sức khỏe với {name} thì xem nhanh cùng mình.',
+          'Góc nhìn thực tế về {name} cho thói quen chăm sóc cơ thể mỗi ngày.'
+        ]
+      },
+      beauty: {
+        key: 'beauty',
+        label: 'Mỹ phẩm',
+        defaultDetails: 'tầng hương hài hòa, lưu hương dễ chịu và tỏa hương vừa vặn',
+        defaultUsage: 'xịt hoặc thoa lượng vừa đủ lên cổ tay, sau tai hay quần áo và đậy kín nắp',
+        defaultValue: 'giữ hương thơm tinh tế và giúp tự tin hơn suốt ngày dài',
+        hooks: [
+          'Xịt thử {name} xem tầng hương và độ lưu hương thực tế ra sao nhé.',
+          'Đang tìm mùi hương {name} dễ dùng hằng ngày thì xem nhanh cùng mình nhé.',
+          'Test nhanh {name} xem hương đầu đến hương cuối có hợp gu không.',
+          'Ai thích hương thơm {name} nhẹ nhàng, cuốn hút thì lướt xem cảm nhận nhé.',
+          'Review nhanh {name} cho những ngày muốn thêm nét hương tinh tế.'
+        ]
+      },
+      household: {
+        key: 'household',
+        label: 'Đồ gia dụng',
+        defaultDetails: 'cấu tạo chắc chắn, thao tác đơn giản và dễ vệ sinh sau khi dùng',
+        defaultUsage: 'vận hành đúng hướng dẫn, vệ sinh sạch sẽ và cất nơi khô ráo',
+        defaultValue: 'việc nhà và nấu nướng trở nên nhanh gọn, nhàn tay hơn',
+        hooks: [
+          'Thử thực tế {name} xem thao tác dùng trong nhà có gọn nhẹ không nhé.',
+          'Đang cần món gia dụng {name} dễ dùng, dễ vệ sinh thì xem ngay nhé.',
+          'Kiểm tra nhanh {name} xem độ tiện lợi khi dùng hằng ngày ra sao.',
+          'Ai muốn việc nhà với {name} gọn gàng hơn thì xem thử cùng mình.',
+          'Trải nghiệm thực tế {name} cho căn bếp và gia đình mỗi ngày.'
+        ]
+      },
+      home: {
+        key: 'home',
+        label: 'Nhà cửa & Đời sống',
+        defaultDetails: 'kiểu dáng gọn gàng, tối ưu không gian và dễ sắp xếp',
+        defaultUsage: 'đặt gọn vào vị trí cần dùng hoặc lắp đặt đơn giản và lau chùi nhẹ',
+        defaultValue: 'không gian sống ngăn nắp, sáng sủa và dễ chịu hơn',
+        hooks: [
+          'Đặt thử {name} vào góc nhà xem có gọn gàng và đẹp mắt không nhé.',
+          'Đang muốn sắp xếp lại không gian với {name} thì xem ngay cùng mình.',
+          'Xem nhanh {name} xem cách bày trí và cất đồ có tiện không.',
+          'Ai thích nhà cửa {name} gọn gàng, ngăn nắp thì xem thử ngay nhé.',
+          'Gợi ý dùng {name} giúp không gian sống thêm tinh tế mỗi ngày.'
+        ]
+      },
+      agriculture: {
+        key: 'agriculture',
+        label: 'Nông nghiệp & Cây cối',
+        defaultDetails: 'thành phần phù hợp chăm sóc cây trồng, dễ pha tưới và bền cây',
+        defaultUsage: 'sử dụng đúng liều lượng cho cây, tưới đều và bảo quản nơi khô ráo',
+        defaultValue: 'cây trồng phát triển khỏe mạnh và chăm sóc vườn tược thuận tiện hơn',
+        hooks: [
+          'Thử dùng {name} cho cây trồng xem cách chăm có tiện không nhé.',
+          'Đang chăm vườn hay cây kiểng với {name} thì xem nhanh cùng mình.',
+          'Kiểm tra nhanh {name} xem cách dùng cho cây trồng có dễ áp dụng không.',
+          'Ai mê trồng cây, làm vườn với {name} thì lướt xem ngay nhé.',
+          'Chia sẻ nhanh cách dùng {name} chăm sóc cây cối hằng ngày.'
+        ]
+      },
+      toys: {
+        key: 'toys',
+        label: 'Đồ chơi & Giải trí',
+        defaultDetails: 'chi tiết bo tròn an toàn, màu sắc sinh động và dễ chơi',
+        defaultUsage: 'lắp ghép hoặc chơi cùng nhau rồi cất gọn vào hộp sau khi chơi',
+        defaultValue: 'giờ chơi vui nhộn, sáng tạo và gắn kết hơn',
+        hooks: [
+          'Mở hộp xem {name} có vui và dễ chơi như mong đợi không nhé.',
+          'Đang tìm món {name} vừa chơi vừa rèn khéo tay thì xem ngay nhé.',
+          'Thử nhanh {name} xem độ chắc chắn và cách chơi có cuốn hút không.',
+          'Ai đang chọn {name} làm quà hoặc đồ chơi giải trí thì xem ngay nhé.',
+          'Review nhanh {name} cho những giờ giải trí thú vị.'
+        ]
+      },
+      general: {
+        key: 'general',
+        label: 'Đời sống & Tổng hợp',
+        defaultDetails: 'thiết kế gọn gàng, dễ thao tác và phù hợp dùng hằng ngày',
+        defaultUsage: 'sử dụng đúng hướng dẫn và bảo quản nơi thoáng mát',
+        defaultValue: 'việc sử dụng hằng ngày trở nên thuận tiện và dễ chịu',
+        hooks: [
+          'Cầm trực tiếp {name} để xem thử thiết kế và cách dùng thực tế nhé.',
+          'Review nhanh {name} cho bạn nào đang cân nhắc dùng hằng ngày đây.',
+          'Xem qua {name} để biết cách dùng và điểm đáng chú ý trước khi chọn.',
+          'Trải nghiệm nhanh {name} xem có hợp nhu cầu hằng ngày của bạn không.',
+          'Góc nhìn thực tế về {name} cho ngày cần sự gọn gàng.'
+        ]
+      }
+    };
+
+    const NICHE_RULES = [
+      {
+        key: 'agriculture',
+        keywords: [
+          [/\b(nông nghiệp|cây trồng|cây cảnh|cây kiểng|hoa kiểng|bonsai|chậu cây|ươm cây|tưới cây|phân bón|giá thể|đất trồng|thuốc bảo vệ thực vật|hạt giống|vườn cây|nhà kính)\b/gi, 4],
+          [/\b(xơ dừa|đất sạch|trùn quế|rễ cây|lá vàng|sâu bệnh|cắt tỉa cành)\b/gi, 3]
+        ]
+      },
+      {
+        key: 'toys',
+        keywords: [
+          [/\b(đồ chơi|lego|xếp hình|lắp ráp|mô hình|xe đồ chơi|búp bê|robot đồ chơi|thú nhồi bông|gấu bông|board game|đồ chơi trẻ em|đồ chơi trí tuệ)\b/gi, 4],
+          [/\b(bo tròn|an toàn cho bé|cho bé chơi|lắp ghép|sưu tầm mô hình)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'electronics',
+        keywords: [
+          [/\b(điện tử|công nghệ|tai nghe|loa bluetooth|sạc dự phòng|củ sạc|cáp sạc|pin dự phòng|camera|đồng hồ thông minh|smartwatch|chuột không dây|bàn phím cơ|micro|gimbal|router|usb|ổ cứng|màn hình|đèn led thông minh|tv box)\b/gi, 4],
+          [/\b(bluetooth|type-?c|pd\s*\d+w|mah|fps|chống ồn|mic thu âm|cảm biến)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'accessories',
+        keywords: [
+          [/\b(phụ kiện|kính mắt|mắt kính|gọng kính|tròng kính|kính mát|kính râm|túi xách|balo|ví da|thắt lưng|dây nịt|mũ|nón|trang sức|nhẫn|vòng tay|dây chuyền|khuyên tai|đồng hồ đeo tay|vớ|tất|khăn choàng|cà vạt)\b/gi, 4],
+          [/\b(uv400|tr90|phân cực|chống chói|quai đeo|khóa kéo|da pu|da bò)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'fashion',
+        keywords: [
+          [/\b(thời trang|áo thun|áo sơ mi|áo polo|áo khoác|áo hoodie|áo len|quần jean|quần tây|quần short|quần jogger|váy|đầm|chân váy|giày|dép|sandal|sneaker|boots|đồ bộ|đồ ngủ)\b/gi, 4],
+          [/\b(phom|form|dáng suông|dáng ôm|đế êm|chất cotton|thun lạnh|lụa|nỉ|phối đồ|lên dáng|size)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'beauty',
+        keywords: [
+          [/\b(mỹ phẩm|nước hoa|perfume|eau de parfum|eau de toilette|\bedp\b|\bedt\b|serum|toner|nước hoa hồng|kem dưỡng|kem chống nắng|sữa rửa mặt|tẩy trang|mặt nạ|son môi|phấn nước|cushion|kẻ mắt|mascara|tẩy tế bào chết|xịt khoáng|dưỡng thể|body mist|xịt thơm)\b/gi, 6],
+          [/\b(lưu hương|tỏa hương|toả hương|tầng hương|hương đầu|hương giữa|hương cuối|bám mùi|thơm lâu|cấp ẩm|se khít lỗ chân lông|nâng tông|dưỡng trắng|thẩm thấu|\d+\s*ml)\b/gi, 3.5]
+        ]
+      },
+      {
+        key: 'nutrition',
+        keywords: [
+          [/\b(dinh dưỡng|bột dinh dưỡng|ngũ cốc dinh dưỡng|sữa hạt|đạm thực vật|whey|protein|bổ sung dinh dưỡng|bữa ăn thay thế|hạt dinh dưỡng|vi chất)\b/gi, 4],
+          [/\b(hòa tan|pha sữa|pha bột|hàm lượng đạm|chất xơ|vitamin khoáng chất)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'health',
+        keywords: [
+          [/\b(sức khỏe|chăm sóc sức khỏe|hỗ trợ sức khỏe|đai lưng|đai chống gù|máy massage|gối massage|nhiệt trị liệu|xông hơi|khẩu trang y tế|nước súc miệng|băng bảo vệ|hỗ trợ giấc ngủ|giảm căng thẳng|tăng đề kháng)\b/gi, 4],
+          [/\b(thoải mái khớp|nhẹ vai gáy|thư giãn cơ thể|chăm sóc cơ thể|an toàn sức khỏe)\b/gi, 2]
+        ]
+      },
+      {
+        key: 'food',
+        keywords: [
+          [/\b(đồ ăn|đồ uống|thực phẩm|ăn vặt|snack|bánh|kẹo|mì|bún|phở|gia vị|nước chấm|tương ớt|mật ong|trà|cà phê|nước ép|sữa chua|khô gà|khô bò|cơm cháy|hải sản khô)\b/gi, 4],
+          [/\b(hương vị|đậm đà|giòn rụm|cay nhẹ|chua ngọt|pha chế|ăn liền|khẩu vị)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'household',
+        keywords: [
+          [/\b(đồ gia dụng|gia dụng|nồi|chảo|nồi chiên không dầu|máy xay|máy ép|máy hút bụi|quạt|bàn ủi|bàn là|máy sấy|ấm đun nước|bình giữ nhiệt|cây lau nhà|chổi lau|thớt|dao làm bếp|hộp đựng thực phẩm)\b/gi, 4],
+          [/\b(chống dính|nấu ăn|làm bếp|lau sàn|hút bụi|giữ nhiệt|vệ sinh nhà)\b/gi, 2.5]
+        ]
+      },
+      {
+        key: 'home',
+        keywords: [
+          [/\b(nhà cửa|nội thất|kệ để đồ|kệ sách|kệ giày|tủ mini|hộp lưu trữ|giỏ đựng đồ|móc treo|rèm cửa|thảm trải sàn|đèn ngủ|đèn bàn|bình hoa|decor|trang trí phòng|ga giường|gối nằm)\b/gi, 4],
+          [/\b(ngăn nắp|gọn gàng căn phòng|không gian sống|bày trí|tủ đồ)\b/gi, 2.5]
+        ]
+      }
+    ];
+
+    const BRAND_CASING_MAP = [
+      [/\bcamel\s*crown\b/gi, 'CAMEL CROWN'],
+      [/\broyal\s*nutrition\b/gi, 'ROYAL NUTRITION'],
+      [/\blecos\b/gi, 'LECOS'],
+      [/\blk-?\s*72\b/gi, 'LK72'],
+      [/\buv\s*400\b/gi, 'UV400'],
+      [/\btr\s*90\b/gi, 'TR90'],
+      [/\bqueen\b/gi, 'QUEEN'],
+      [/\beaudeparfum\b|\beau\s*de\s*parfum\b/gi, 'Eau De Parfum']
+    ];
+
+    let descImageDataUrl = '';
+    let ocrExtractedText = '';
+    let lastDescriptionSnapshot = '';
+    let selectedGender = 'female';
+    let selectedRegion = 'Miền Bắc';
+    let refImageMode = 'single';
+    let characters = [];
+    let scenes = [];
+    let savedOutputPrompts = JSON.parse(localStorage.getItem('t68_saved_prompts') || '[]');
+    let viralTemplateIndex = 0;
+    let historyItems = JSON.parse(localStorage.getItem('t68_history') || '[]');
+
+    let allowedMembers = JSON.parse(localStorage.getItem('t68_allowed_members') || '[]');
+    let requireGeminiAccount = JSON.parse(localStorage.getItem('t68_require_gemini') ?? 'true');
+    let memberGeminiVerified = JSON.parse(localStorage.getItem('t68_member_gemini_ok') || 'false');
+    let activeInviteToken = '';
+
+    document.getElementById('webhook-url').value = localStorage.getItem('t68_webhook') || '';
+    document.getElementById('require-gemini-checkbox').checked = Boolean(requireGeminiAccount);
+
+    initMemberAccessState();
+    syncDialogueCapOptionsForDuration(false);
+    updateHistoryUI();
+    renderCharacters();
+    renderAllowedMembers();
+    renderEmptyWorkspaceState();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function hasServerGatewayConfigured() {
+      return Boolean((localStorage.getItem('t68_webhook') || '').trim());
+    }
+
+    // --- PHÂN QUYỀN THÀNH VIÊN & YÊU CẦU TÀI KHOẢN GEMINI ---
+    function initMemberAccessState() {
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get('member') || '').trim().toLowerCase();
+      const badge = document.getElementById('member-role-badge');
+      const gate = document.getElementById('gemini-gate-banner');
+
+      if (!token) {
+        activeInviteToken = '';
+        badge.textContent = 'Chủ sở hữu • Chuẩn Tool & n8n';
+        gate.classList.add('hidden');
+        return;
+      }
+
+      activeInviteToken = token;
+      const isGranted = allowedMembers.some(m => m.toLowerCase() === token) || hasServerGatewayConfigured();
+      if (!isGranted) {
+        badge.textContent = `Thành viên (${token}) • Chưa được cấp quyền`;
+        gate.classList.remove('hidden');
+        gate.querySelector('p.text-slate-300').textContent = `Mã/email "${token}" chưa có trong danh sách thành viên được cấp quyền hoặc chưa xác nhận tài khoản Gemini.`;
+        return;
+      }
+
+      badge.textContent = `Thành viên: ${token}`;
+      if (requireGeminiAccount && !memberGeminiVerified && !hasServerGatewayConfigured()) {
+        gate.classList.remove('hidden');
+      } else {
+        gate.classList.add('hidden');
+      }
+    }
+
+    function openGeminiLogin() {
+      window.open('https://gemini.google.com/app', '_blank');
+    }
+
+    function confirmMemberGeminiAccount() {
+      memberGeminiVerified = true;
+      localStorage.setItem('t68_member_gemini_ok', 'true');
+      document.getElementById('gemini-gate-banner').classList.add('hidden');
+      showToast('Đã xác nhận tài khoản Gemini! Bạn có thể sử dụng.');
+    }
+
+    function ensureMemberAuthorized() {
+      if (!activeInviteToken) return true;
+      const isGranted = allowedMembers.some(m => m.toLowerCase() === activeInviteToken) || hasServerGatewayConfigured();
+      if (!isGranted) {
+        document.getElementById('gemini-gate-banner').classList.remove('hidden');
+        showToast('Thành viên chưa được cấp quyền sử dụng!');
+        return false;
+      }
+      if (requireGeminiAccount && !memberGeminiVerified && !hasServerGatewayConfigured()) {
+        document.getElementById('gemini-gate-banner').classList.remove('hidden');
+        showToast('Vui lòng có & xác nhận tài khoản Gemini trước khi dùng!');
+        return false;
+      }
+      return true;
+    }
+
+    function openShareModal() {
+      renderAllowedMembers();
+      updateShareLinkField();
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function saveShareConfig() {
+      requireGeminiAccount = document.getElementById('require-gemini-checkbox').checked;
+      localStorage.setItem('t68_require_gemini', JSON.stringify(requireGeminiAccount));
+      updateShareLinkField();
+      initMemberAccessState();
+      showToast('Đã cập nhật quy định tài khoản Gemini cho thành viên!');
+    }
+
+    function addAllowedMember() {
+      const input = document.getElementById('new-member-input');
+      const val = (input.value || '').trim();
+      if (!val) return showToast('Nhập email hoặc tên/mã thành viên!');
+      if (!allowedMembers.some(m => m.toLowerCase() === val.toLowerCase())) {
+        allowedMembers.push(val);
+        localStorage.setItem('t68_allowed_members', JSON.stringify(allowedMembers));
+      }
+      input.value = '';
+      renderAllowedMembers();
+      updateShareLinkField();
+      showToast(`Đã cấp quyền cho ${val}!`);
+    }
+
+    function removeAllowedMember(idx) {
+      allowedMembers.splice(idx, 1);
+      localStorage.setItem('t68_allowed_members', JSON.stringify(allowedMembers));
+      renderAllowedMembers();
+      updateShareLinkField();
+      showToast('Đã gỡ quyền thành viên!');
+    }
+
+    function renderAllowedMembers() {
+      const box = document.getElementById('allowed-members-list');
+      if (!allowedMembers.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-500">Chưa cấp quyền cho thành viên nào.</p>';
+        return;
+      }
+      box.innerHTML = allowedMembers.map((m, idx) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+          <span class="text-slate-200 truncate pr-2">${escapeHtml(m)}</span>
+          <button type="button" onclick="removeAllowedMember(${idx})" class="text-[11px] text-rose-400 shrink-0">Gỡ</button>
+        </div>
+      `).join('');
+    }
+
+    function updateShareLinkField() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const sampleMember = allowedMembers[0] || 'thanhvien_gemini';
+      document.getElementById('share-link-output').value = `${baseUrl}?member=${encodeURIComponent(sampleMember)}`;
+    }
+
+    function copyShareLink() {
+      const field = document.getElementById('share-link-output');
+      navigator.clipboard.writeText(field.value || '').catch(() => {});
+      showToast('Đã copy link chia sẻ cho thành viên!');
+    }
+
+    function switchToOwnerMode() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, '', cleanUrl);
+      initMemberAccessState();
+      closeModal('share-modal');
+      showToast('Đã chuyển về chế độ Chủ sở hữu!');
+    }
+
+    // --- TỰ ĐỘNG XÓA / TÁCH DỮ LIỆU CŨ KHI ĐỔI MÔ TẢ & NÚT SẢN PHẨM MỚI ---
+    function renderEmptyWorkspaceState() {
+      document.getElementById('detected-niche-badge').textContent = 'Chờ mô tả mới';
+      document.getElementById('content-options-list').innerHTML = '';
+      document.getElementById('sp-script').value = '';
+      updateScriptStatsDisplay('');
+      scenes = [];
+      savedOutputPrompts = [];
+      localStorage.removeItem('t68_saved_prompts');
+      document.getElementById('scenes-list').innerHTML = '<p id="scenes-empty" class="text-xs text-slate-400 py-1">Nhập mô tả hoặc bấm "+ Sản phẩm mới" để tự chia cảnh.</p>';
+      document.getElementById('scene-prompts-list').innerHTML = '<p id="prompts-empty" class="text-xs text-slate-400 py-1">Chưa có prompt đầu ra cho sản phẩm hiện tại.</p>';
+    }
+
+    function resetForNewProduct(notify = false) {
+      if (!ensureMemberAuthorized()) return;
+      document.getElementById('sp-desc').value = '';
+      lastDescriptionSnapshot = '';
+      descImageDataUrl = '';
+      ocrExtractedText = '';
+      document.getElementById('desc-img-preview').src = '';
+      document.getElementById('desc-img-preview-wrap').classList.add('hidden');
+      document.getElementById('ocr-status').classList.add('hidden');
+      document.getElementById('desc-img-input').value = '';
+      document.getElementById('desc-paste-zone').innerText = PASTE_PLACEHOLDER;
+      renderEmptyWorkspaceState();
+      if (notify) showToast('Đã làm sạch dữ liệu cũ — sẵn sàng cho sản phẩm mới!');
+    }
+
+    function onDescriptionChanged() {
+      if (!ensureMemberAuthorized()) return;
+      const currentDesc = document.getElementById('sp-desc').value.trim();
+
+      if (!currentDesc) {
+        lastDescriptionSnapshot = '';
+        renderEmptyWorkspaceState();
+        return;
+      }
+
+      const prevFirstWord = (lastDescriptionSnapshot.split(/\s+/)[0] || '').toLowerCase();
+      const currFirstWord = (currentDesc.split(/\s+/)[0] || '').toLowerCase();
+      if (lastDescriptionSnapshot && prevFirstWord && currFirstWord && prevFirstWord !== currFirstWord) {
+        ocrExtractedText = '';
+        document.getElementById('ocr-status').classList.add('hidden');
+      }
+
+      lastDescriptionSnapshot = currentDesc;
+      onSourceInputAutoSync();
+    }
+
+    // --- TRẦN LỜI THOẠI THEO ĐỘ DÀI VIDEO & KHUNG 10S/CẢNH ---
+    function getSelectedVideoDurationSec() {
+      const sel = document.getElementById('content-duration').value;
+      if (sel === 'custom') {
+        const rawCustom = parseInt(document.getElementById('custom-duration-input').value || '60', 10);
+        return Math.max(10, Math.min(600, isNaN(rawCustom) ? 60 : rawCustom));
+      }
+      return Math.max(10, parseInt(sel || '20', 10));
+    }
+
+    function getDefaultMaxCapForDuration(durationSec) {
+      const unitsOf10s = Math.max(1, durationSec / 10);
+      return Math.round(unitsOf10s * 40);
+    }
+
+    function getCapChoicesForDuration(durationSec) {
+      const upper = getDefaultMaxCapForDuration(durationSec);
+      const mid = Math.max(30, upper - 5);
+      const lower = Math.max(30, upper - 10);
+      return Array.from(new Set([upper, mid, lower])).sort((a, b) => b - a);
+    }
+
+    function syncDialogueCapOptionsForDuration(keepRelativeOffset = true) {
+      const sec = getSelectedVideoDurationSec();
+      const selectEl = document.getElementById('max-dialogue-words');
+      if (!selectEl) return;
+
+      const prevDefault = getDefaultMaxCapForDuration(sec);
+      const prevSelected = parseInt(selectEl.value || String(prevDefault), 10);
+      const offset = keepRelativeOffset && !isNaN(prevSelected) ? Math.max(0, Math.min(10, prevDefault - prevSelected)) : 0;
+
+      const choices = getCapChoicesForDuration(sec);
+      const targetVal = choices.includes(prevDefault - offset) ? (prevDefault - offset) : choices[0];
+
+      selectEl.innerHTML = choices.map((val, i) => `
+        <option value="${val}" ${val === targetVal ? 'selected' : ''}>Tối đa ${val} từ${i === 0 ? ' (chuẩn)' : ''}</option>
+      `).join('');
+    }
+
+    function getMaxDialogueWordCap() {
+      const sec = getSelectedVideoDurationSec();
+      const el = document.getElementById('max-dialogue-words');
+      const fallback = getDefaultMaxCapForDuration(sec);
+      const cap = parseInt((el && el.value) || String(fallback), 10);
+      return Math.max(30, isNaN(cap) ? fallback : cap);
+    }
+
+    function getEffectiveDialogueWordLimit(durationSec = null) {
+      const sec = durationSec || getSelectedVideoDurationSec();
+      const el = document.getElementById('max-dialogue-words');
+      const userCap = parseInt((el && el.value) || '0', 10);
+      const expectedMax = getDefaultMaxCapForDuration(sec);
+      if (!userCap || userCap < Math.round(expectedMax * 0.6)) {
+        return expectedMax;
+      }
+      return userCap;
+    }
+
+    function getSceneCountForDuration(durationSec) {
+      return Math.max(1, Math.ceil(durationSec / SCENE_SEC));
+    }
+
+    function getSceneDurationAt(index, totalDurationSec) {
+      const start = index * SCENE_SEC;
+      return Math.max(1, Math.min(SCENE_SEC, totalDurationSec - start));
+    }
+
+    function getSceneTimeRange(index, totalDurationSec = null) {
+      const total = totalDurationSec || getSelectedVideoDurationSec();
+      const start = index * SCENE_SEC;
+      const end = Math.min(total, start + SCENE_SEC);
+      return `${start}s - ${end}s`;
+    }
+
+    function getSceneWordBudget(sceneDurationSec, totalMaxWords, numScenes) {
+      const timeBudget = Math.max(8, Math.round(sceneDurationSec * WORDS_PER_SECOND));
+      const fairShare = Math.max(12, Math.ceil(totalMaxWords / Math.max(1, numScenes)) + 4);
+      return Math.min(timeBudget, fairShare, MAX_WORDS_PER_SCENE_10S);
+    }
+
+    function updateCustomDurationHint() {
+      const sec = getSelectedVideoDurationSec();
+      const numScenes = getSceneCountForDuration(sec);
+      const maxCap = getDefaultMaxCapForDuration(sec);
+      const hintEl = document.getElementById('custom-duration-hint');
+      if (hintEl) hintEl.textContent = `~${numScenes} cảnh • ≤${maxCap} từ`;
+    }
+
+    function onDurationSelectChange() {
+      const sel = document.getElementById('content-duration').value;
+      const wrap = document.getElementById('custom-duration-wrap');
+      if (sel === 'custom') {
+        wrap.classList.remove('hidden');
+        updateCustomDurationHint();
+      } else {
+        wrap.classList.add('hidden');
+      }
+      syncDialogueCapOptionsForDuration(true);
+      onAutoConfigChange();
+    }
+
+    function onCustomDurationInput() {
+      updateCustomDurationHint();
+      syncDialogueCapOptionsForDuration(true);
+      onAutoConfigChange();
+    }
+
+    function switchTab(tab) {
+      ['single', 'batch', 'history'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById('tab-' + id);
+        btn.className = id === tab
+          ? 'py-2 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow'
+          : 'py-2 rounded-lg text-xs font-semibold text-slate-400';
+      });
+    }
+
+    function getHiddenContentDirective() {
+      const count = document.getElementById('content-count').value || '2';
+      const duration = getSelectedVideoDurationSec();
+      return INTERNAL_CONTENT_RULE
+        .replace(/\(\s*số\s*content\s*\)/gi, count)
+        .replace(/\(\s*độ\s*dài\s*video\s*\)/gi, String(duration))
+        .replace(/\s+giây\s*giây/gi, ' giây');
+    }
+
+    function sanitizeForPlatformSafety(text) {
+      const replacements = [
+        [/\bcam kết\s*100%\b/gi, 'dễ cảm nhận rõ'],
+        [/\b100%\s*hiệu quả\b/gi, 'hiệu quả đáng thử'],
+        [/\bđặc trị\b|\bchữa khỏi\b|\bchữa dứt điểm\b|\btrị dứt điểm\b/gi, 'hỗ trợ cải thiện'],
+        [/\brẻ nhất\b|\bgiá rẻ nhất\b|\bsố\s*1\b|\btốt nhất thị trường\b/gi, 'mức giá dễ tiếp cận'],
+        [/\bmua ngay đi\b|\bchốt đơn gấp\b|\bkhông mua là hối hận\b|\bhàng giả\b|\blừa đảo\b/gi, 'bấm giỏ hàng xem chi tiết']
+      ];
+      let out = String(text || '');
+      for (const [pattern, safePhrase] of replacements) {
+        out = out.replace(pattern, safePhrase);
+      }
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
+    function protectDecimalNumbers(str) {
+      return String(str || '').replace(/(\d+),(\d+)/g, '$1__COMMA__$2');
+    }
+
+    function restoreDecimalNumbers(str) {
+      return String(str || '').replace(/(\d+)__COMMA__(\d+)/g, '$1,$2');
+    }
+
+    function restoreBrandCasing(text) {
+      let out = String(text || '');
+      for (const [pattern, brandStr] of BRAND_CASING_MAP) {
+        out = out.replace(pattern, brandStr);
+      }
+      return out;
+    }
+
+    function lowerFirstForClause(text) {
+      const s = String(text || '').trim().replace(/[.!?…]+$/, '');
+      if (!s) return '';
+      const brandMatch = s.match(/^(CAMEL CROWN|ROYAL NUTRITION|LECOS|LK72|UV400|TR90|QUEEN)\b(.*)$/);
+      if (brandMatch) {
+        return `${brandMatch[1]}${brandMatch[2]}`;
+      }
+      return s.charAt(0).toLowerCase() + s.slice(1);
+    }
+
+    function cleanRawTextAndOcr(rawLine) {
+      let line = protectDecimalNumbers(rawLine)
+        .replace(/\[\s*\d+\s*s\s*đầu\s*\]/gi, '')
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\bLIVE\b/g, ' ')
+        .replace(/\bGh\s*é\s*c\s*ử\s*a\s*h\s*à\s*n\s*g\b/gi, ' ')
+        .replace(/^(?:mô tả|nội dung mô tả|tên sản phẩm)\s*[:\-–—]?\s*/i, '')
+        .replace(/\b(?:thương hiệu|sản xuất|màu sắc|chất liệu|trọn bộ sản phẩm gồm|bảo hành|kích thước giày|loại đóng cửa|chiều cao trên|chiều cao gót|chất liệu đế ngoài|chất liệu đế|chất liệu trên|tính năng giày|dung tích|nồng độ|độ lưu hương|độ toả hương|độ tỏa hương|thời điểm khuyên dùng)\s*[:\-–—]\s*/gi, '; ')
+        .replace(/\b(\d+)\s*giờ\s*đến\s*ó\s*tiếng\b/gi, '$1 đến 6 tiếng')
+        .replace(/\bó\s*tiếng\b/gi, '6 tiếng')
+        .replace(/\b(?:35\s*36\s*37\s*38\s*39\s*40\s*4142\s*43\s*44|ren-up)\b/gi, '');
+
+      line = sanitizeForPlatformSafety(line)
+        .replace(/\s*;\s*;/g, '; ')
+        .replace(/\s*[,;:]+\s*(?=[.!?…]|$)/g, '')
+        .replace(/^[.,;:\s]+|[.,;:\s]+$/g, '')
+        .replace(/\s+([.,!?;:])/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      line = restoreBrandCasing(restoreDecimalNumbers(line));
+      if (line) {
+        line = restoreBrandCasing(line.charAt(0).toUpperCase() + line.slice(1));
+        if (!/[.!?…]$/.test(line)) line += '.';
+      }
+      return line;
+    }
+
+    function detectProductNiche(text) {
+      const s = String(text || '').toLowerCase();
+      if (!s.trim()) return NICHE_CATALOG.general;
+
+      if (PERFUME_SIGNAL_REGEX.test(s) && !EXPLICIT_FOOD_REGEX.test(s)) {
+        return NICHE_CATALOG.beauty;
+      }
+
+      const scores = {};
+      for (const rule of NICHE_RULES) {
+        let total = 0;
+        for (const [pattern, weight] of rule.keywords) {
+          const matches = s.match(pattern);
+          if (matches && matches.length) {
+            total += matches.length * weight;
+          }
+        }
+        scores[rule.key] = total;
+      }
+
+      let bestKey = 'general';
+      let bestScore = 0;
+      for (const [key, val] of Object.entries(scores)) {
+        if (val > bestScore) {
+          bestScore = val;
+          bestKey = key;
+        }
+      }
+
+      return NICHE_CATALOG[bestKey] || NICHE_CATALOG.general;
+    }
+
+    function getActiveSourceText() {
+      const desc = document.getElementById('sp-desc').value.trim();
+      if (desc) return desc;
+      return ocrExtractedText.trim();
+    }
+
+    function extractShortProductName(rawText) {
+      const source = String(rawText || '').replace(/\bLIVE\b/g, ' ').trim();
+      if (!source) return 'sản phẩm này';
+
+      const perfumeMatch = source.match(/(?:nước\s*hoa|perfume|eau\s*de\s*parfum|eau\s*de\s*toilette|\bedp\b|\bedt\b|xịt\s*thơm)\s+([A-Za-zÀ-ỹ0-9\s-]{2,28})/i);
+      if (perfumeMatch) {
+        const sub = perfumeMatch[1]
+          .split(/[,;.\n|–—]/)[0]
+          .replace(/\b(100ml|50ml|30ml|10ml|chính\s*hãng|nam|nữ|unisex|lưu\s*hương|tỏa\s*hương|toả\s*hương)\b/gi, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 3)
+          .join(' ');
+        return restoreBrandCasing(sub ? `nước hoa ${sub}` : 'nước hoa');
+      }
+
+      const eyewearMatch = source.match(/(?:kính\s*mắt|mắt\s*kính|gọng\s*kính|kính\s*râm|kính\s*mát)[^.\n;]*?\b([A-Za-z0-9-]+(?:\s*[-–—]?\s*[A-Za-z0-9-]+)?)\b/i);
+      if (eyewearMatch) {
+        const modelPart = restoreBrandCasing(eyewearMatch[1].replace(/\s*[-–—]\s*/g, ' ').trim());
+        return modelPart && !/nam|nữ|cao|cấp|chống|tia/i.test(modelPart) ? `kính ${modelPart}` : 'kính mắt';
+      }
+
+      const shoeMatch = source.match(/(?:giày|dép|sandal|sneaker)\s+([A-Za-zÀ-ỹ0-9\s-]{2,22})/i);
+      if (shoeMatch) {
+        const sub = shoeMatch[1].split(/[,;.\n|–—-]/)[0].trim().split(/\s+/).slice(0, 2).join(' ');
+        return restoreBrandCasing(sub ? `giày ${sub}` : 'giày');
+      }
+
+      const brandMatch = source.match(/\b(CAMEL\s*CROWN|ROYAL\s*NUTRITION|LECOS|QUEEN)\b/i);
+      if (brandMatch) {
+        return restoreBrandCasing(brandMatch[1].trim());
+      }
+
+      const cleaned = cleanRawTextAndOcr(source).replace(/\.+$/, '');
+      const firstChunk = cleaned.split(/[-–—:|•;\n,]/)[0].trim();
+      const words = firstChunk.split(/\s+/).filter(Boolean);
+      if (!words.length) return 'sản phẩm này';
+      return restoreBrandCasing(words.slice(0, Math.min(3, words.length)).join(' '));
+    }
+
+    function normalizeUsagePhrase(rawUsage, nicheConfig) {
+      let u = lowerFirstForClause(rawUsage)
+        .replace(/^(?:để|dùng|sử dụng|pha|mang|mặc|thoa|xịt|tưới|chơi)\s+/i, '')
+        .trim();
+
+      if (!u || /^là\s+(?:mùi\s+hương|sự\s+lựa\s+chọn)/i.test(u)) {
+        return nicheConfig.defaultUsage;
+      }
+
+      if (nicheConfig.key === 'fashion' && /^(?:đi|mặc|phối)\b/i.test(u) && !/mang\s+(?:đi|mặc)/i.test(u)) {
+        u = `mang ${u}`;
+      }
+      return u;
+    }
+
+    function parseProductInsights(rawDesc, rawOcr) {
+      const activeText = (rawDesc || rawOcr || '').trim();
+      const cleaned = cleanRawTextAndOcr(activeText);
+      const niche = detectProductNiche(cleaned);
+
+      if (!cleaned || cleaned === '.') {
+        return {
+          niche,
+          name: 'sản phẩm này',
+          details: niche.defaultDetails,
+          usage: niche.defaultUsage,
+          value: niche.defaultValue,
+          cta: 'bấm giỏ hàng xem chi tiết và mua ngay nhé'
+        };
+      }
+
+      const name = extractShortProductName(activeText);
+
+      const usageMatch = cleaned.match(/(?:cách\s*(?:dùng|sử dụng|pha|mang|mặc|thoa|xịt|tưới|chơi)|hướng\s*dẫn\s*(?:dùng|sử dụng)|dùng\s*để|phù\s*hợp\s*(?:đi|dùng|cho)|dù\s*là\s*khi)\s*[:\-–—]?\s*([^.!?]+)/i);
+      const rawUsage = usageMatch ? usageMatch[1] : '';
+      const usage = normalizeUsagePhrase(rawUsage, niche);
+
+      let details = niche.defaultDetails;
+      if (niche.key === 'accessories' && /uv400|tr90|thép không gỉ|kính/i.test(cleaned)) {
+        const hasTr90 = /tr90|thép không gỉ/i.test(cleaned);
+        const hasUv = /uv400|tia cực tím/i.test(cleaned);
+        details = `${hasTr90 ? 'gọng nhẹ kết hợp thép không gỉ và TR90' : 'thiết kế gọn gàng'}, ${hasUv ? 'tròng chống UV400 rõ nét' : 'dễ dùng hằng ngày'}`;
+      }
+
+      const value = niche.defaultValue.replace(/\{name\}/g, name);
+      const cta = `bấm giỏ hàng xem chi tiết, thử chọn và mua ${name} ngay nhé`;
+
+      return { niche, name, details, usage, value, cta };
+    }
+
+    function applyRegionFlavor(sentence, region) {
+      if (region === 'Miền Nam') {
+        return sentence.replace(/\bnhé\b/gi, 'hen').replace(/\bnha\b/gi, 'hen');
+      }
+      if (region === 'Miền Trung') {
+        return sentence.replace(/\bnhé\b/gi, 'nha');
+      }
+      return sentence;
+    }
+
+    function countWords(text) {
+      const words = String(text || '').trim().match(/[\p{L}\p{N}_-]+/gu);
+      return words ? words.length : 0;
+    }
+
+    function estimateSecondsFromWords(wordCount) {
+      return Math.max(1, Math.round(wordCount / WORDS_PER_SECOND));
+    }
+
+    function updateScriptStatsDisplay(text) {
+      const el = document.getElementById('script-stats');
+      if (!el) return;
+      const wc = countWords(text);
+      const estSec = estimateSecondsFromWords(wc);
+      const cap = getMaxDialogueWordCap();
+      el.textContent = `${wc}/${cap} từ tối đa • ~${estSec}s đọc`;
+    }
+
+    function trimToMaxWords(text, maxWords) {
+      const clean = cleanRawTextAndOcr(text);
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length <= maxWords) return clean;
+
+      const sliceStr = words.slice(0, maxWords).join(' ');
+      const sentMatch = sliceStr.match(/^(.*[.!?…])\s*[^.!?…]*$/);
+      if (sentMatch && countWords(sentMatch[1]) >= Math.max(6, Math.floor(maxWords * 0.55))) {
+        return cleanRawTextAndOcr(sentMatch[1]);
+      }
+
+      const clauseMatch = sliceStr.match(/^(.*[,;:])\s*[^,;:]*$/);
+      if (clauseMatch && countWords(clauseMatch[1]) >= Math.max(6, Math.floor(maxWords * 0.6))) {
+        const base = clauseMatch[1].replace(/[,;:\s-]+$/, '');
+        return cleanRawTextAndOcr(`${base}.`);
+      }
+
+      const fallback = sliceStr.replace(/[,;:\s-]+$/, '');
+      return cleanRawTextAndOcr(fallback);
+    }
+
+    function composeReviewByDuration(durationSec, variantIndex, info) {
+      const { niche, name, details, usage, value, cta } = info;
+      const maxWords = getEffectiveDialogueWordLimit(durationSec);
+      const slot = (variantIndex + viralTemplateIndex) % 5;
+
+      const hookList = (niche && Array.isArray(niche.hooks) && niche.hooks.length)
+        ? niche.hooks
+        : NICHE_CATALOG.general.hooks;
+
+      const bodyOptions = [
+        `Sản phẩm có ${details}, chỉ cần ${usage} là ${value}.`,
+        `Điểm mình thấy rõ ở ${name} là ${details}; thao tác ${usage} khá nhẹ nhàng.`,
+        `Với ${details}, bạn chỉ cần ${usage} là đã cảm nhận được ${value}.`,
+        `Trọng tâm của ${name} nằm ở ${details}, kết hợp ${usage} rất dễ làm quen.`,
+        `Nhìn kỹ ${name} sẽ thấy ${details}, khi ${usage} mang lại cảm giác khá thoải mái.`
+      ];
+
+      const extraOptions = [
+        `Khi dùng thực tế với ${name}, bạn sẽ thấy cảm giác rất tự nhiên và dễ duy trì mỗi ngày.`,
+        `Dùng đều đặn ${name} giúp nhịp sinh hoạt gọn gàng hơn mà không tốn nhiều thời gian.`,
+        `Đưa ${name} vào thói quen hằng ngày thấy khá vừa vặn cho cả lúc bận rộn lẫn thư giãn.`,
+        `Trải nghiệm thực tế cho thấy ${name} giữ sự ổn định tốt, dễ dùng lâu dài.`,
+        `Càng dùng ${name} càng thấy hợp cho những ngày cần sự linh hoạt và nhẹ nhàng.`
+      ];
+
+      const ctaOptions = [
+        `Thấy hợp nhu cầu thì bạn ${cta}.`,
+        `Nếu ưng ${name}, bạn nhớ ${cta}.`,
+        `Hợp gu thì ghé ngay giỏ hàng để ${lowerFirstForClause(cta)}.`,
+        `Bạn nào quan tâm ${name} có thể ${cta}.`,
+        `Đang cân nhắc thì bấm giỏ hàng xem kỹ và mua ${name} ngay nhé.`
+      ];
+
+      const rawHook = hookList[slot % hookList.length].replace(/\{name\}/g, name);
+      const s1Hook = cleanRawTextAndOcr(rawHook);
+      const s2Body = cleanRawTextAndOcr(bodyOptions[(slot + 1) % bodyOptions.length]);
+      const s3Extra = cleanRawTextAndOcr(extraOptions[(slot + 2) % extraOptions.length]);
+      const s4Cta = cleanRawTextAndOcr(ctaOptions[(slot + 3) % ctaOptions.length]);
+
+      const ctaWords = countWords(s4Cta);
+      let current = s1Hook;
+      for (const part of [s2Body, s3Extra]) {
+        const candidateWithCta = `${current} ${part} ${s4Cta}`.trim();
+        if (countWords(candidateWithCta) <= maxWords) {
+          current = `${current} ${part}`.trim();
+        }
+      }
+
+      const finalWithCta = `${current} ${s4Cta}`.trim();
+      if (countWords(finalWithCta) <= maxWords) {
+        return cleanRawTextAndOcr(finalWithCta);
+      }
+
+      const budgetBeforeCta = Math.max(8, maxWords - ctaWords);
+      const trimmedBody = trimToMaxWords(current, budgetBeforeCta).replace(/[.!?…]+$/, '');
+      return cleanRawTextAndOcr(`${trimmedBody}. ${s4Cta}`);
+    }
+
+    function buildContentVariants() {
+      const desc = document.getElementById('sp-desc').value.trim();
+      const ocr = ocrExtractedText.trim();
+      const count = parseInt(document.getElementById('content-count').value || '2', 10);
+      const durationSec = getSelectedVideoDurationSec();
+      const numScenes = getSceneCountForDuration(durationSec);
+      const cap = getMaxDialogueWordCap();
+      const info = parseProductInsights(desc, ocr);
+
+      const badge = document.getElementById('detected-niche-badge');
+      if (badge) {
+        badge.textContent = (desc || ocr) ? `${info.niche.label} • ${durationSec}s • Tối đa ${cap} từ` : 'Chờ mô tả mới';
+      }
+
+      const labels = [
+        `Góc nhìn thực tế (≤${cap} từ)`,
+        `Trải nghiệm & cách dùng`,
+        `Nhịp kể ${numScenes} cảnh nối tiếp`,
+        `Cảm nhận hằng ngày & CTA`,
+        `Gợi ý chọn dùng nhanh`
+      ];
+
+      return Array.from({ length: count }, (_, idx) => {
+        const raw = composeReviewByDuration(durationSec, idx, info);
+        return {
+          tag: labels[(idx + viralTemplateIndex) % labels.length],
+          text: cleanRawTextAndOcr(applyRegionFlavor(raw, selectedRegion))
+        };
+      });
+    }
+
+    function applySelectedViralTemplate(shouldSplit = false) {
+      if (!ensureMemberAuthorized()) return;
+      const domainSelect = document.getElementById('viral-script-domain');
+      const chosenDomain = domainSelect ? domainSelect.value : 'auto';
+      const durationSec = getSelectedVideoDurationSec();
+      const baseInfo = parseProductInsights(
+        document.getElementById('sp-desc').value.trim(),
+        ocrExtractedText.trim()
+      );
+      const forcedNiche = chosenDomain === 'auto'
+        ? baseInfo.niche
+        : (NICHE_CATALOG[chosenDomain] || baseInfo.niche);
+
+      const info = {
+        ...baseInfo,
+        niche: forcedNiche,
+        details: chosenDomain === 'auto' ? baseInfo.details : forcedNiche.defaultDetails,
+        usage: chosenDomain === 'auto' ? baseInfo.usage : forcedNiche.defaultUsage,
+        value: chosenDomain === 'auto' ? baseInfo.value : forcedNiche.defaultValue.replace(/\{name\}/g, baseInfo.name)
+      };
+
+      const badge = document.getElementById('detected-niche-badge');
+      if (badge && (document.getElementById('sp-desc').value.trim() || ocrExtractedText.trim() || chosenDomain !== 'auto')) {
+        badge.textContent = `${info.niche.label} • ${durationSec}s • Tối đa ${getMaxDialogueWordCap()} từ`;
+      }
+
+      const text = composeReviewByDuration(durationSec, 0, info);
+      const finalScript = cleanRawTextAndOcr(applyRegionFlavor(text, selectedRegion));
+      document.getElementById('sp-script').value = finalScript;
+      updateScriptStatsDisplay(finalScript);
+      renderContentOptionsCards(buildContentVariants(), false);
+
+      if (shouldSplit || scenes.length > 0) {
+        autoSplitScenesFromScript(true);
+      } else {
+        showToast(`Đã áp dụng ngành ${info.niche.label} cho video ${durationSec}s!`);
+      }
+    }
+
+    function cycleViralScriptTemplate() {
+      viralTemplateIndex += 1;
+      applySelectedViralTemplate(true);
+    }
+
+    function renderContentOptionsCards(variants, notify = false) {
+      const listEl = document.getElementById('content-options-list');
+      const cap = getMaxDialogueWordCap();
+      listEl.innerHTML = variants.map((item, idx) => {
+        const text = typeof item === 'string' ? item : item.text;
+        const tag = typeof item === 'string' ? `Phương án #${idx + 1}` : item.tag;
+        const wc = countWords(text);
+        const est = estimateSecondsFromWords(wc);
+        return `
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-orange-400">#${idx + 1} • ${escapeHtml(tag)} (${wc}/${cap} từ • ~${est}s)</span>
+              <button type="button" onclick="selectContentOption(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold shrink-0">
+                Chọn & Chia cảnh
+              </button>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed" id="opt-text-${idx}">${escapeHtml(text)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const firstText = variants[0] ? (typeof variants[0] === 'string' ? variants[0] : variants[0].text) : '';
+      if (firstText) {
+        document.getElementById('sp-script').value = firstText;
+        updateScriptStatsDisplay(firstText);
+      }
+      if (notify) showToast(`Đã viết lại ${variants.length} content không trùng lặp!`);
+    }
+
+    async function generateContentOptions(notify = false) {
+      if (!ensureMemberAuthorized()) return;
+      if (notify) {
+        viralTemplateIndex += 1;
+      }
+      const variants = buildContentVariants();
+      renderContentOptionsCards(variants, false);
+
+      const webhook = (localStorage.getItem('t68_webhook') || '').trim();
+      const desc = getActiveSourceText();
+      if (notify && webhook && (desc || descImageDataUrl)) {
+        try {
+          showToast('Đang viết content qua n8n...');
+          const count = parseInt(document.getElementById('content-count').value || '2', 10);
+          const duration = getSelectedVideoDurationSec();
+          const maxWords = getEffectiveDialogueWordLimit(duration);
+          const resp = await fetch(webhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'generate_content',
+              memberToken: activeInviteToken || 'owner',
+              directive: getHiddenContentDirective(),
+              description: desc,
+              descriptionImage: descImageDataUrl,
+              region: selectedRegion,
+              contentCount: count,
+              contentDuration: duration,
+              maxDialogueWords: maxWords
+            })
+          });
+          if (resp.ok) {
+            const rawBody = await resp.text();
+            let parsed = rawBody;
+            try { parsed = JSON.parse(rawBody); } catch (_) {}
+            const rawOut = extractTextFromVisionResponse(parsed);
+            const lines = rawOut
+              .split('\n')
+              .map(l => trimToMaxWords(l.replace(/^[-*\d.)\s]+/, '').trim(), maxWords))
+              .filter(Boolean)
+              .slice(0, count);
+            if (lines.length) {
+              renderContentOptionsCards(lines, true);
+              document.getElementById('sp-script').value = lines[0];
+              updateScriptStatsDisplay(lines[0]);
+              autoSplitScenesFromScript(false);
+              return;
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (notify) showToast(`Đã viết lại ${variants.length} content không trùng lặp!`);
+    }
+
+    function selectContentOption(idx) {
+      const el = document.getElementById('opt-text-' + idx);
+      if (el) {
+        const chosen = el.textContent.trim();
+        document.getElementById('sp-script').value = chosen;
+        updateScriptStatsDisplay(chosen);
+        autoSplitScenesFromScript(true);
+      }
+    }
+
+    function hasBuyCta(text) {
+      return /giỏ hàng|xem chi tiết|mua ngay|chốt|đặt mua|thử chọn/i.test(String(text || ''));
+    }
+
+    function splitContentIntoScenes(fullContent, numScenes, totalDurationSec) {
+      const maxTotalWords = getEffectiveDialogueWordLimit(totalDurationSec);
+      const { name, details, usage, cta } = parseProductInsights(
+        document.getElementById('sp-desc').value.trim(),
+        ocrExtractedText.trim()
+      );
+      const ctaSentence = cleanRawTextAndOcr(applyRegionFlavor(`Thấy hợp nhu cầu thì bạn ${cta}.`, selectedRegion));
+
+      let sourceText = cleanRawTextAndOcr(fullContent);
+      if (!sourceText || sourceText === '.') {
+        sourceText = cleanRawTextAndOcr(`Cầm trực tiếp ${name} thấy ${details}, chỉ cần ${usage}. ${ctaSentence}`);
+      } else if (!hasBuyCta(sourceText)) {
+        sourceText = cleanRawTextAndOcr(`${sourceText.replace(/[.!?…]+$/, '')}. ${ctaSentence}`);
+      }
+
+      const budgets = Array.from({ length: numScenes }, (_, idx) => {
+        const secAtScene = getSceneDurationAt(idx, totalDurationSec);
+        return getSceneWordBudget(secAtScene, maxTotalWords, numScenes);
+      });
+
+      const totalBudget = Math.min(maxTotalWords, budgets.reduce((a, b) => a + b, 0));
+      const ctaWordCount = countWords(ctaSentence);
+      if (countWords(sourceText) > totalBudget) {
+        if (numScenes > 1 && totalBudget > ctaWordCount + 12) {
+          const headTrimmed = trimToMaxWords(sourceText, totalBudget - ctaWordCount).replace(/[.!?…]+$/, '');
+          sourceText = cleanRawTextAndOcr(`${headTrimmed}. ${ctaSentence}`);
+        } else {
+          sourceText = trimToMaxWords(sourceText, totalBudget);
+        }
+      }
+
+      const protectedText = protectDecimalNumbers(sourceText);
+      const rawClauses = protectedText
+        .split(/(?<=[.!?…])\s+|,\s+(?=(?:chỉ cần|mình thấy|khi dùng|thấy hợp|bạn hãy|nhờ vậy|từ đó)\b)/i)
+        .map(c => cleanRawTextAndOcr(restoreDecimalNumbers(c)).replace(/[.!?…]+$/, '').trim())
+        .filter(Boolean);
+
+      let tokens = [];
+      for (const clause of rawClauses) {
+        const words = clause.split(/\s+/).filter(Boolean);
+        if (words.length > MAX_WORDS_PER_SCENE_10S) {
+          for (let i = 0; i < words.length; i += 14) {
+            tokens.push(words.slice(i, i + 14).join(' '));
+          }
+        } else {
+          tokens.push(clause);
+        }
+      }
+
+      if (!tokens.length) {
+        tokens = [`Cầm trực tiếp ${name} thấy ${details}`, ctaSentence.replace(/[.!?…]+$/, '')];
+      }
+
+      const buckets = Array.from({ length: numScenes }, () => []);
+      let tokenIdx = 0;
+
+      const fillUntilScene = numScenes > 1 ? numScenes - 1 : numScenes;
+      for (let s = 0; s < fillUntilScene; s++) {
+        const maxSceneWords = budgets[s];
+        let currentWords = 0;
+
+        while (tokenIdx < tokens.length) {
+          const piece = tokens[tokenIdx];
+          const isLastToken = tokenIdx === tokens.length - 1;
+          if (numScenes > 1 && isLastToken && hasBuyCta(piece)) {
+            break;
+          }
+
+          const pieceWords = countWords(piece);
+          if (currentWords === 0 && pieceWords > maxSceneWords) {
+            const trimmedPiece = trimToMaxWords(piece, maxSceneWords).replace(/[.!?…]+$/, '');
+            buckets[s].push(trimmedPiece);
+            currentWords = countWords(trimmedPiece);
+            tokenIdx += 1;
+            break;
+          }
+
+          if (currentWords + pieceWords <= maxSceneWords || currentWords === 0) {
+            buckets[s].push(piece);
+            currentWords += pieceWords;
+            tokenIdx += 1;
+          } else {
+            break;
+          }
+        }
+      }
+
+      const lastIdx = numScenes - 1;
+      while (tokenIdx < tokens.length) {
+        buckets[lastIdx].push(tokens[tokenIdx]);
+        tokenIdx += 1;
+      }
+
+      const lastCombinedCheck = buckets[lastIdx].join(' ');
+      if (!hasBuyCta(lastCombinedCheck)) {
+        buckets[lastIdx].push(ctaSentence.replace(/[.!?…]+$/, ''));
+      }
+
+      for (let s = 0; s < numScenes; s++) {
+        if (!buckets[s].length) {
+          buckets[s].push(
+            s === 0
+              ? `Cầm trực tiếp ${name} thấy ${details}`
+              : `Dùng thực tế ${name}, ${lowerFirstForClause(usage)}`
+          );
+        }
+      }
+
+      const sceneResults = buckets.map((parts, idx) => {
+        let combined = parts
+          .map(p => String(p || '').trim().replace(/[.!?…]+$/, ''))
+          .filter(Boolean)
+          .join('. ');
+
+        combined = cleanRawTextAndOcr(combined);
+        if (idx === numScenes - 1 && numScenes > 1 && !hasBuyCta(combined)) {
+          combined = cleanRawTextAndOcr(`${combined.replace(/[.!?…]+$/, '')}. ${ctaSentence}`);
+        }
+
+        if (countWords(combined) > budgets[idx]) {
+          if (idx === numScenes - 1 && hasBuyCta(combined)) {
+            const sentList = protectDecimalNumbers(combined)
+              .split(/(?<=[.!?…])\s+/)
+              .map(s => cleanRawTextAndOcr(restoreDecimalNumbers(s)));
+            const tailCta = sentList[sentList.length - 1] || ctaSentence;
+            const tailWords = countWords(tailCta);
+            const headBudget = Math.max(6, budgets[idx] - tailWords);
+            const headText = sentList.slice(0, -1).join(' ');
+            const trimmedHead = headText ? trimToMaxWords(headText, headBudget) : '';
+            combined = cleanRawTextAndOcr(`${trimmedHead} ${tailCta}`.trim());
+          } else {
+            combined = trimToMaxWords(combined, budgets[idx]);
+          }
+        }
+
+        return combined;
+      });
+
+      const syncedFull = sceneResults.join(' ');
+      document.getElementById('sp-script').value = syncedFull;
+      updateScriptStatsDisplay(syncedFull);
+
+      return sceneResults;
+    }
+
+    function autoSplitScenesFromScript(notify = false) {
+      if (!ensureMemberAuthorized()) return;
+      const totalDur = getSelectedVideoDurationSec();
+      const numScenes = getSceneCountForDuration(totalDur);
+      const scriptEl = document.getElementById('sp-script');
+
+      if (!scriptEl.value.trim()) {
+        const variants = buildContentVariants();
+        if (variants[0]) {
+          scriptEl.value = variants[0].text;
+          updateScriptStatsDisplay(variants[0].text);
+        }
+      } else {
+        updateScriptStatsDisplay(scriptEl.value);
+      }
+
+      const sceneTexts = splitContentIntoScenes(scriptEl.value, numScenes, totalDur);
+      scenes = sceneTexts.map((txt, idx) => ({
+        id: Date.now() + idx + Math.random(),
+        script: txt
+      }));
+
+      renderScenesAndPrompts();
+      if (notify) showToast(`Đã chia đồng bộ ${scenes.length} cảnh (có đủ CTA mua hàng)!`);
+    }
+
+    function updateSceneField(id, field, value) {
+      const sc = scenes.find(s => s.id === id);
+      if (sc) {
+        sc[field] = value;
+        const joined = scenes.map(item => cleanRawTextAndOcr(item.script)).filter(Boolean).join(' ');
+        document.getElementById('sp-script').value = joined;
+        updateScriptStatsDisplay(joined);
+        syncAllOutputs();
+      }
+    }
+
+    function renderScenesAndPrompts() {
+      const totalDur = getSelectedVideoDurationSec();
+      const listEl = document.getElementById('scenes-list');
+      if (!scenes.length) {
+        listEl.innerHTML = '<p id="scenes-empty" class="text-xs text-slate-400 py-1">Chưa có cảnh.</p>';
+      } else {
+        listEl.innerHTML = scenes.map((sc, idx) => {
+          const range = getSceneTimeRange(idx, totalDur);
+          const secAtScene = getSceneDurationAt(idx, totalDur);
+          const wc = countWords(sc.script);
+          const estSec = estimateSecondsFromWords(wc);
+          const paceColor = estSec > secAtScene + 1 ? 'text-amber-300' : 'text-emerald-300';
+          return `
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-orange-400">Cảnh ${idx + 1} (${range} • ${secAtScene}s)</span>
+                <span class="text-[11px] ${paceColor}">${wc} từ (~${estSec}s)</span>
+              </div>
+              <textarea rows="2" oninput="updateSceneField(${sc.id}, 'script', this.value)" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
+            </div>
+          `;
+        }).join('');
+      }
+      syncAllOutputs();
+    }
+
+    function buildToolDirection(scene, index, totalScenes, totalDurationSec) {
+      const range = getSceneTimeRange(index, totalDurationSec);
+      const secAtScene = getSceneDurationAt(index, totalDurationSec);
+      const ratio = document.getElementById('aspect-ratio').value || '9:16';
+      const tool = document.getElementById('video-tool-target').value || 'flow';
+      const voiceName = document.getElementById('voice-name').value || 'Linh';
+      const { name, details, usage } = parseProductInsights(
+        document.getElementById('sp-desc').value.trim(),
+        ocrExtractedText.trim()
+      );
+      const charInfo = characters.map(c => `${c.name}${c.description ? ` (${c.description})` : ''}`.trim()).filter(Boolean).join(', ') || 'người review';
+
+      let actionSync = '';
+      if (index === 0) {
+        const nextHint = totalScenes > 1 ? `, nối mạch mượt sang Cảnh 2` : `, chỉ tay kêu gọi xem và mua ${name}`;
+        actionSync = `mở đầu tự nhiên khớp lời nói, cầm giơ ${name} rõ nét, giữ nguyên kích thước và chi tiết sản phẩm${nextHint}`;
+      } else if (index === totalScenes - 1) {
+        actionSync = `tiếp nối liền mạch lời thoại từ Cảnh ${index}, thể hiện thao tác ${lowerFirstForClause(usage)}, chỉ tay vào giỏ hàng kêu gọi xem chi tiết, thử chọn và mua ${name}`;
+      } else {
+        actionSync = `tiếp nối liền mạch lời thoại từ Cảnh ${index}, chuyển cảnh mượt cùng ${name} khớp lời kể về ${lowerFirstForClause(details)}, giữ nguyên kích thước và chi tiết sản phẩm`;
+      }
+
+      if (tool === 'kling') {
+        return `Kling Motion ${secAtScene}s (${range}, ${ratio}), lip-sync đồng nhất giọng ${voiceName} (${selectedRegion}): ${charInfo} ${actionSync}.`;
+      }
+      if (tool === 'storyboard') {
+        return `Storyboard ${secAtScene}s (${range}, ${ratio}), nhịp kể nối tiếp đồng nhất giọng ${voiceName} (${selectedRegion}): ${charInfo} ${actionSync}.`;
+      }
+      return `Flow ${secAtScene}s (${range}, ${ratio}), camera mượt nối tiếp đồng nhất giọng ${voiceName} (${selectedRegion}): ${charInfo} ${actionSync}.`;
+    }
+
+    function buildFullVoiceover(items) {
+      return items
+        .map(p => cleanRawTextAndOcr(p.dialogue))
+        .filter(Boolean)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getAllGeneratedPrompts() {
+      const total = scenes.length;
+      const totalDurationSec = getSelectedVideoDurationSec();
+      return scenes.map((sc, idx) => {
+        const secAtScene = getSceneDurationAt(idx, totalDurationSec);
+        const dialogue = cleanRawTextAndOcr(sc.script || '');
+        const directionPrompt = buildToolDirection(sc, idx, total, totalDurationSec);
+        const prompt = `${directionPrompt}\nLời thoại cảnh ${idx + 1}: "${dialogue}"`;
+        return {
+          sceneIndex: idx + 1,
+          duration: secAtScene,
+          timeRange: getSceneTimeRange(idx, totalDurationSec),
+          dialogueWordCount: countWords(dialogue),
+          directionWordCount: countWords(directionPrompt),
+          dialogue,
+          directionPrompt,
+          prompt
+        };
+      });
+    }
+
+    function saveGeneratedPromptsToStorage(items) {
+      savedOutputPrompts = items;
+      try {
+        localStorage.setItem('t68_saved_prompts', JSON.stringify(items.slice(0, 60)));
+      } catch (e) {}
+    }
+
+    function syncAllOutputs() {
+      const items = getAllGeneratedPrompts();
+      saveGeneratedPromptsToStorage(items);
+
+      const box = document.getElementById('scene-prompts-list');
+      if (!items.length) {
+        box.innerHTML = '<p id="prompts-empty" class="text-xs text-slate-400 py-1">Chưa có prompt đầu ra cho sản phẩm hiện tại.</p>';
+        return;
+      }
+      box.innerHTML = items.map((p, idx) => `
+        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-amber-300">Cảnh ${p.sceneIndex} • ${p.duration}s (Lời: ${p.dialogueWordCount} từ • Prompt: ${p.directionWordCount} từ)</span>
+            <button type="button" onclick="copySinglePrompt(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white">Sao chép</button>
+          </div>
+          <p class="text-[11px] text-emerald-300 leading-relaxed"><span class="font-semibold text-slate-400">Lời thoại cảnh ${p.sceneIndex}:</span> "${escapeHtml(p.dialogue)}"</p>
+          <p class="text-xs text-slate-200 leading-relaxed select-all">${escapeHtml(p.directionPrompt)}</p>
+        </div>
+      `).join('');
+    }
+
+    function copySinglePrompt(index) {
+      if (!ensureMemberAuthorized()) return;
+      const items = getAllGeneratedPrompts();
+      const target = items[index];
+      if (!target) return;
+      navigator.clipboard.writeText(target.prompt).catch(() => {});
+      showToast(`Đã sao chép Prompt & lời thoại Cảnh ${index + 1}!`);
+    }
+
+    function copyAllScenePrompts() {
+      if (!ensureMemberAuthorized()) return;
+      const items = getAllGeneratedPrompts();
+      if (!items.length) {
+        showToast('Chưa có prompt nào để sao chép!');
+        return;
+      }
+      const voiceoverAll = buildFullVoiceover(items);
+      const allText = items
+        .map(p => `Cảnh ${p.sceneIndex} (${p.duration}s)\nLời thoại: "${p.dialogue}"\nPrompt: ${p.directionPrompt}`)
+        .join('\n\n') + `\n\nfullVoiceover:\n${voiceoverAll}`;
+      navigator.clipboard.writeText(allText).catch(() => {});
+      showToast(`Đã sao chép tất cả ${items.length} cảnh & fullVoiceover!`);
+    }
+
+    function previewPrompt() {
+      if (!ensureMemberAuthorized()) return;
+      const items = getAllGeneratedPrompts();
+      const voiceoverAll = buildFullVoiceover(items);
+      document.getElementById('full-prompt-text').value = items.length
+        ? items.map(p => `Cảnh ${p.sceneIndex} (${p.duration}s • Lời: ${p.dialogueWordCount} từ • Prompt: ${p.directionWordCount} từ)\nLời thoại: "${p.dialogue}"\nPrompt: ${p.directionPrompt}`).join('\n\n') + `\n\n--- fullVoiceover (nối liền toàn bộ cảnh) ---\n${voiceoverAll}`
+        : 'Chưa có prompt đầu ra.';
+      document.getElementById('prompt-modal').classList.remove('hidden');
+    }
+
+    function copyAndOpen(target) {
+      if (!ensureMemberAuthorized()) return;
+      const items = getAllGeneratedPrompts();
+      const text = !document.getElementById('prompt-modal').classList.contains('hidden')
+        ? document.getElementById('full-prompt-text').value
+        : (items.map(p => `Lời thoại: "${p.dialogue}"\nPrompt: ${p.directionPrompt}`).join('\n\n') || document.getElementById('sp-script').value.trim() || '');
+      navigator.clipboard.writeText(text).catch(() => {});
+      showToast('Đã copy Prompt!');
+      const url = target === 'flow' ? 'https://labs.google/fx/tools/flow' : 'https://gemini.google.com/app';
+      setTimeout(() => window.open(url, '_blank'), 450);
+    }
+
+    function onSourceInputAutoSync() {
+      generateContentOptions(false);
+      autoSplitScenesFromScript(false);
+    }
+
+    function onScriptManualEdit() {
+      if (!ensureMemberAuthorized()) return;
+      updateScriptStatsDisplay(document.getElementById('sp-script').value);
+      autoSplitScenesFromScript(false);
+    }
+
+    function onAutoConfigChange() {
+      if (!getActiveSourceText()) return;
+      generateContentOptions(false);
+      autoSplitScenesFromScript(false);
+    }
+
+    function setGender(gender) {
+      selectedGender = gender;
+      const fBtn = document.getElementById('btn-gender-female');
+      const mBtn = document.getElementById('btn-gender-male');
+      if (gender === 'female') {
+        fBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600';
+        mBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700';
+      } else {
+        mBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white border border-slate-600';
+        fBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-700';
+      }
+      syncVoicePrompt();
+    }
+
+    function setRegion(region) {
+      selectedRegion = region;
+      const map = [
+        ['Miền Bắc', 'region-bac'],
+        ['Miền Trung', 'region-trung'],
+        ['Miền Nam', 'region-nam']
+      ];
+      map.forEach(([label, id]) => {
+        const el = document.getElementById(id);
+        el.className = label === region
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold accent-orange text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700';
+      });
+      if (getActiveSourceText()) {
+        generateContentOptions(false);
+        autoSplitScenesFromScript(false);
+      } else {
+        syncAllOutputs();
+      }
+    }
+
+    function syncVoicePrompt() {
+      const promptEl = document.getElementById('voice-prompt');
+      if (!promptEl.value.trim()) {
+        promptEl.value = 'giọng nói chuẩn tiếng Việt Nam.';
+      }
+      syncAllOutputs();
+    }
+
+    function previewVoice() {
+      const voiceName = document.getElementById('voice-name').value;
+      const items = getAllGeneratedPrompts();
+      const sampleText = buildFullVoiceover(items) || cleanRawTextAndOcr(document.getElementById('sp-script').value) || `Chào bạn, mình là ${voiceName}, giọng ${selectedRegion}.`;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(sampleText);
+        utter.lang = 'vi-VN';
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+        showToast(`Đang nghe thử giọng ${voiceName} (${selectedRegion})...`);
+      } else {
+        showToast(`Giọng ${voiceName} • ${selectedRegion}`);
+      }
+    }
+
+    function fillSample() {
+      if (!ensureMemberAuthorized()) return;
+      resetForNewProduct(false);
+      const sampleDesc = 'Nước hoa nam Eau De Parfum 100ml, hương đầu cam chanh tươi mát, hương giữa gỗ tuyết tùng, lưu hương 6 đến 8 tiếng. Xịt lên cổ tay hoặc sau gáy trước khi ra ngoài.';
+      document.getElementById('sp-desc').value = sampleDesc;
+      lastDescriptionSnapshot = sampleDesc;
+      onSourceInputAutoSync();
+      showToast('Đã điền mẫu nước hoa & chia cảnh đồng bộ!');
+    }
+
+    // --- 2. NHÂN VẬT ---
+    function setRefImageMode(mode) {
+      refImageMode = mode;
+      const singleBtn = document.getElementById('ref-mode-single');
+      const autoBtn = document.getElementById('ref-mode-auto');
+      singleBtn.className = mode === 'single'
+        ? 'py-2 px-2.5 rounded-xl text-xs font-semibold accent-orange text-white'
+        : 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700';
+      autoBtn.className = mode === 'auto'
+        ? 'py-2 px-2.5 rounded-xl text-xs font-semibold accent-orange text-white'
+        : 'py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700';
+      syncAllOutputs();
+    }
+
+    function addCharacter() {
+      if (!ensureMemberAuthorized()) return;
+      characters.push({
+        id: Date.now() + Math.random(),
+        name: `Nhân vật ${characters.length + 1}`,
+        description: '',
+        images: []
+      });
+      renderCharacters();
+      syncAllOutputs();
+    }
+
+    function removeCharacter(id) {
+      characters = characters.filter(c => c.id !== id);
+      renderCharacters();
+      syncAllOutputs();
+    }
+
+    function removeCharacterImage(charId, imgIdx) {
+      const char = characters.find(c => c.id === charId);
+      if (!char) return;
+      char.images.splice(imgIdx, 1);
+      renderCharacters();
+      syncAllOutputs();
+    }
+
+    function updateCharacterField(id, field, value) {
+      const char = characters.find(c => c.id === id);
+      if (char) {
+        char[field] = value;
+        syncAllOutputs();
+      }
+    }
+
+    async function handleCharacterImages(id, event) {
+      if (!ensureMemberAuthorized()) return;
+      const files = Array.from((event.target && event.target.files) || []);
+      if (!files.length) return;
+      const dataUrls = await Promise.all(files.map(readFileAsDataUrl));
+      const char = characters.find(c => c.id === id);
+      if (char) {
+        char.images = char.images.concat(dataUrls);
+        if (char.images.length > 1 && refImageMode === 'single') {
+          setRefImageMode('auto');
+        }
+        renderCharacters();
+        syncAllOutputs();
+        showToast(`Đã thêm ${dataUrls.length} ảnh tham chiếu!`);
+      }
+      event.target.value = '';
+    }
+
+    function getAssignedRefImagesForScene(sceneIndex) {
+      const allImgs = characters.flatMap(c => c.images || []);
+      if (!allImgs.length) return [];
+      if (refImageMode === 'auto') {
+        return [allImgs[sceneIndex % allImgs.length]];
+      }
+      return [allImgs[0]];
+    }
+
+    function renderCharacters() {
+      const listEl = document.getElementById('characters-list');
+      if (!characters.length) {
+        listEl.innerHTML = '<p id="characters-empty" class="text-xs text-slate-400 py-1">Chưa có nhân vật.</p>';
+        return;
+      }
+      listEl.innerHTML = characters.map(c => `
+        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/90 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${escapeAttr(c.name)}" oninput="updateCharacterField(${c.id}, 'name', this.value)" placeholder="Tên nhân vật" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white outline-none">
+            <label class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold cursor-pointer">
+              + Ảnh tham chiếu
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleCharacterImages(${c.id}, event)">
+            </label>
+            <button type="button" onclick="removeCharacter(${c.id})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">Xóa</button>
+          </div>
+          <textarea rows="2" oninput="updateCharacterField(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật để giữ đồng nhất..." class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
+          ${(c.images && c.images.length) ? `
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${c.images.map((imgSrc, i) => `
+                <div class="relative w-16 h-16">
+                  <img src="${imgSrc}" alt="Ảnh ${i + 1}" class="w-full h-full object-cover rounded-lg border border-slate-700">
+                  <button type="button" onclick="removeCharacterImage(${c.id}, ${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // --- GEMINI VISION QUA N8N & OCR DỰ PHÒNG ---
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractTextFromVisionResponse(data) {
+      if (!data) return '';
+      if (typeof data === 'string') return data.trim();
+      const payload = Array.isArray(data) ? data[0] : data;
+      if (!payload || typeof payload !== 'object') return '';
+
+      for (const key of ['description', 'text', 'output', 'result', 'content']) {
+        if (typeof payload[key] === 'string' && payload[key].trim()) {
+          return payload[key].trim();
+        }
+      }
+
+      const geminiText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (typeof geminiText === 'string' && geminiText.trim()) {
+        return geminiText.trim();
+      }
+
+      return '';
+    }
+
+    async function analyzeImageViaN8n(dataUrl) {
+      const webhook = (localStorage.getItem('t68_webhook') || '').trim();
+      const statusEl = document.getElementById('ocr-status');
+      if (!webhook) return false;
+
+      try {
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = '⏳ Đang gửi ảnh tới Gemini Vision qua n8n...';
+        }
+
+        const resp = await fetch(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'analyze_image',
+            memberToken: activeInviteToken || 'owner',
+            descriptionImage: dataUrl,
+            voiceName: document.getElementById('voice-name')?.value || 'Linh',
+            region: selectedRegion,
+            aspectRatio: document.getElementById('aspect-ratio')?.value || '9:16',
+            contentDuration: getSelectedVideoDurationSec(),
+            contentCount: Number(document.getElementById('content-count')?.value || '2'),
+            maxDialogueWords: getMaxDialogueWordCap()
+          })
+        });
+
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const rawBody = await resp.text();
+        let parsed = rawBody;
+        try { parsed = JSON.parse(rawBody); } catch (_) {}
+
+        const extracted = cleanRawTextAndOcr(extractTextFromVisionResponse(parsed));
+        if (extracted && extracted.length >= 2) {
+          ocrExtractedText = extracted;
+          const descInput = document.getElementById('sp-desc');
+          descInput.value = extracted;
+          lastDescriptionSnapshot = extracted;
+          onSourceInputAutoSync();
+          if (statusEl) {
+            statusEl.textContent = '✅ Gemini Vision (qua n8n) đã nhận diện & tự cập nhật kịch bản!';
+          }
+          showToast('Đã nhận diện ảnh qua Gemini Vision & tự dựng kịch bản!');
+          return true;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = '⚠️ Chưa nhận phản hồi từ n8n, dùng OCR dự phòng trên trình duyệt...';
+        }
+      }
+      return false;
+    }
+
+    function preprocessImageForOcr(dataUrl) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const scale = img.width < 900 ? Math.min(2.5, 900 / Math.max(img.width, 1)) : 1.5;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(dataUrl);
+            ctx.filter = 'contrast(1.35) brightness(1.05)';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/png'));
+          } catch (err) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function runOcrOnImage(dataUrl) {
+      const statusEl = document.getElementById('ocr-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '⏳ Đang đọc ảnh & làm sạch mô tả...';
+
+      const processedUrl = await preprocessImageForOcr(dataUrl);
+      const tesseractLib = window.Tesseract || (typeof Tesseract !== 'undefined' ? Tesseract : null);
+
+      if (!tesseractLib || typeof tesseractLib.recognize !== 'function') {
+        statusEl.textContent = '✅ Đã nhận ảnh mô tả & tự động cập nhật!';
+        onSourceInputAutoSync();
+        return;
+      }
+
+      try {
+        const res = await tesseractLib.recognize(processedUrl, 'vie+eng');
+        const cleaned = cleanRawTextAndOcr((res && res.data && res.data.text ? res.data.text : ''));
+        if (cleaned.length >= 2) {
+          ocrExtractedText = cleaned;
+          const descInput = document.getElementById('sp-desc');
+          if (!descInput.value.trim()) {
+            descInput.value = cleaned;
+            lastDescriptionSnapshot = cleaned;
+          }
+          onSourceInputAutoSync();
+          statusEl.textContent = '✅ Đã đọc ảnh, làm sạch chữ & tự động cập nhật cảnh + prompt!';
+          showToast('Đã đọc ảnh & tự động dựng prompt!');
+          return;
+        }
+        statusEl.textContent = '✅ Đã lưu ảnh mô tả & tự động cập nhật!';
+        onSourceInputAutoSync();
+      } catch (err) {
+        statusEl.textContent = '✅ Đã lưu ảnh mô tả & tự động cập nhật!';
+        onSourceInputAutoSync();
+      }
+    }
+
+    async function processDescImageFile(file) {
+      if (!ensureMemberAuthorized()) return;
+      if (!file) return;
+      if (file.type && !file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn file ảnh (JPG, PNG, WEBP...)');
+        return;
+      }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        descImageDataUrl = dataUrl;
+        ocrExtractedText = '';
+        document.getElementById('desc-img-preview').src = dataUrl;
+        document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
+
+        const handledByN8n = await analyzeImageViaN8n(dataUrl);
+        if (!handledByN8n) {
+          await runOcrOnImage(dataUrl);
+        }
+      } catch (e) {
+        const statusEl = document.getElementById('ocr-status');
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = '⚠️ Không đọc được file ảnh này.';
+      }
+    }
+
+    function handleDescImageUpload(e) {
+      const files = Array.from((e.target && e.target.files) || []);
+      if (files.length) processDescImageFile(files[0]);
+      e.target.value = '';
+    }
+
+    function onPasteZoneFocus() {
+      const zone = document.getElementById('desc-paste-zone');
+      if (zone.innerText.trim() === PASTE_PLACEHOLDER) zone.innerText = '';
+    }
+
+    function onPasteZoneBlur() {
+      const zone = document.getElementById('desc-paste-zone');
+      if (!zone.innerText.trim()) zone.innerText = PASTE_PLACEHOLDER;
+    }
+
+    async function handleDescPaste(e) {
+      if (!ensureMemberAuthorized()) return;
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) await processDescImageFile(file);
+          return;
+        }
+      }
+      setTimeout(() => {
+        const zone = document.getElementById('desc-paste-zone');
+        const pastedText = cleanRawTextAndOcr(zone.innerText.trim());
+        if (pastedText && zone.innerText.trim() !== PASTE_PLACEHOLDER) {
+          const descEl = document.getElementById('sp-desc');
+          descEl.value = pastedText;
+          lastDescriptionSnapshot = pastedText;
+          ocrExtractedText = pastedText;
+          onSourceInputAutoSync();
+        }
+      }, 60);
+    }
+
+    async function pasteDescImage() {
+      if (!ensureMemberAuthorized()) return;
+      if (navigator.clipboard && navigator.clipboard.read) {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imgType = item.types.find(t => t.startsWith('image/'));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              const file = new File([blob], 'mota-san-pham.png', { type: imgType });
+              await processDescImageFile(file);
+              return;
+            }
+            if (item.types.includes('text/plain')) {
+              const rawTxt = (await (await item.getType('text/plain')).text()).trim();
+              if (rawTxt && rawTxt !== PASTE_PLACEHOLDER) {
+                const cleanTxt = cleanRawTextAndOcr(rawTxt);
+                document.getElementById('sp-desc').value = cleanTxt;
+                lastDescriptionSnapshot = cleanTxt;
+                ocrExtractedText = '';
+                onSourceInputAutoSync();
+                showToast('Đã dán mô tả văn bản mới!');
+                return;
+              }
+            }
+          }
+        } catch (err) {}
+      }
+      document.getElementById('desc-paste-zone').focus();
+      showToast('Chạm giữ ô khung chấm và bấm Dán (Paste) hoặc dùng + Tải ảnh');
+    }
+
+    function clearDescImage(refreshWorkspace = false) {
+      descImageDataUrl = '';
+      ocrExtractedText = '';
+      document.getElementById('desc-img-preview').src = '';
+      document.getElementById('desc-img-preview-wrap').classList.add('hidden');
+      document.getElementById('ocr-status').classList.add('hidden');
+      document.getElementById('desc-img-input').value = '';
+      document.getElementById('desc-paste-zone').innerText = PASTE_PLACEHOLDER;
+      if (refreshWorkspace) {
+        if (document.getElementById('sp-desc').value.trim()) onSourceInputAutoSync();
+        else renderEmptyWorkspaceState();
+      }
+    }
+
+    // --- RENDER & N8N WEBHOOK (TỰ GHÉP fullVoiceover) ---
+    async function startRender() {
+      if (!ensureMemberAuthorized()) return;
+      const desc = getActiveSourceText();
+      if (!desc && !scenes.length) {
+        return showToast('Vui lòng nhập mô tả sản phẩm trước khi xuất!');
+      }
+      if (!scenes.length) autoSplitScenesFromScript(false);
+
+      const voicePrompt = document.getElementById('voice-prompt').value.trim() || 'giọng nói chuẩn tiếng Việt Nam.';
+      const aspectRatio = document.getElementById('aspect-ratio').value;
+      const videoTool = document.getElementById('video-tool-target').value || 'flow';
+      const contentDuration = getSelectedVideoDurationSec();
+      const contentCount = Number(document.getElementById('content-count').value || '2');
+      const voiceName = document.getElementById('voice-name').value;
+      const maxDialogueWords = getMaxDialogueWordCap();
+      const script = cleanRawTextAndOcr(document.getElementById('sp-script').value.trim());
+
+      const generatedPrompts = getAllGeneratedPrompts();
+      saveGeneratedPromptsToStorage(generatedPrompts);
+      const fullVoiceover = buildFullVoiceover(generatedPrompts);
+
+      const scenePayload = generatedPrompts.map((p, idx) => ({
+        sceneIndex: p.sceneIndex,
+        timeRange: p.timeRange,
+        duration: p.duration,
+        tool: videoTool,
+        dialogueWordCount: p.dialogueWordCount,
+        wordCount: p.directionWordCount,
+        aspectRatio,
+        voicePrompt,
+        voiceName,
+        region: selectedRegion,
+        refImageMode,
+        referenceImages: getAssignedRefImagesForScene(idx),
+        dialogue: p.dialogue,
+        directionPrompt: p.directionPrompt,
+        prompt: p.prompt
+      }));
+
+      const webhook = localStorage.getItem('t68_webhook');
+      historyItems.unshift({
+        name: desc.slice(0, 60) || `Video ${scenes.length} cảnh (${contentDuration}s)`,
+        hook: `${voiceName} (${selectedRegion}) • ${videoTool.toUpperCase()} • ${aspectRatio} • ≤${maxDialogueWords} từ`,
+        script: fullVoiceover || script,
+        time: new Date().toLocaleTimeString('vi-VN')
+      });
+      localStorage.setItem('t68_history', JSON.stringify(historyItems.slice(0, 20)));
+      updateHistoryUI();
+
+      if (webhook) {
+        showToast('Đang xuất fullVoiceover & prompt từng cảnh sang n8n...');
+        try {
+          await fetch(webhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'render_video',
+              memberToken: activeInviteToken || 'owner',
+              requireGeminiAccount,
+              allowedMembers,
+              description: desc,
+              ocrText: ocrExtractedText,
+              descriptionImage: descImageDataUrl,
+              contentDirective: getHiddenContentDirective(),
+              script,
+              fullVoiceover,
+              maxDialogueWords,
+              contentCount,
+              videoTool,
+              voiceName,
+              region: selectedRegion,
+              voicePrompt,
+              aspectRatio,
+              sceneDuration: SCENE_SEC,
+              contentDuration,
+              refImageMode,
+              characters,
+              outputPrompts: generatedPrompts,
+              scenes: scenePayload
+            })
+          });
+          showToast('Đã gửi fullVoiceover & các cảnh sang n8n thành công!');
+        } catch (err) {
+          showToast('Không gọi được Webhook, mở bản xem trước...');
+        }
+      }
+
+      const frame = document.getElementById('pv-frame');
+      frame.classList.remove('aspect-[9/16]', 'aspect-video', 'aspect-square');
+      if (aspectRatio === '16:9') frame.classList.add('aspect-video');
+      else if (aspectRatio === '1:1') frame.classList.add('aspect-square');
+      else frame.classList.add('aspect-[9/16]');
+
+      document.getElementById('pv-hook').textContent = `${scenes.length} cảnh • Tổng ${contentDuration}s • ${aspectRatio}`;
+      document.getElementById('pv-sub').textContent = fullVoiceover || script || 'Đang xem trước...';
+      const firstSceneRef = (scenePayload[0] && scenePayload[0].referenceImages && scenePayload[0].referenceImages[0]) || '';
+      if (firstSceneRef) document.getElementById('pv-img').src = firstSceneRef;
+      else if (descImageDataUrl) document.getElementById('pv-img').src = descImageDataUrl;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function runBatch() {
+      if (!ensureMemberAuthorized()) return;
+      const lines = document.getElementById('batch-input').value.trim().split('\n').filter(Boolean);
+      if (!lines.length) return showToast('Vui lòng nhập ít nhất 1 dòng mô tả sản phẩm!');
+      const statusBox = document.getElementById('batch-status');
+      statusBox.innerHTML = '';
+      lines.forEach((line, idx) => {
+        const [desc, hook, usp] = line.split('|').map(s => cleanRawTextAndOcr((s || '').trim()));
+        historyItems.unshift({ name: desc || `Mô tả #${idx+1}`, hook: hook || 'Chia sẻ trải nghiệm thực tế', script: `${hook || ''} ${usp || ''}`.trim(), time: new Date().toLocaleTimeString('vi-VN') });
+        statusBox.innerHTML += `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex justify-between"><span class="truncate pr-2">${idx+1}. ${desc}</span><span class="text-emerald-400 shrink-0">Đã xếp hàng ✓</span></div>`;
+      });
+      localStorage.setItem('t68_history', JSON.stringify(historyItems.slice(0, 20)));
+      updateHistoryUI();
+      showToast(`Đã tạo hàng đợi ${lines.length} video!`);
+    }
+
+    function updateHistoryUI() {
+      document.getElementById('hist-count').textContent = historyItems.length;
+      const list = document.getElementById('history-list');
+      if (!historyItems.length) {
+        list.innerHTML = '<p class="text-center text-xs text-slate-500 py-8">Chưa có video nào được tạo.</p>';
+        return;
+      }
+      list.innerHTML = historyItems.map(item => `
+        <div class="glass-card p-3.5 rounded-xl space-y-1">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-xs font-bold text-white line-clamp-1">${escapeHtml(item.name)}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="text-[11px] text-orange-300">${escapeHtml(item.hook)}</p>
+          <p class="text-[11px] text-slate-400 line-clamp-2">${escapeHtml(item.script)}</p>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function openSettings() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function saveSettings() {
+      localStorage.setItem('t68_webhook', document.getElementById('webhook-url').value.trim());
+      initMemberAccessState();
+      closeModal('settings-modal');
+      showToast('Đã lưu cấu hình!');
+    }
+  </script>
+</body>
+</html>
