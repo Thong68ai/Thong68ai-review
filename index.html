@@ -245,7 +245,7 @@
           <option value="food">4. Đồ ăn & Đồ uống (món ăn, đồ uống, gia vị, snack, trà, cà phê)</option>
           <option value="nutrition">5. Dinh dưỡng (bột dinh dưỡng, sữa hạt, protein, ngũ cốc, bổ sung dưỡng chất)</option>
           <option value="health">6. Sức khỏe (chăm sóc sức khỏe, hỗ trợ thể lực, giấc ngủ, thư giãn, bảo vệ cơ thể)</option>
-          <option value="beauty">7. Mỹ phẩm (nước hoa, chăm sóc da, hương thơm, trang điểm, làm sạch, dưỡng thể)</option>
+          <option value="beauty">7. Mỹ phẩm (sữa rửa mặt, nước hoa, chăm sóc da, hương thơm, trang điểm, làm sạch, dưỡng thể)</option>
           <option value="household">8. Đồ gia dụng (nồi, chảo, máy xay, quạt, thiết bị bếp & vệ sinh gia đình)</option>
           <option value="home">9. Nhà cửa & Đời sống (nội thất gọn, kệ, hộp lưu trữ, đèn trang trí, sắp xếp nhà)</option>
           <option value="agriculture">10. Nông nghiệp & Cây cối (cây trồng, hoa kiểng, đất, phân bón, chăm sóc vườn)</option>
@@ -457,6 +457,8 @@
 
     const PERFUME_SIGNAL_REGEX = /\b(nước\s*hoa|perfume|eau\s*de\s*parfum|eau\s*de\s*toilette|\bedp\b|\bedt\b|tầng\s*hương|lưu\s*hương|tỏa\s*hương|toả\s*hương|hương\s*đầu|hương\s*giữa|hương\s*cuối|xịt\s*thơm|chai\s*xịt|bám\s*mùi|thơm\s*lâu)\b/i;
     const EXPLICIT_FOOD_REGEX = /\b(đồ\s*ăn|đồ\s*uống|thức\s*ăn|thức\s*uống|bữa\s*ăn|ăn\s*vặt|gia\s*vị|nước\s*chấm|nấu\s*ăn|pha\s*chế|trà|cà\s*phê|bánh|kẹo|snack)\b/i;
+    const SKINCARE_BEAUTY_SIGNAL_REGEX = /\b(sữa\s*rửa\s*mặt|rửa\s*mặt|gel\s*rửa\s*mặt|bọt\s*rửa\s*mặt|tẩy\s*trang|nước\s*hoa\s*hồng|\btoner\b|\bserum\b|kem\s*dưỡng|kem\s*chống\s*nắng|mặt\s*nạ|tẩy\s*tế\s*bào\s*chết|xịt\s*khoáng|dưỡng\s*thể|làm\s*sạch\s*da|không\s*khô\s*căng|kiềm\s*dầu|cấp\s*ẩm)\b/i;
+    const EXPLICIT_ACCESSORY_REGEX = /\b(kính\s*mắt|mắt\s*kính|gọng\s*kính|túi\s*xách|\bbalo\b|thắt\s*lưng|dây\s*nịt|trang\s*sức|nhẫn|vòng\s*tay|dây\s*chuyền|khuyên\s*tai|đồng\s*hồ\s*đeo\s*tay|\buv400\b|\btr90\b)\b/i;
 
     const NICHE_CATALOG = {
       fashion: {
@@ -546,15 +548,15 @@
       beauty: {
         key: 'beauty',
         label: 'Mỹ phẩm',
-        defaultDetails: 'tầng hương hài hòa, lưu hương dễ chịu và tỏa hương vừa vặn',
-        defaultUsage: 'xịt hoặc thoa lượng vừa đủ lên cổ tay, sau tai hay quần áo và đậy kín nắp',
-        defaultValue: 'giữ hương thơm tinh tế và giúp tự tin hơn suốt ngày dài',
+        defaultDetails: 'kết cấu dịu nhẹ, làm sạch và chăm sóc thoải mái, dễ chịu',
+        defaultUsage: 'làm ướt và thoa hoặc xịt lượng vừa đủ mỗi ngày rồi rửa sạch hoặc đậy kín nắp',
+        defaultValue: 'giữ cảm giác sạch thoáng, dễ chịu và giúp tự tin hơn mỗi ngày',
         hooks: [
-          'Xịt thử {name} xem tầng hương và độ lưu hương thực tế ra sao nhé.',
-          'Đang tìm mùi hương {name} dễ dùng hằng ngày thì xem nhanh cùng mình nhé.',
-          'Test nhanh {name} xem hương đầu đến hương cuối có hợp gu không.',
-          'Ai thích hương thơm {name} nhẹ nhàng, cuốn hút thì lướt xem cảm nhận nhé.',
-          'Review nhanh {name} cho những ngày muốn thêm nét hương tinh tế.'
+          'Dùng thử {name} xem kết cấu và cảm giác thực tế ra sao nhé.',
+          'Đang tìm {name} dịu nhẹ dùng hằng ngày thì xem nhanh cùng mình nhé.',
+          'Test nhanh {name} xem độ làm sạch, êm nhẹ có hợp gu không.',
+          'Ai thích chăm sóc bản thân với {name} thì lướt xem cảm nhận nhé.',
+          'Review nhanh {name} cho chu trình chăm sóc mỗi ngày gọn nhẹ.'
         ]
       },
       household: {
@@ -668,8 +670,8 @@
       {
         key: 'beauty',
         keywords: [
-          [/\b(mỹ phẩm|nước hoa|perfume|eau de parfum|eau de toilette|\bedp\b|\bedt\b|serum|toner|nước hoa hồng|kem dưỡng|kem chống nắng|sữa rửa mặt|tẩy trang|mặt nạ|son môi|phấn nước|cushion|kẻ mắt|mascara|tẩy tế bào chết|xịt khoáng|dưỡng thể|body mist|xịt thơm)\b/gi, 6],
-          [/\b(lưu hương|tỏa hương|toả hương|tầng hương|hương đầu|hương giữa|hương cuối|bám mùi|thơm lâu|cấp ẩm|se khít lỗ chân lông|nâng tông|dưỡng trắng|thẩm thấu|\d+\s*ml)\b/gi, 3.5]
+          [/\b(mỹ phẩm|sữa rửa mặt|rửa mặt|gel rửa mặt|bọt rửa mặt|nước hoa|perfume|eau de parfum|eau de toilette|\bedp\b|\bedt\b|serum|toner|nước hoa hồng|kem dưỡng|kem chống nắng|mặt nạ|tẩy trang|tẩy tế bào chết|xịt khoáng|dưỡng thể|body mist|xịt thơm|làm sạch da)\b/gi, 6],
+          [/\b(lưu hương|tỏa hương|toả hương|tầng hương|hương đầu|hương giữa|hương cuối|bám mùi|thơm lâu|không khô căng|kiềm dầu|cấp ẩm|se khít lỗ chân lông|nâng tông|dưỡng trắng|thẩm thấu|\d+\s*ml)\b/gi, 3.5]
         ]
       },
       {
@@ -1134,7 +1136,10 @@
       const s = String(text || '').toLowerCase();
       if (!s.trim()) return NICHE_CATALOG.general;
 
-      if (PERFUME_SIGNAL_REGEX.test(s) && !EXPLICIT_FOOD_REGEX.test(s)) {
+      if (
+        (PERFUME_SIGNAL_REGEX.test(s) && !EXPLICIT_FOOD_REGEX.test(s)) ||
+        (SKINCARE_BEAUTY_SIGNAL_REGEX.test(s) && !EXPLICIT_ACCESSORY_REGEX.test(s))
+      ) {
         return NICHE_CATALOG.beauty;
       }
 
@@ -1171,6 +1176,20 @@
     function extractShortProductName(rawText) {
       const source = String(rawText || '').replace(/\bLIVE\b/g, ' ').trim();
       if (!source) return 'sản phẩm này';
+
+      const cleanserMatch = source.match(/((?:sữa|gel|bọt)\s*rửa\s*mặt)\s+([A-Za-zÀ-ỹ0-9\s-]{2,28})/i);
+      if (cleanserMatch) {
+        const prefix = cleanserMatch[1].toLowerCase().trim();
+        const sub = cleanserMatch[2]
+          .split(/[,;.\n|–—]/)[0]
+          .replace(/\b(100ml|120ml|150ml|200ml|50ml|dịu\s*nhẹ|cho\s*da|làm\s*sạch|kiềm\s*dầu|cấp\s*ẩm)\b/gi, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 3)
+          .join(' ');
+        return restoreBrandCasing(sub ? `${prefix} ${sub}` : prefix);
+      }
 
       const perfumeMatch = source.match(/(?:nước\s*hoa|perfume|eau\s*de\s*parfum|eau\s*de\s*toilette|\bedp\b|\bedt\b|xịt\s*thơm)\s+([A-Za-zÀ-ỹ0-9\s-]{2,28})/i);
       if (perfumeMatch) {
@@ -1962,11 +1981,11 @@
     function fillSample() {
       if (!ensureMemberAuthorized()) return;
       resetForNewProduct(false);
-      const sampleDesc = 'Nước hoa nam Eau De Parfum 100ml, hương đầu cam chanh tươi mát, hương giữa gỗ tuyết tùng, lưu hương 6 đến 8 tiếng. Xịt lên cổ tay hoặc sau gáy trước khi ra ngoài.';
+      const sampleDesc = 'Sữa rửa mặt dịu nhẹ 150ml, làm sạch sâu và cấp ẩm không gây khô căng cho da. Làm ướt mặt, lấy lượng vừa đủ tạo bọt nhẹ rồi rửa sạch với nước.';
       document.getElementById('sp-desc').value = sampleDesc;
       lastDescriptionSnapshot = sampleDesc;
       onSourceInputAutoSync();
-      showToast('Đã điền mẫu nước hoa & chia cảnh đồng bộ!');
+      showToast('Đã điền mẫu sữa rửa mặt & chia cảnh đồng bộ!');
     }
 
     // --- 2. NHÂN VẬT ---
