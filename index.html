@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Thong68AI Studio - Tự Động Kịch Bản & Prompt Video</title>
+  <title>Thong68AI Studio - Kho Câu Chuẩn 11 Ngành & Tự Động Video</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,13 +17,13 @@
 </head>
 <body class="min-h-screen pb-16">
 
-  <!-- HEADER GỌN GÀNG -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-30 glass-card backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shrink-0">68</div>
       <div class="min-w-0">
         <h1 class="text-sm font-bold text-white truncate">Thong68AI Studio</h1>
-        <p class="text-[11px] text-slate-400 truncate" id="header-user-info">Tự động 4 bước trực tiếp qua Gemini</p>
+        <p class="text-[11px] text-slate-400 truncate" id="header-user-info">Kho câu cố định 11 ngành • Tự động 4 bước</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -43,7 +43,7 @@
       <div>
         <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-[10px] font-bold text-indigo-300 uppercase">Tài khoản cá nhân</span>
         <h2 class="text-sm font-extrabold text-white mt-1">Đăng nhập tài khoản & dán Gemini API Key của bạn</h2>
-        <p class="text-xs text-slate-300 mt-0.5">Mỗi người dùng dùng chính tài khoản và API Key của mình để mọi bước chạy tự động trực tiếp qua Gemini.</p>
+        <p class="text-xs text-slate-300 mt-0.5">Dùng chính tài khoản và API Key của bạn để hệ thống tự động giải nén câu từ theo đúng 11 ngành và chạy liền mạch tới Mục 4.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input id="login-user-name" type="text" placeholder="Tên hoặc Email Google của bạn" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-indigo-400 outline-none">
@@ -56,7 +56,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="submitUserAccountLogin()" class="flex-1 py-2.5 px-4 rounded-xl gemini-btn text-xs font-extrabold text-white">
-          🚀 Kích hoạt & Bắt đầu tự động
+          🚀 Kích hoạt & Chạy tự động
         </button>
         <button type="button" onclick="continueWithoutKey()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
           Chế độ cơ bản
@@ -68,12 +68,12 @@
   <!-- NỘI DUNG CHÍNH 4 MỤC -->
   <main class="mx-auto max-w-3xl px-4 pt-3.5 space-y-4">
 
-    <!-- MỤC 1: SẢN PHẨM, 11 NGÀNH & KỊCH BẢN AI -->
+    <!-- MỤC 1 -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-wider text-orange-400">Mục 1 • Sản phẩm & Kịch bản AI</span>
-          <p class="text-[11px] text-slate-400">Nhập mô tả hoặc dán/tải ảnh — tự động đọc ảnh & chạy xuyên suốt Mục 2 → Mục 3 → Mục 4</p>
+          <p class="text-[11px] text-slate-400">Tự giải nén bộ câu chuẩn theo đúng mục — tự động cập nhật Mục 2 → Mục 3 → Mục 4</p>
         </div>
         <button type="button" onclick="fillSample()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold text-sky-300 shrink-0">
           Mẫu thử
@@ -105,7 +105,7 @@
           <div class="flex items-center justify-between gap-2 mb-1">
             <label class="text-xs font-semibold text-slate-200">Mô tả sản phẩm *</label>
             <span id="detected-niche-badge" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">
-              11 Ngành tách biệt
+              11 Mục cố định
             </span>
           </div>
           <textarea id="sp-desc" rows="3" oninput="onDescriptionChanged()" onpaste="handleDescPaste(event)" placeholder="Nhập mô tả hoặc dán/tải ảnh sản phẩm tại đây..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none"></textarea>
@@ -116,9 +116,9 @@
       <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-amber-300 mb-1">Ngành hàng (11 nhóm tách biệt)</label>
+            <label class="block text-[11px] font-semibold text-amber-300 mb-1">Chọn mục sản phẩm (11 mục tách biệt)</label>
             <select id="niche-domain-select" onchange="onNicheSelectChange()" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold outline-none">
-              <option value="auto" selected>Tự động nhận diện 1 trong 11 ngành</option>
+              <option value="auto" selected>Tự động nhận diện 1 trong 11 mục</option>
               <option value="womens_wear">1. Quần áo nữ</option>
               <option value="mens_wear">2. Quần áo Nam</option>
               <option value="cosmetics">3. Mỹ Phẩm</option>
@@ -187,12 +187,12 @@
         </div>
 
         <button type="button" id="btn-generate-ai" onclick="runFullAiAutomation(true)" class="w-full py-2.5 px-4 rounded-xl gemini-btn hover:opacity-95 text-xs font-extrabold text-white flex items-center justify-center gap-2">
-          <span>✨ Tự Động Tạo Kịch Bản & Đồng Bộ Mục 2 → 4</span>
+          <span>✨ Tự Động Giải Nén Câu Từ & Đồng Bộ Mục 2 → 4</span>
         </button>
 
         <div id="ai-writing-indicator" class="hidden p-2 rounded-xl bg-indigo-950/80 border border-indigo-500/40 text-xs text-indigo-200 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping shrink-0"></span>
-          <span id="ai-writing-step-text">Gemini AI đang xử lý tự động...</span>
+          <span id="ai-writing-step-text">Đang giải nén kho câu chuẩn & dựng kịch bản...</span>
         </div>
       </div>
 
@@ -211,12 +211,12 @@
       </div>
     </section>
 
-    <!-- MỤC 2: NHÂN VẬT & ẢNH THAM CHIẾU -->
+    <!-- MỤC 2 -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Mục 2 • Nhân vật & Ảnh tham chiếu</span>
-          <p class="text-[11px] text-slate-400">Tự động đồng bộ khi chọn bài ở Mục 1</p>
+          <p class="text-[11px] text-slate-400">Tự động cập nhật khi chọn bài ở Mục 1</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="btn-lock-char" onclick="toggleLockCharacter()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200">
@@ -240,12 +240,12 @@
       <div id="characters-list" class="space-y-2"></div>
     </section>
 
-    <!-- MỤC 3: TỰ ĐỘNG CHIA CẢNH 10S -->
+    <!-- MỤC 3 -->
     <section class="glass-card rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Mục 3 • Chia cảnh tự động (10s / cảnh)</span>
-          <p class="text-[11px] text-slate-400">Tự động cập nhật theo phương án đã chọn ở Mục 1</p>
+          <p class="text-[11px] text-slate-400">Tự động chia nhịp & giữ trọn câu ở từng cảnh</p>
         </div>
         <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 shrink-0">
           Chia lại
@@ -256,7 +256,7 @@
       </div>
     </section>
 
-    <!-- MỤC 4: PROMPT ĐẦU RA HOÀN CHỈNH -->
+    <!-- MỤC 4 -->
     <section class="glass-card rounded-2xl p-4 space-y-3 border border-emerald-500/30">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -334,144 +334,293 @@
     const WORDS_PER_SECOND = 3.0;
     const MAX_WORDS_PER_SCENE_10S = 35;
 
-    // 11 NHÓM NGÀNH TÁCH BIỆT HOÀN TOÀN
-    const NICHE_CATALOG = {
+    // =========================================================================
+    // KHO CÂU TỪ & QUY TẮC CỐ ĐỊNH 11 NGÀNH (ĐÓNG GÓI & GIẢI NÉN TỰ ĐỘNG)
+    // =========================================================================
+    const FIXED_NICHE_VAULT = {
       womens_wear: {
         key: 'womens_wear',
+        order: 1,
         label: 'Quần áo nữ',
         actionVerb: 'mặc lên dáng',
-        shotAction: 'mặc thử trang phục nữ tôn dáng, xoay nhẹ khoe phom và chất vải',
-        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'balo', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay'],
-        defaultDetails: 'chất vải đứng phom hoặc mềm rũ vừa phải, đường may gọn gàng và tôn dáng nữ tính',
-        defaultUsage: 'mặc đi làm, đi chơi hoặc dạo phố',
-        defaultValue: 'dễ phối đồ, giữ nét thanh lịch và thoải mái suốt ngày dài',
-        hooks: ['Mặc thử {name} lên dáng xem có gọn gàng, tôn dáng và dễ phối đồ không nhé.']
+        shotAction: 'mặc thử trang phục nữ tôn dáng, xoay nhẹ khoe phom dáng và độ rũ mềm của chất vải',
+        defaultCharacter: 'Nữ người Việt Nam trẻ trung, phong thái thanh lịch, ánh sáng tự nhiên làm nổi bật phom áo quần',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'balo', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay', 'serum'],
+        hooks: [
+          'Mặc thử {name} lên dáng xem phom có gọn gàng, tôn dáng và dễ phối đồ không nhé.',
+          'Đang tìm một mẫu {name} mặc đi làm hay dạo phố đều xinh thì xem ngay trải nghiệm thật này.'
+        ],
+        bodies: [
+          'Chất vải lên dáng mượt mà, đường may gọn gàng, dễ phối cùng nhiều kiểu đồ hằng ngày mà vẫn giữ nét thanh lịch.',
+          'Mặc lên thấy nhẹ nhàng, không bị gò bó khi di chuyển, hợp cả đi làm văn phòng lẫn đi chơi cuối tuần.'
+        ],
+        ctas: [
+          'Thấy hợp dáng và phong cách thì bạn bấm giỏ hàng xem chi tiết và chọn size nhé.',
+          'Ưng phom này rồi thì bạn bấm giỏ hàng tham khảo thêm màu và đặt mua nhé.'
+        ]
       },
       mens_wear: {
         key: 'mens_wear',
+        order: 2,
         label: 'Quần áo Nam',
         actionVerb: 'mặc lên dáng',
-        shotAction: 'mặc thử trang phục nam gọn gàng, đứng dáng tự nhiên, khoe phom áo quần',
-        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'gọng kính', 'váy', 'đầm', 'son môi'],
-        defaultDetails: 'phom dáng nam tính gọn gàng, chất vải thoáng mát ít nhăn và đường may chắc chắn',
-        defaultUsage: 'mặc đi làm, gặp gỡ hoặc sinh hoạt hằng ngày',
-        defaultValue: 'giữ vẻ chỉn chu, nam tính và thoải mái vận động',
-        hooks: ['Mặc thử {name} xem phom dáng có gọn gàng, thoáng mát và dễ phối đồ không nhé.']
+        shotAction: 'mặc thử trang phục nam gọn gàng, đứng dáng tự nhiên, thể hiện phom dáng và sự thoải mái',
+        defaultCharacter: 'Nam người Việt Nam phong thái chỉn chu, gọn gàng, ánh sáng rõ nét tôn phom trang phục',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'gọng kính', 'váy', 'đầm', 'son môi', 'máy xay'],
+        hooks: [
+          'Mặc thử {name} xem phom dáng có gọn gàng, thoáng mát và dễ phối đồ không nhé.',
+          'Một chiếc {name} mặc đi làm hay đi chơi đều chỉn chu thì xem ngay cảm nhận thực tế này.'
+        ],
+        bodies: [
+          'Phom lên dáng chuẩn, chất vải thoáng khí và giữ phom tốt nên mặc cả ngày vẫn thấy dễ chịu.',
+          'Đường may chắc chắn, dễ phối quần tây, kaki hay jeans đều gọn gàng, tạo cảm giác tự tin khi ra ngoài.'
+        ],
+        ctas: [
+          'Thấy hợp phom và nhu cầu thì bạn bấm giỏ hàng xem chi tiết và chọn size nhé.',
+          'Hợp gu mặc hằng ngày thì bạn bấm giỏ hàng chọn màu phù hợp nhé.'
+        ]
       },
       cosmetics: {
         key: 'cosmetics',
+        order: 3,
         label: 'Mỹ Phẩm',
         actionVerb: 'thoa thử',
-        shotAction: 'lấy lượng vừa đủ mỹ phẩm, thoa nhẹ và quay cận kết cấu trên da rõ nét',
-        forbidden: ['giày', 'dép', 'áo quần', 'túi xách', 'kính mắt', 'nồi', 'chảo', 'tai nghe'],
-        defaultDetails: 'kết cấu mịn mượt, dễ tán đều và tệp vào da tự nhiên',
-        defaultUsage: 'dùng ở bước dưỡng hoặc trang điểm hằng ngày',
-        defaultValue: 'giữ vẻ tươi tắn, mịn màng và tự tin hơn',
-        hooks: ['Test nhanh kết cấu {name} xem độ mịn và độ tiệp màu thực tế thế nào nhé.']
+        shotAction: 'quay cận thỏi son/sản phẩm mỹ phẩm, thao tác thoa nhẹ lên môi hoặc da và khoe sắc độ mịn mướt',
+        defaultCharacter: 'Nữ người Việt Nam trẻ trung, làn da sáng tự nhiên, biểu cảm tươi tắn khi trải nghiệm mỹ phẩm',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'balo', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay', 'tai nghe'],
+        hooks: [
+          'Thử ngay một lớp {name} xem độ lên màu và độ mịn mướt thực tế ra sao nhé.',
+          'Đang tìm sắc {name} dễ dùng hằng ngày cho gương mặt tươi tắn thì xem ngay trải nghiệm này.'
+        ],
+        bodies: [
+          'Chất son và kết cấu mịn êm, lướt nhẹ tự nhiên mà không gây nặng hay bết rít, dặm lại giữa ngày rất tiện.',
+          'Lên màu hài hòa, giúp tổng thể trông rạng rỡ và tự tin hơn khi đi làm hay đi chơi.'
+        ],
+        ctas: [
+          'Thấy hợp tông và chất son thì bạn bấm giỏ hàng xem chi tiết và chọn màu nhé.',
+          'Muốn tham khảo thêm các sắc độ thì bạn bấm giỏ hàng ngay bên dưới nhé.'
+        ]
       },
       personal_care: {
         key: 'personal_care',
+        order: 4,
         label: 'Chăm sóc cá nhân',
         actionVerb: 'dùng thử',
-        shotAction: 'thao tác sử dụng sản phẩm chăm sóc cá nhân gọn gàng, sạch sẽ hằng ngày',
-        forbidden: ['giày', 'dép', 'áo quần', 'túi xách', 'kính mắt', 'nồi chiên', 'máy xay'],
-        defaultDetails: 'thiết kế tiện dụng, công thức dịu nhẹ phù hợp vệ sinh và chăm sóc cá nhân',
-        defaultUsage: 'dùng đều đặn trong chu trình chăm sóc hằng ngày',
-        defaultValue: 'mang lại cảm giác sạch sẽ, sảng khoái và dễ chịu',
-        hooks: ['Dùng thử {name} hằng ngày xem cảm giác sạch thoáng và dễ chịu ra sao nhé.']
+        shotAction: 'thao tác dùng sản phẩm chăm sóc cá nhân gọn gàng, sạch sẽ trong không gian sinh hoạt hằng ngày',
+        defaultCharacter: 'Người Việt Nam trẻ trung, gọn gàng, thao tác sử dụng sản phẩm chăm sóc cá nhân tự nhiên',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay', 'son môi'],
+        hooks: [
+          'Dùng thử {name} trong chu trình hằng ngày xem cảm giác sạch thoáng và dễ chịu thế nào nhé.',
+          'Một món chăm sóc cá nhân như {name} dùng hằng ngày có thật sự tiện và dịu nhẹ không?'
+        ],
+        bodies: [
+          'Kết cấu và thiết kế hướng đến sự gọn gàng, dễ dùng, mang lại cảm giác sạch thoáng sau mỗi lần sử dụng.',
+          'Dùng đều đặn mỗi ngày giúp duy trì cảm giác dễ chịu, tự tin trong sinh hoạt thường nhật.'
+        ],
+        ctas: [
+          'Thấy hợp nhu cầu chăm sóc hằng ngày thì bạn bấm giỏ hàng xem chi tiết nhé.',
+          'Bạn bấm giỏ hàng tham khảo thêm quy cách và đặt mua nhé.'
+        ]
       },
       electronics: {
         key: 'electronics',
+        order: 5,
         label: 'thiết bị điện tử',
         actionVerb: 'test thực tế',
-        shotAction: 'cầm thiết bị điện tử trên tay, thao tác kết nối và quay cận chi tiết rõ nét',
-        forbidden: ['giày', 'dép', 'áo quần', 'váy', 'túi xách', 'kính mắt', 'nồi cơm', 'nồi chiên'],
-        defaultDetails: 'thiết kế nhỏ gọn, kết nối ổn định, thao tác nhạy và tiện lợi',
-        defaultUsage: 'sử dụng khi làm việc, học tập, giải trí hoặc di chuyển',
-        defaultValue: 'thao tác nhanh gọn, ổn định và hỗ trợ công việc hiệu quả',
-        hooks: ['Cầm trên tay {name} test nhanh thao tác và độ ổn định thực tế nhé.']
+        shotAction: 'cầm thiết bị điện tử trên tay, thao tác kết nối và quay cận chi tiết hoạt động rõ nét',
+        defaultCharacter: 'Người dùng công nghệ trẻ trung tại Việt Nam, thao tác cầm nắm và test thiết bị gọn gàng',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay', 'son môi'],
+        hooks: [
+          'Cầm trên tay {name} test nhanh thao tác và độ ổn định thực tế xem sao nhé.',
+          'Đang cần một thiết bị {name} nhỏ gọn, dễ kết nối để dùng hằng ngày thì xem ngay review nhanh này.'
+        ],
+        bodies: [
+          'Thiết kế gọn nhẹ dễ mang theo, thao tác phản hồi mượt và giữ kết nối ổn định khi làm việc hay giải trí.',
+          'Đáp ứng tốt nhu cầu sử dụng thực tế hằng ngày mà không tốn nhiều thời gian làm quen.'
+        ],
+        ctas: [
+          'Thấy hợp nhu cầu sử dụng thì bạn bấm giỏ hàng xem chi tiết thông tin nhé.',
+          'Bạn bấm giỏ hàng kiểm tra phiên bản phù hợp trước khi đặt nhé.'
+        ]
       },
       footwear: {
         key: 'footwear',
+        order: 6,
         label: 'Giày dép',
         actionVerb: 'xỏ chân thử',
-        shotAction: 'xỏ chân thử giày/dép, quay cận phom dáng, đế êm và bước đi thực tế',
-        forbidden: ['mắt kính', 'kính mắt', 'gọng kính', 'tròng kính', 'túi xách', 'balo', 'nồi chiên'],
-        defaultDetails: 'phom ôm chân vừa vặn, phần đế êm ái đàn hồi và chất liệu thoáng khí',
-        defaultUsage: 'mang đi làm, đi chơi hoặc di chuyển hằng ngày',
-        defaultValue: 'bước đi nhẹ nhàng, giảm mỏi chân và dễ phối nhiều kiểu đồ',
-        hooks: ['Xỏ chân thử {name} xem có êm chân, gọn dáng và dễ đi lại không nhé.']
+        shotAction: 'xỏ chân thử giày hoặc dép, quay cận phom dáng, đế êm và bước đi thực tế trên nền sạch sẽ',
+        defaultCharacter: 'Người Việt Nam năng động, quay rõ phom chân và bước đi nhẹ nhàng khi mang giày dép',
+        forbidden: ['mắt kính', 'kính mắt', 'gọng kính', 'tròng kính', 'túi xách', 'balo', 'nồi chiên', 'máy xay'],
+        hooks: [
+          'Xỏ chân thử {name} xem có êm chân, gọn dáng và dễ di chuyển cả ngày không nhé.',
+          'Đang tìm đôi {name} vừa êm vừa dễ phối đồ thì xem ngay trải nghiệm thực tế này.'
+        ],
+        bodies: [
+          'Phom ôm chân vừa vặn, phần đế êm ái đàn hồi giúp bước đi nhẹ nhàng, hạn chế cảm giác mỏi chân.',
+          'Dễ phối cùng nhiều kiểu trang phục từ đi làm, đi học đến đi dạo phố hằng ngày.'
+        ],
+        ctas: [
+          'Thấy hợp dáng và độ êm thì bạn bấm giỏ hàng xem chi tiết và chọn size nhé.',
+          'Bạn bấm giỏ hàng tham khảo bảng size để chọn đôi vừa chân nhất nhé.'
+        ]
       },
       accessories: {
         key: 'accessories',
+        order: 7,
         label: 'Phụ kiện',
         actionVerb: 'đeo thử',
-        shotAction: 'đeo hoặc cài phụ kiện rõ nét, quay cận chi tiết gọng/khóa và tổng thể hài hòa',
-        forbidden: ['giày', 'dép', 'đế giày', 'xỏ chân', 'túi xách', 'balo', 'nồi chiên', 'máy xay'],
-        defaultDetails: 'kiểu dáng gọn nhẹ, chi tiết hoàn thiện sắc nét và dễ tạo điểm nhấn tinh tế',
-        defaultUsage: 'đeo hoặc phối cùng trang phục khi đi làm, đi nắng hoặc dạo phố',
-        defaultValue: 'tăng điểm nhấn hài hòa và gọn nhẹ khi mang theo',
-        hooks: ['Đeo thử {name} xem có gọn nhẹ, hài hòa và dễ tạo điểm nhấn không nhé.']
+        shotAction: 'đeo hoặc cài phụ kiện rõ nét, quay cận chi tiết hoàn thiện và tổng thể hài hòa trên người',
+        defaultCharacter: 'Người Việt Nam phong cách trẻ trung, ánh sáng rõ nét khi đeo và phối phụ kiện',
+        forbidden: ['giày', 'dép', 'đế giày', 'xỏ chân', 'túi xách', 'balo', 'nồi chiên', 'máy xay', 'son môi'],
+        hooks: [
+          'Đeo thử {name} xem có gọn nhẹ, hài hòa và dễ tạo điểm nhấn khi lên đồ không nhé.',
+          'Một món phụ kiện {name} gọn gàng như thế này phối đồ sẽ ra sao cùng mình xem ngay.'
+        ],
+        bodies: [
+          'Kiểu dáng nhẹ nhàng, chi tiết hoàn thiện sắc nét nên đeo lâu vẫn thấy thoải mái và tự nhiên.',
+          'Dễ kết hợp cùng nhiều phong cách hằng ngày từ đi làm, đi nắng đến dạo phố.'
+        ],
+        ctas: [
+          'Thấy hợp phong cách thì bạn bấm giỏ hàng xem chi tiết mẫu này nhé.',
+          'Bạn bấm giỏ hàng chọn kiểu dáng ưng ý nhất nhé.'
+        ]
       },
       kids_wear: {
         key: 'kids_wear',
+        order: 8,
         label: 'Quần áo trẻ em',
         actionVerb: 'mặc cho bé',
-        shotAction: 'quay cận chất vải mềm mại, đường may êm ái và bé vận động thoải mái',
-        forbidden: ['giày', 'dép', 'túi xách', 'kính mắt', 'nồi chiên', 'máy xay', 'son môi'],
-        defaultDetails: 'chất vải mềm mịn, thoáng khí, đường may êm không cọ rát và phom thoải mái cho bé',
-        defaultUsage: 'cho bé mặc ở nhà, đi học hoặc đi chơi hằng ngày',
-        defaultValue: 'giúp bé thoải mái vận động và bố mẹ an tâm lựa chọn',
-        hooks: ['Kiểm tra chất vải và phom dáng {name} cho bé xem có mềm mại, thoáng mát không nhé.']
+        shotAction: 'quay cận chất vải mềm mại, đường may êm ái và bé mặc vui chơi thoải mái tự nhiên',
+        defaultCharacter: 'Bé nhỏ và phụ huynh Việt Nam trong không gian sáng sủa, ấm áp, ưu tiên sự mềm mại và an toàn',
+        forbidden: ['giày', 'dép', 'túi xách', 'kính mắt', 'nồi chiên', 'máy xay', 'son môi', 'mỹ phẩm'],
+        hooks: [
+          'Kiểm tra chất vải và phom dáng {name} cho bé xem có mềm mại, thoáng mát không nhé.',
+          'Chọn đồ cho bé với {name}: ưu tiên vải êm nhẹ và thoải mái vận động suốt ngày.'
+        ],
+        bodies: [
+          'Chất vải mềm mịn, thoáng khí, đường may êm ái không gây cọ rát cho làn da nhạy cảm của bé.',
+          'Phom rộng rãi vừa vặn giúp bé thoải mái chạy nhảy, vui chơi ở nhà hay đi học.'
+        ],
+        ctas: [
+          'Bố mẹ thấy hợp nhu cầu cho bé thì bấm giỏ hàng xem size và chi tiết nhé.',
+          'Bạn bấm giỏ hàng chọn mẫu và size phù hợp cho bé nhé.'
+        ]
       },
       appliances: {
         key: 'appliances',
+        order: 9,
         label: 'Thiết bị gia dụng',
         actionVerb: 'vận hành thử',
-        shotAction: 'đặt thiết bị gia dụng gọn gàng trên mặt bàn, thao tác vận hành thực tế rõ ràng',
-        forbidden: ['giày', 'dép', 'áo quần', 'váy', 'túi xách', 'kính mắt', 'son', 'serum'],
-        defaultDetails: 'thiết kế gọn gàng, công năng thực tế, dễ thao tác và dễ vệ sinh',
-        defaultUsage: 'vận hành đúng hướng dẫn trong sinh hoạt gia đình hằng ngày',
-        defaultValue: 'giúp việc nhà và nấu nướng nhanh gọn, tiết kiệm thời gian',
-        hooks: ['Dùng thử {name} ngay tại nhà xem thao tác và độ tiện dụng thế nào nhé.']
+        shotAction: 'đặt thiết bị gia dụng gọn gàng trên mặt bàn bếp hoặc nhà, thao tác vận hành thực tế rõ ràng',
+        defaultCharacter: 'Người nội trợ hoặc gia đình Việt Nam trong căn bếp/nhà cửa gọn gàng, thao tác rõ ràng',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'gọng kính', 'son môi', 'serum'],
+        hooks: [
+          'Dùng thử {name} ngay trong sinh hoạt gia đình xem thao tác và độ tiện dụng ra sao nhé.',
+          'Đang tìm thiết bị {name} gọn gàng, dễ dùng cho gia đình thì xem ngay trải nghiệm này.'
+        ],
+        bodies: [
+          'Thiết kế gọn gàng, thao tác trực quan dễ làm quen và dễ vệ sinh sau khi sử dụng xong.',
+          'Giúp công việc nhà hằng ngày nhanh gọn và tiết kiệm thời gian hơn cho cả gia đình.'
+        ],
+        ctas: [
+          'Thấy hợp không gian và nhu cầu gia đình thì bạn bấm giỏ hàng xem chi tiết nhé.',
+          'Bạn bấm giỏ hàng tham khảo thêm thông tin trước khi đặt nhé.'
+        ]
       },
       bags: {
         key: 'bags',
+        order: 10,
         label: 'túi sách',
         actionVerb: 'mang thử',
-        shotAction: 'cầm hoặc đeo túi/balo/ví rõ nét, quay cận khóa kéo, ngăn chứa và phom dáng',
-        forbidden: ['giày', 'dép', 'đế giày', 'xỏ chân', 'kính mắt', 'gọng kính', 'nồi chiên'],
-        defaultDetails: 'phom túi giữ dáng tốt, đường may và khóa kéo chắc chắn, ngăn chứa tiện lợi',
-        defaultUsage: 'mang đi làm, đi học, đi chơi hoặc du lịch ngắn ngày',
-        defaultValue: 'đựng đồ gọn gàng, dễ lấy vật dụng và tôn dáng trang phục',
-        hooks: ['Đeo thử {name} xem phom dáng, ngăn chứa và độ gọn gàng khi mang đồ thế nào nhé.']
+        shotAction: 'cầm hoặc đeo túi/balo/ví rõ nét, quay cận khóa kéo, ngăn chứa và phom dáng khi mang đồ',
+        defaultCharacter: 'Người Việt Nam năng động, mang thử túi/balo/ví gọn gàng, tôn phom trang phục',
+        forbidden: ['giày', 'dép', 'đế giày', 'xỏ chân', 'kính mắt', 'gọng kính', 'nồi chiên', 'máy xay'],
+        hooks: [
+          'Đeo thử {name} xem phom dáng, ngăn chứa và độ gọn gàng khi mang đồ thực tế thế nào nhé.',
+          'Đang tìm mẫu {name} vừa đựng đồ gọn vừa giữ phom đẹp thì xem ngay cùng mình.'
+        ],
+        bodies: [
+          'Phom giữ dáng tốt, đường may và khóa kéo chắc chắn, ngăn chứa sắp xếp đồ đạc gọn gàng.',
+          'Dễ mang đi làm, đi học hay đi chơi mà vẫn giữ được nét hài hòa với trang phục.'
+        ],
+        ctas: [
+          'Thấy hợp dáng và sức chứa thì bạn bấm giỏ hàng xem chi tiết nhé.',
+          'Bạn bấm giỏ hàng chọn màu và mẫu ưng ý nhé.'
+        ]
       },
       health: {
         key: 'health',
+        order: 11,
         label: 'Sức khỏe',
         actionVerb: 'trải nghiệm',
-        shotAction: 'quay cảnh sử dụng sản phẩm hỗ trợ sức khỏe nhẹ nhàng, rõ ràng và chừng mực',
-        forbidden: ['giày', 'dép', 'áo quần', 'túi xách', 'kính mắt', 'nồi chiên', 'đặc trị', 'chữa khỏi'],
-        defaultDetails: 'thiết kế hỗ trợ chăm sóc sức khỏe nhẹ nhàng, dễ áp dụng hằng ngày',
-        defaultUsage: 'sử dụng đúng hướng dẫn đều đặn trong sinh hoạt hằng ngày',
-        defaultValue: 'hỗ trợ chăm sóc cơ thể và duy trì trạng thái dễ chịu hơn',
-        hooks: ['Tìm hiểu và trải nghiệm {name} cho thói quen chăm sóc sức khỏe hằng ngày nhé.']
+        shotAction: 'quay cảnh sử dụng sản phẩm hỗ trợ sức khỏe nhẹ nhàng, rõ ràng, chừng mực và thực tế',
+        defaultCharacter: 'Người Việt Nam quan tâm chăm sóc sức khỏe hằng ngày, phong thái điềm tĩnh, tự nhiên',
+        forbidden: ['giày', 'dép', 'đế giày', 'túi xách', 'kính mắt', 'nồi chiên', 'son môi', 'đặc trị', 'chữa khỏi'],
+        hooks: [
+          'Trải nghiệm và chia sẻ nhanh về {name} cho thói quen chăm sóc sức khỏe hằng ngày nhé.',
+          'Chăm sóc sức khỏe mỗi ngày với {name} — cùng xem cách dùng và cảm nhận thực tế nhé.'
+        ],
+        bodies: [
+          'Thiết kế hướng đến sự tiện lợi và dễ duy trì trong thói quen sinh hoạt hằng ngày.',
+          'Dùng đúng hướng dẫn đều đặn giúp hỗ trợ chăm sóc cơ thể và giữ nhịp sống thoải mái hơn.'
+        ],
+        ctas: [
+          'Bạn bấm giỏ hàng xem kỹ thông tin và hướng dẫn sử dụng chi tiết nhé.',
+          'Thấy phù hợp nhu cầu chăm sóc hằng ngày thì bạn bấm giỏ hàng tham khảo nhé.'
+        ]
       }
     };
 
     const NICHE_RULES = [
-      { key: 'bags', patterns: [[/\b(túi xách|túi sách|túi đeo chéo|túi tote|balo|ba lô|ví cầm tay|ví da|cặp xách)\b/gi, 6]] },
-      { key: 'footwear', patterns: [[/\b(giày|giày dép|sneaker|thể thao|chạy bộ|cao gót|loafer|boots|sandal|dép|đế giày|đế êm)\b/gi, 6]] },
-      { key: 'accessories', patterns: [[/\b(mắt kính|kính mắt|kính râm|kính mát|gọng kính|tròng kính|kính cận|uv400|tr90|thắt lưng|trang sức|nhẫn|vòng cổ|khuyên tai|mũ|nón)\b/gi, 6]] },
-      { key: 'kids_wear', patterns: [[/\b(quần áo trẻ em|đồ trẻ em|đồ cho bé|quần áo cho bé|áo bé trai|áo bé gái|váy bé gái|sơ sinh)\b/gi, 6.5]] },
-      { key: 'womens_wear', patterns: [[/\b(quần áo nữ|đồ nữ|váy nữ|đầm nữ|chân váy|áo kiểu nữ|croptop)\b/gi, 6], [/\b(váy|đầm|chân váy|nữ tính)\b/gi, 3.5]] },
-      { key: 'mens_wear', patterns: [[/\b(quần áo nam|đồ nam|áo polo nam|áo sơ mi nam|áo thun nam|quần tây nam|quần âu nam)\b/gi, 6], [/\b(áo polo|sơ mi nam|quần âu|nam tính)\b/gi, 3.5]] },
-      { key: 'cosmetics', patterns: [[/\b(mỹ phẩm|son môi|son kem|son thỏi|phấn nước|cushion|phấn phủ|kem nền|mascara|serum|kem dưỡng da|nước hoa)\b/gi, 6]] },
-      { key: 'personal_care', patterns: [[/\b(chăm sóc cá nhân|sữa rửa mặt|sữa tắm|dầu gội|dầu xả|kem đánh răng|bàn chải|lăn khử mùi|dưỡng thể)\b/gi, 6]] },
-      { key: 'appliances', patterns: [[/\b(thiết bị gia dụng|đồ gia dụng|nồi chiên không dầu|nồi cơm điện|máy xay sinh tố|máy hút bụi|quạt|máy sấy tóc|bàn ủi|bếp từ)\b/gi, 6]] },
-      { key: 'electronics', patterns: [[/\b(thiết bị điện tử|tai nghe|loa bluetooth|sạc dự phòng|củ sạc|cáp sạc|camera|smartwatch|chuột không dây|bàn phím|micro)\b/gi, 6]] },
-      { key: 'health', patterns: [[/\b(sức khỏe|thực phẩm bảo vệ sức khỏe|vitamin|omega|đai lưng|đai chống gù|máy massage|gối massage)\b/gi, 6]] }
+      { key: 'bags', patterns: [[/\b(túi xách|túi sách|túi đeo chéo|túi tote|balo|ba lô|ví cầm tay|ví da|cặp xách)\b/gi, 7]] },
+      { key: 'footwear', patterns: [[/\b(giày|giày dép|sneaker|thể thao|chạy bộ|cao gót|loafer|boots|sandal|dép|đế giày|đế êm)\b/gi, 7]] },
+      { key: 'accessories', patterns: [[/\b(mắt kính|kính mắt|kính râm|kính mát|gọng kính|tròng kính|kính cận|uv400|tr90|thắt lưng|trang sức|nhẫn|vòng cổ|khuyên tai|mũ|nón)\b/gi, 7]] },
+      { key: 'kids_wear', patterns: [[/\b(quần áo trẻ em|đồ trẻ em|đồ cho bé|quần áo cho bé|áo bé trai|áo bé gái|váy bé gái|sơ sinh)\b/gi, 7.5]] },
+      { key: 'womens_wear', patterns: [[/\b(quần áo nữ|đồ nữ|váy nữ|đầm nữ|chân váy|áo kiểu nữ|croptop)\b/gi, 7], [/\b(váy|đầm|chân váy|nữ tính)\b/gi, 4]] },
+      { key: 'mens_wear', patterns: [[/\b(quần áo nam|đồ nam|áo polo nam|áo sơ mi nam|áo thun nam|quần tây nam|quần âu nam)\b/gi, 7], [/\b(áo polo|sơ mi nam|quần âu|nam tính)\b/gi, 4]] },
+      { key: 'cosmetics', patterns: [[/\b(son|son dưỡng|son môi|son bóng|son tint|son kem|son thỏi|dưỡng môi|mỹ phẩm|cushion|phấn nước|phấn phủ|kem nền|mascara|serum|kem dưỡng da|nước hoa)\b/gi, 8]] },
+      { key: 'personal_care', patterns: [[/\b(chăm sóc cá nhân|sữa rửa mặt|sữa tắm|dầu gội|dầu xả|kem đánh răng|bàn chải|lăn khử mùi|dưỡng thể)\b/gi, 7]] },
+      { key: 'appliances', patterns: [[/\b(thiết bị gia dụng|đồ gia dụng|nồi chiên không dầu|nồi cơm điện|máy xay sinh tố|máy hút bụi|quạt|máy sấy tóc|bàn ủi|bếp từ)\b/gi, 7]] },
+      { key: 'electronics', patterns: [[/\b(thiết bị điện tử|tai nghe|loa bluetooth|sạc dự phòng|củ sạc|cáp sạc|camera|smartwatch|chuột không dây|bàn phím|micro)\b/gi, 7]] },
+      { key: 'health', patterns: [[/\b(sức khỏe|thực phẩm bảo vệ sức khỏe|vitamin|omega|đai lưng|đai chống gù|máy massage|gối massage)\b/gi, 7]] }
     ];
+
+    // Hàm giải nén cố định bộ câu từ theo mục đã chọn
+    function unpackFixedNichePack(nicheKeyOrText, aiLabel = '') {
+      const selectVal = document.getElementById('niche-domain-select')?.value || 'auto';
+      let key = selectVal !== 'auto' && FIXED_NICHE_VAULT[selectVal] ? selectVal : null;
+
+      if (!key) {
+        const probe = `${nicheKeyOrText || ''} ${aiLabel || ''}`.toLowerCase();
+        if (FIXED_NICHE_VAULT[probe]) {
+          key = probe;
+        } else {
+          let bestKey = 'accessories';
+          let bestScore = 0;
+          for (const rule of NICHE_RULES) {
+            let score = 0;
+            for (const [rx, w] of rule.patterns) {
+              const m = probe.match(rx);
+              if (m) score += m.length * w;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestKey = rule.key;
+            }
+          }
+          key = bestKey;
+        }
+      }
+
+      const base = FIXED_NICHE_VAULT[key] || FIXED_NICHE_VAULT.accessories;
+      return {
+        ...base,
+        hooks: [...base.hooks],
+        bodies: [...base.bodies],
+        ctas: [...base.ctas],
+        forbidden: [...base.forbidden]
+      };
+    }
 
     let descImageDataUrl = '';
     let visionExtractedText = '';
@@ -481,6 +630,7 @@
     let latestVisualContext = '';
     let generatedVariants = [];
     let selectedVariantIdx = 0;
+    let templateCursor = 0;
     let characters = [{
       id: 1,
       name: 'Reviewer chính',
@@ -520,7 +670,7 @@
         statusText.textContent = user ? user.split('@')[0] : 'Gemini ✓';
         onboarding.classList.add('hidden');
       } else if (isGuestMode) {
-        info.textContent = `${user || 'Chế độ cơ bản'} • OCR + Tự động không cần Key`;
+        info.textContent = `${user || 'Chế độ cơ bản'} • Kho câu 11 mục tự động`;
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
         statusText.textContent = 'Gắn Key';
         onboarding.classList.add('hidden');
@@ -552,7 +702,7 @@
       if (userVal) localStorage.setItem('t68_user_name', userVal);
       isGuestMode = true;
       initAccountUI();
-      showToast('Đang chạy chế độ cơ bản (có hỗ trợ đọc chữ ảnh OCR).');
+      showToast('Đang chạy tự động với kho câu cố định 11 mục.');
     }
 
     function openAccountModal() {
@@ -630,36 +780,15 @@
       return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
     }
 
-    // --- 11 NGÀNH HÀNG ---
-    function detectNicheFromText(text) {
-      const s = String(text || '').toLowerCase();
-      if (!s.trim()) return NICHE_CATALOG.accessories;
-      let bestKey = null;
-      let bestScore = 0;
-      for (const rule of NICHE_RULES) {
-        let score = 0;
-        for (const [rx, weight] of rule.patterns) {
-          const matches = s.match(rx);
-          if (matches) score += matches.length * weight;
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestKey = rule.key;
-        }
-      }
-      return bestKey ? NICHE_CATALOG[bestKey] : NICHE_CATALOG.accessories;
-    }
-
+    // --- ĐIỀU PHỐI MỤC & TỰ ĐỘNG HÓA ---
     function getActiveNiche(sourceText = '', aiLabel = '') {
-      const sel = document.getElementById('niche-domain-select')?.value || 'auto';
-      if (sel !== 'auto' && NICHE_CATALOG[sel]) return NICHE_CATALOG[sel];
-      return detectNicheFromText(`${sourceText} ${aiLabel}`);
+      return unpackFixedNichePack(sourceText, aiLabel);
     }
 
     function onNicheSelectChange() {
       const sel = document.getElementById('niche-domain-select')?.value || 'auto';
-      if (sel !== 'auto' && NICHE_CATALOG[sel]) {
-        document.getElementById('detected-niche-badge').textContent = NICHE_CATALOG[sel].label;
+      if (sel !== 'auto' && FIXED_NICHE_VAULT[sel]) {
+        document.getElementById('detected-niche-badge').textContent = FIXED_NICHE_VAULT[sel].label;
       }
       if (getActiveDesc() || descImageDataUrl) runFullAiAutomation(true);
     }
@@ -673,9 +802,7 @@
       else syncAllOutputs();
     }
 
-    function onDurationSelectChange() {
-      onConfigChanged();
-    }
+    function onDurationSelectChange() { onConfigChanged(); }
 
     function onDescriptionChanged() {
       isAutoFilledFromImage = false;
@@ -709,11 +836,11 @@
       clearWorkspaceOutputs();
       const sel = document.getElementById('niche-domain-select')?.value || 'auto';
       document.getElementById('detected-niche-badge').textContent =
-        sel !== 'auto' && NICHE_CATALOG[sel] ? NICHE_CATALOG[sel].label : '11 Ngành tách biệt';
+        sel !== 'auto' && FIXED_NICHE_VAULT[sel] ? FIXED_NICHE_VAULT[sel].label : '11 Mục cố định';
       if (notify) showToast('Đã làm mới cho sản phẩm tiếp theo!');
     }
 
-    // --- ĐỌC MÔ TẢ BẰNG HÌNH ẢNH (NÉN ẢNH + GEMINI VISION + OCR DỰ PHÒNG) ---
+    // --- ĐỌC ẢNH ---
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
@@ -753,10 +880,7 @@
 
     async function runOcrOnImage(dataUrl, statusEl) {
       const lib = window.Tesseract || (typeof Tesseract !== 'undefined' ? Tesseract : null);
-      if (!lib || typeof lib.recognize !== 'function') {
-        statusEl.textContent = '⚠️ Không tải được bộ OCR. Vui lòng gắn Gemini API Key hoặc nhập mô tả.';
-        return '';
-      }
+      if (!lib || typeof lib.recognize !== 'function') return '';
       statusEl.textContent = '⏳ Đang đọc chữ trên ảnh bằng OCR...';
       const res = await lib.recognize(dataUrl, 'vie+eng');
       return cleanText(res?.data?.text || '');
@@ -771,12 +895,12 @@
 
       if (getGeminiKey()) {
         try {
-          statusEl.textContent = '✨ Gemini Vision đang đọc mô tả từ ảnh...';
+          statusEl.textContent = '✨ Gemini Vision đang đọc ảnh & tự động giải nén câu từ...';
           const text = await callGeminiApi({
             promptText: [
-              'Bạn là chuyên gia đọc mô tả sản phẩm từ hình ảnh.',
-              'Hãy quan sát kỹ hình ảnh và viết 1 đoạn mô tả tiếng Việt rõ ràng, chính xác, không bịa thông tin.',
-              'Nêu rõ tên/loại sản phẩm (thuộc 1 trong 11 nhóm: Quần áo nữ, Quần áo Nam, Mỹ Phẩm, Chăm sóc cá nhân, thiết bị điện tử, Giày dép, Phụ kiện, Quần áo trẻ em, Thiết bị gia dụng, túi sách, Sức khỏe), đặc điểm nhìn thấy và công dụng thực tế.'
+              'Đọc ảnh sản phẩm này và viết 1 đoạn mô tả tiếng Việt tự nhiên, chính xác, không bịa thông tin.',
+              'Xác định đúng 1 trong 11 mục: Quần áo nữ, Quần áo Nam, Mỹ Phẩm, Chăm sóc cá nhân, thiết bị điện tử, Giày dép, Phụ kiện, Quần áo trẻ em, Thiết bị gia dụng, túi sách, Sức khỏe.',
+              'Nêu rõ tên/loại sản phẩm, đặc điểm nhìn thấy và cách dùng thực tế.'
             ].join('\n'),
             imageDataUrl: normalizedImg,
             temperature: 0.25
@@ -789,18 +913,15 @@
               descInput.value = cleaned;
               isAutoFilledFromImage = true;
             }
-            statusEl.textContent = '✅ Gemini Vision đã đọc mô tả từ ảnh & đang đồng bộ Mục 1 → 4...';
             await runFullAiAutomation(false);
             statusEl.textContent = '✅ Đã đọc ảnh & cập nhật xong Mục 1 → Mục 4!';
             return;
           }
-          statusEl.textContent = '⚠️ Gemini Vision trả về trống, đang thử đọc chữ OCR...';
         } catch (err) {
-          statusEl.textContent = `⚠️ Lỗi Gemini Vision (${err.message.slice(0, 55)}), chuyển sang OCR...`;
+          statusEl.textContent = `⚠️ Lỗi Gemini Vision (${err.message.slice(0, 50)}), dùng OCR...`;
         }
       }
 
-      // Dự phòng OCR khi chưa có API Key hoặc Gemini Vision lỗi
       try {
         const ocrText = await runOcrOnImage(normalizedImg, statusEl);
         if (ocrText && ocrText.length >= 2) {
@@ -809,28 +930,23 @@
             descInput.value = ocrText;
             isAutoFilledFromImage = true;
           }
-          statusEl.textContent = '✅ Đã đọc chữ từ ảnh (OCR) & đang đồng bộ...';
           await runFullAiAutomation(false);
-          statusEl.textContent = '✅ Đã đọc chữ từ ảnh (OCR) & cập nhật xong!';
+          statusEl.textContent = '✅ Đã đọc chữ ảnh (OCR) & cập nhật xong!';
         } else {
-          statusEl.textContent = getGeminiKey()
-            ? '⚠️ Không đọc được rõ chữ/chi tiết trên ảnh. Bạn hãy bổ sung vài dòng mô tả nhé.'
-            : '⚠️ Ảnh không có chữ rõ để OCR. Hãy gắn Gemini API Key để đọc ảnh trực quan hoặc nhập mô tả.';
+          statusEl.textContent = '⚠️ Hãy gắn Gemini API Key hoặc nhập thêm mô tả sản phẩm.';
         }
       } catch (_) {
-        statusEl.textContent = '⚠️ Lỗi khi đọc ảnh. Vui lòng thử lại hoặc nhập mô tả thủ công.';
+        statusEl.textContent = '⚠️ Không đọc được ảnh, hãy nhập mô tả thủ công.';
       }
     }
 
     async function processImageFile(file) {
-      if (!file || (file.type && !file.type.startsWith('image/'))) {
-        return showToast('Vui lòng chọn file ảnh hợp lệ (JPG, PNG, WEBP)!');
-      }
+      if (!file || (file.type && !file.type.startsWith('image/'))) return showToast('Chọn file ảnh hợp lệ!');
       const rawDataUrl = await readFileAsDataUrl(file);
       descImageDataUrl = rawDataUrl;
       document.getElementById('desc-img-preview').src = rawDataUrl;
       document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
-      document.getElementById('vision-status').textContent = '⏳ Đang chuẩn bị đọc ảnh...';
+      document.getElementById('vision-status').textContent = '⏳ Đang xử lý ảnh...';
       await analyzeImageAndRun(rawDataUrl);
     }
 
@@ -885,7 +1001,7 @@
       }
     }
 
-    // --- CHẠY TỰ ĐỘNG MỤC 1 -> MỤC 2 -> MỤC 3 -> MỤC 4 ---
+    // --- XỬ LÝ VĂN BẢN & TỰ ĐỘNG HÓA ---
     function getActiveDesc() {
       return document.getElementById('sp-desc').value.trim() || visionExtractedText.trim();
     }
@@ -927,17 +1043,59 @@
       return m ? m.length : 0;
     }
 
-    function trimWords(text, maxW) {
+    function trimToCompleteSentence(text, maxW) {
       const cleaned = cleanText(text);
       const words = cleaned.split(/\s+/).filter(Boolean);
       if (words.length <= maxW) return cleaned;
-      return cleanText(words.slice(0, maxW).join(' '));
+      const cut = words.slice(0, maxW).join(' ');
+      const sentMatch = cut.match(/^(.*[.!?…])\s*[^.!?…]*$/);
+      if (sentMatch && countWords(sentMatch[1]) >= Math.max(6, Math.floor(maxW * 0.55))) {
+        return cleanText(sentMatch[1]);
+      }
+      return cleanText(cut.replace(/[,;:\s-]+$/, ''));
+    }
+
+    function dedupePhrases(str) {
+      const parts = String(str || '').split(/,\s*/).map(p => p.trim()).filter(Boolean);
+      const seen = new Set();
+      const out = [];
+      for (const p of parts) {
+        const k = p.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push(p);
+        }
+      }
+      return out.join(', ');
     }
 
     function updateScriptStats(text) {
       const wc = countWords(text);
       const est = Math.max(1, Math.round(wc / WORDS_PER_SECOND));
       document.getElementById('script-stats').textContent = `${wc}/${getMaxWords()} từ • ~${est}s`;
+    }
+
+    function buildUnpackedVariants(desc, pack, count, maxWords) {
+      const shortName = (desc || pack.label)
+        .split(/[-–—,|•\n]/)[0]
+        .trim()
+        .split(/\s+/)
+        .slice(0, 5)
+        .join(' ');
+
+      return Array.from({ length: count }, (_, idx) => {
+        const slot = templateCursor + idx;
+        const hook = pack.hooks[slot % pack.hooks.length].replace(/\{name\}/g, shortName);
+        const body = pack.bodies[slot % pack.bodies.length];
+        const cta = pack.ctas[slot % pack.ctas.length];
+        const combined = `${hook} ${body} ${cta}`;
+        return {
+          tag: `${pack.label} • Mẫu chuẩn #${idx + 1}`,
+          text: trimToCompleteSentence(combined, maxWords),
+          character: pack.defaultCharacter,
+          visual: `${pack.shotAction} cho ${shortName}`
+        };
+      });
     }
 
     async function runFullAiAutomation(notify = false) {
@@ -948,8 +1106,8 @@
       }
 
       const isLockedNiche = (document.getElementById('niche-domain-select')?.value || 'auto') !== 'auto';
-      const niche = getActiveNiche(desc, '');
-      document.getElementById('detected-niche-badge').textContent = niche.label;
+      const pack = getActiveNiche(desc, '');
+      document.getElementById('detected-niche-badge').textContent = pack.label;
 
       const count = parseInt(document.getElementById('content-count').value || '2', 10);
       const durationSec = getDurationSec();
@@ -965,22 +1123,30 @@
       if (getGeminiKey()) {
         try {
           indicator.classList.remove('hidden');
-          stepText.textContent = `Gemini AI đang viết kịch bản ngành "${niche.label}" & tự động đồng bộ Mục 2 → 4...`;
+          stepText.textContent = `Đang giải nén bộ câu "${pack.label}" & gọi Gemini AI tự động...`;
           btn.disabled = true;
 
-          const prompt = `Viết ${count} phương án kịch bản review ngắn gọn, tự nhiên cho sản phẩm thuộc ngành "${niche.label}" ${isLockedNiche ? '(KHÓA ĐÚNG NGÀNH NÀY)' : '(Tự nhận diện 1 trong 11 ngành: Quần áo nữ, Quần áo Nam, Mỹ Phẩm, Chăm sóc cá nhân, thiết bị điện tử, Giày dép, Phụ kiện, Quần áo trẻ em, Thiết bị gia dụng, túi sách, Sức khỏe)'}.
-Mô tả: "${desc || 'Xem từ ảnh sản phẩm'}"
-Thời lượng: ${durationSec}s (${numScenes} cảnh x 10s), tối đa ${maxWords} từ/phương án, giọng ${voiceName} (${region}).
-Cấm dùng từ lệch ngành: ${niche.forbidden.join(', ')}.
-Kết thúc mỗi kịch bản có lời gọi bấm giỏ hàng tự nhiên.
+          const prompt = `Bạn là biên kịch video ngắn chuyên nghiệp tại Việt Nam.
+Hãy viết ${count} phương án lời thoại kể chuyện cuốn hút, tự nhiên cho sản phẩm thuộc mục "${pack.label}" ${isLockedNiche ? '(KHÓA ĐÚNG MỤC NÀY)' : '(Tự nhận diện đúng 1 trong 11 mục: Quần áo nữ, Quần áo Nam, Mỹ Phẩm, Chăm sóc cá nhân, thiết bị điện tử, Giày dép, Phụ kiện, Quần áo trẻ em, Thiết bị gia dụng, túi sách, Sức khỏe)'}.
+
+DỮ LIỆU CỐ ĐỊNH ĐÃ GIẢI NÉN CHO MỤC "${pack.label}":
+- Câu mở đầu tham khảo: "${pack.hooks[0]}"
+- Gợi ý trải nghiệm: "${pack.bodies[0]}"
+- Gợi ý chốt tự nhiên: "${pack.ctas[0]}"
+- Từ ngữ cấm dùng / lệch mục: ${pack.forbidden.join(', ')}
+
+THÔNG TIN SẢN PHẨM: "${desc || 'Phân tích từ ảnh sản phẩm'}"
+THỜI LƯỢNG: ${durationSec}s (${numScenes} cảnh x 10s), tối đa ${maxWords} từ/phương án, giọng ${voiceName} (${region}).
+Viết mượt mà, có cảm xúc, câu văn trọn vẹn (không ngắt dở dang), kết thúc có lời gọi bấm giỏ hàng tự nhiên.
+
 Trả về JSON:
 {
-  "detectedNiche": "${niche.label}",
+  "detectedNiche": "${pack.label}",
   "variants": [
     {
-      "angle": "Góc tiếp cận ngắn",
-      "character": "Mô tả nhân vật phù hợp phương án này",
-      "visual": "Bối cảnh & cảnh quay chính",
+      "angle": "Góc tiếp cận ngắn (2-4 từ)",
+      "character": "Mô tả nhân vật phù hợp",
+      "visual": "Bối cảnh & hành động quay chính",
       "script": "Lời thoại hoàn chỉnh..."
     }
   ]
@@ -990,7 +1156,7 @@ Trả về JSON:
             promptText: prompt,
             imageDataUrl: !desc ? descImageDataUrl : '',
             jsonMode: true,
-            temperature: 0.75
+            temperature: 0.78
           });
 
           let parsed = null;
@@ -1000,18 +1166,18 @@ Trả về JSON:
           }
 
           if (parsed && Array.isArray(parsed.variants) && parsed.variants.length) {
-            const finalNiche = isLockedNiche ? niche : getActiveNiche(desc, parsed.detectedNiche || '');
-            document.getElementById('detected-niche-badge').textContent = `${finalNiche.label} • Gemini`;
+            const finalPack = isLockedNiche ? pack : getActiveNiche(desc, parsed.detectedNiche || '');
+            document.getElementById('detected-niche-badge').textContent = `${finalPack.label} • Gemini`;
             const list = parsed.variants.slice(0, count).map((v, i) => ({
-              tag: v.angle ? `${finalNiche.label} • ${v.angle}` : `${finalNiche.label} #${i + 1}`,
-              text: trimWords(v.script || '', maxWords),
-              character: cleanText(v.character || '').replace(/\.$/, ''),
-              visual: cleanText(v.visual || '').replace(/\.$/, '')
+              tag: v.angle ? `${finalPack.label} • ${v.angle}` : `${finalPack.label} #${i + 1}`,
+              text: trimToCompleteSentence(v.script || '', maxWords),
+              character: cleanText(v.character || '').replace(/\.$/, '') || finalPack.defaultCharacter,
+              visual: cleanText(v.visual || '').replace(/\.$/, '') || `${finalPack.shotAction}`
             })).filter(x => x.text.length > 4);
 
             if (list.length) {
               renderVariantCards(list);
-              if (notify) showToast('Đã tự động cập nhật Mục 1 → Mục 2 → Mục 3 → Mục 4!');
+              if (notify) showToast(`Đã tự động cập nhật mục "${finalPack.label}" → Mục 4!`);
               return;
             }
           }
@@ -1023,20 +1189,11 @@ Trả về JSON:
         }
       }
 
-      const shortName = (desc || niche.label).split(/[-–—,|•\n]/)[0].trim().split(/\s+/).slice(0, 4).join(' ');
-      const fallback = Array.from({ length: count }, (_, idx) => {
-        const hook = (niche.hooks[0] || 'Trải nghiệm thực tế {name} cùng mình nhé.').replace(/\{name\}/g, shortName);
-        const full = `${hook} Sản phẩm có ${niche.defaultDetails}, phù hợp để ${niche.defaultUsage}, mang lại ${niche.defaultValue}. Thấy hợp nhu cầu bạn bấm giỏ hàng xem chi tiết nhé.`;
-        return {
-          tag: `${niche.label} • Góc #${idx + 1}`,
-          text: trimWords(full, maxWords),
-          character: '',
-          visual: `${niche.shotAction} cho ${shortName}`
-        };
-      });
-      document.getElementById('detected-niche-badge').textContent = `${niche.label} • Cơ bản`;
+      templateCursor += 1;
+      const fallback = buildUnpackedVariants(desc, pack, count, maxWords);
+      document.getElementById('detected-niche-badge').textContent = `${pack.label} • Kho cố định`;
       renderVariantCards(fallback);
-      if (notify) showToast('Đã tự động tạo & đồng bộ Mục 1 → Mục 4!');
+      if (notify) showToast(`Đã giải nén kho câu chuẩn mục "${pack.label}" & đồng bộ Mục 2 → 4!`);
     }
 
     function renderVariantCards(list) {
@@ -1061,6 +1218,7 @@ Trả về JSON:
       if (list[0]) applyVariant(0, false);
     }
 
+    // --- TỰ ĐỘNG ĐỒNG BỘ MỤC 1 -> MỤC 2 -> MỤC 3 -> MỤC 4 ---
     function applyVariant(idx, notify = true) {
       const item = generatedVariants[idx];
       if (!item) return;
@@ -1089,14 +1247,10 @@ Trả về JSON:
     function syncCharacterFromVariant(item) {
       if (lockCharacterManual || !characters.length) return;
       const voiceName = document.getElementById('voice-name').value || 'Linh';
-      const niche = getActiveNiche(getActiveDesc(), '');
-      const isMale = ['Minh', 'Huy'].includes(voiceName) || niche.key === 'mens_wear';
-      const fallbackDesc = item?.character || (isMale
-        ? `Nam người Việt Nam chỉn chu, ${niche.shotAction}, ánh sáng tự nhiên`
-        : `Nữ người Việt Nam tự nhiên, ${niche.shotAction}, ánh sáng rõ nét`);
-
-      characters[0].name = `${voiceName} (${niche.label})`;
-      characters[0].description = fallbackDesc;
+      const pack = getActiveNiche(getActiveDesc(), '');
+      const baseDesc = item?.character || pack.defaultCharacter;
+      characters[0].name = `${voiceName} (${pack.label})`;
+      characters[0].description = dedupePhrases(`${baseDesc}, ${pack.shotAction}`);
       if ((!characters[0].images || !characters[0].images.length) && descImageDataUrl) {
         characters[0].images = [descImageDataUrl];
       }
@@ -1110,7 +1264,7 @@ Trả về JSON:
       btn.className = lockCharacterManual
         ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold text-amber-300'
         : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200';
-      showToast(lockCharacterManual ? 'Đã khóa nhân vật ở Mục 2.' : 'Đã bật tự động cập nhật nhân vật theo Mục 1.');
+      showToast(lockCharacterManual ? 'Đã khóa nhân vật ở Mục 2.' : 'Đã bật tự động cập nhật nhân vật.');
     }
 
     function setRefImageMode(mode) {
@@ -1204,7 +1358,7 @@ Trả về JSON:
         .filter(Boolean);
 
       const wordsAll = fullText.split(/\s+/).filter(Boolean);
-      const perSceneCap = Math.max(8, Math.min(MAX_WORDS_PER_SCENE_10S, Math.ceil(Math.min(wordsAll.length, maxTotalWords) / numScenes) + 3));
+      const perSceneCap = Math.max(8, Math.min(MAX_WORDS_PER_SCENE_10S, Math.ceil(Math.min(wordsAll.length, maxTotalWords) / numScenes) + 4));
 
       const buckets = Array.from({ length: numScenes }, () => []);
       let sIdx = 0;
@@ -1213,7 +1367,7 @@ Trả về JSON:
       for (let i = 0; i < chunks.length; i++) {
         const piece = chunks[i];
         const isLastPiece = i === chunks.length - 1;
-        if (numScenes > 1 && isLastPiece && sIdx < numScenes - 1 && /giỏ hàng|xem chi tiết|đặt mua/i.test(piece)) {
+        if (numScenes > 1 && isLastPiece && sIdx < numScenes - 1 && /giỏ hàng|xem chi tiết|đặt mua|tham khảo/i.test(piece)) {
           sIdx = numScenes - 1;
         }
         const curWords = countWords(buckets[sIdx].join(' '));
@@ -1223,15 +1377,16 @@ Trả về JSON:
         buckets[sIdx].push(piece);
       }
 
+      const pack = getActiveNiche(getActiveDesc(), '');
       for (let i = 0; i < numScenes; i++) {
         if (!buckets[i].length) {
-          buckets[i].push(i === numScenes - 1 ? 'Thấy hợp nhu cầu bạn bấm giỏ hàng xem chi tiết nhé.' : fullText);
+          buckets[i].push(i === numScenes - 1 ? cleanText(pack.ctas[0]) : fullText);
         }
       }
 
       scenes = buckets.map((arr, idx) => ({
         id: Date.now() + idx + Math.random(),
-        script: trimWords(arr.join(' '), MAX_WORDS_PER_SCENE_10S)
+        script: trimToCompleteSentence(arr.join(' '), MAX_WORDS_PER_SCENE_10S)
       }));
 
       renderScenes();
@@ -1277,8 +1432,8 @@ Trả về JSON:
       const lang = document.getElementById('prompt-lang-mode').value || 'vi';
       const voiceName = document.getElementById('voice-name').value || 'Linh';
       const region = document.getElementById('voice-region').value || 'Miền Bắc';
-      const niche = getActiveNiche(getActiveDesc(), '');
-      const charText = characters.map(c => `${c.name}${c.description ? ` (${c.description})` : ''}`).join(', ') || 'Người review Việt Nam';
+      const pack = getActiveNiche(getActiveDesc(), '');
+      const charText = dedupePhrases(characters.map(c => `${c.name}${c.description ? ` (${c.description})` : ''}`).join(', ')) || pack.defaultCharacter;
       const refText = refImageMode === 'auto' ? 'đổi góc ảnh tham chiếu theo cảnh' : 'giữ đồng nhất ảnh tham chiếu';
 
       return scenes.map((sc, idx) => {
@@ -1287,14 +1442,14 @@ Trả về JSON:
         const dur = Math.max(1, end - start);
         const dialogue = cleanText(sc.script);
         const stepAction = idx === 0
-          ? `${niche.shotAction}${latestVisualContext ? `, ${latestVisualContext}` : ''}`
+          ? dedupePhrases(latestVisualContext || pack.shotAction)
           : idx === totalScenes - 1
-            ? `tiếp nối mượt từ Cảnh ${idx}, ${niche.actionVerb} tự nhiên và chỉ tay xuống giỏ hàng kêu gọi đặt mua`
-            : `tiếp nối mượt từ Cảnh ${idx}, quay rõ chi tiết sản phẩm thuộc ngành ${niche.label} khớp lời kể`;
+            ? `tiếp nối mượt từ Cảnh ${idx}, ${pack.actionVerb} tự nhiên và chỉ tay xuống giỏ hàng kêu gọi đặt mua`
+            : `tiếp nối mượt từ Cảnh ${idx}, quay rõ chi tiết sản phẩm thuộc mục ${pack.label} khớp nhịp lời kể`;
 
-        let direction = `[${tool.toUpperCase()} • ${niche.label} • ${dur}s (${start}s-${end}s) • ${ratio} • ${voiceName} - ${region}] ${charText}, ${refText}, ${stepAction}.`;
+        let direction = dedupePhrases(`[${tool.toUpperCase()} • ${pack.label} • ${dur}s (${start}s-${end}s) • ${ratio} • ${voiceName} - ${region}] ${charText}, ${refText}, ${stepAction}`).replace(/,\s*$/, '.');
         if (lang === 'bilingual') {
-          direction += `\n[EN]: ${ratio}, ${dur}s, commercial video for ${niche.label}, ${stepAction}. Natural Vietnamese speech (${voiceName} - ${region}), consistent subject & product, 4k.`;
+          direction += `\n[EN]: ${ratio}, ${dur}s, commercial video for ${pack.label}, ${stepAction}. Natural Vietnamese speech (${voiceName} - ${region}), consistent subject & product, 4k.`;
         }
 
         return {
@@ -1376,8 +1531,9 @@ Trả về JSON:
 
     function fillSample() {
       isAutoFilledFromImage = false;
-      document.getElementById('niche-domain-select').value = 'accessories';
-      document.getElementById('sp-desc').value = 'Mắt kính gọng nhẹ TR90, tròng chống chói đi nắng và lái xe hằng ngày, đeo êm không tì sống mũi.';
+      document.getElementById('niche-domain-select').value = 'cosmetics';
+      document.getElementById('content-duration').value = '30';
+      document.getElementById('sp-desc').value = 'Son dưỡng màu YSL chất son bóng nhẹ, lên màu hồng đào tự nhiên, dưỡng ẩm êm môi đi làm và đi chơi.';
       runFullAiAutomation(true);
     }
 
