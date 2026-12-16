@@ -52,7 +52,6 @@
         </button>
       </div>
 
-
       <!-- Ảnh sản phẩm + mô tả nguồn -->
       <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -621,7 +620,6 @@
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
       const vSkill = getActiveVideoSkill();
-      const sSkill = getActiveStyleSkill();
       const prod3d = getActive3DProductGuidance();
       const is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
       const titleEl = document.getElementById('active-skill-title');
@@ -933,37 +931,6 @@
       return /^(AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9_-]{20,})$/.test(s) || s.length >= 20;
     }
 
-    function syncKeyFromInline(val) {
-      const cleanKey = String(val || '').trim().replace(/\s+/g, '');
-      safeStorageSet('t68_gemini_key', cleanKey);
-      isGeminiVerified = false;
-      initAccountUI();
-    }
-
-    function syncModelFromInline(val) {
-      const cleanModel = (!val || val.includes('2.5')) ? DEFAULT_GEMINI_MODEL : val;
-      safeStorageSet('t68_gemini_model', cleanModel);
-      const modalSel = document.getElementById('modal-gemini-model');
-      if (modalSel) modalSel.value = cleanModel;
-      initAccountUI();
-    }
-
-    async function saveAndTestInlineKey() {
-      const inlineKey = document.getElementById('inline-gemini-key')?.value || getGeminiKey();
-      const inlineModel = document.getElementById('inline-gemini-model')?.value || getGeminiModel();
-      const statusEl = document.getElementById('inline-key-status');
-      if (statusEl) statusEl.textContent = 'Đang kiểm tra và lưu Gemini API Key...';
-      const ok = await verifyAndSaveKey(getUserName(), inlineKey, inlineModel);
-      if (statusEl) {
-        statusEl.textContent = ok
-          ? `Đã lưu & xác thực Key thành công với model ${getGeminiModel()}.`
-          : 'Key chưa hợp lệ hoặc chưa kết nối được. Hãy dán lại API Key đúng từ Google AI Studio.';
-      }
-      if (ok && (getActiveDesc() || descImageDataUrl)) {
-        runFullAiAutomation(true);
-      }
-    }
-
     function initAccountUI() {
       const key = getGeminiKey();
       const modelVal = getGeminiModel();
@@ -971,16 +938,6 @@
       const info = document.getElementById('header-user-info');
       const dot = document.getElementById('account-status-dot');
       const statusText = document.getElementById('account-status-text');
-      const inlineKeyInput = document.getElementById('inline-gemini-key');
-      const inlineModelSel = document.getElementById('inline-gemini-model');
-      const inlineStatus = document.getElementById('inline-key-status');
-
-      if (inlineKeyInput && document.activeElement !== inlineKeyInput) {
-        inlineKeyInput.value = key;
-      }
-      if (inlineModelSel && Array.from(inlineModelSel.options).some(o => o.value === modelVal)) {
-        inlineModelSel.value = modelVal;
-      }
 
       if (!info || !dot || !statusText) return;
 
@@ -988,17 +945,14 @@
         info.textContent = `${user ? user + ' • ' : ''}Đã ủy quyền Gemini (${modelVal})`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         statusText.textContent = 'Gemini ✓';
-        if (inlineStatus) inlineStatus.textContent = `Key đã kích hoạt (${key.slice(0, 8)}...) • Model: ${modelVal}`;
       } else if (key) {
         info.textContent = `${user ? user + ' • ' : ''}Key đã gắn (${key.slice(0, 8)}...) • ${modelVal}`;
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
         statusText.textContent = 'Đổi Key';
-        if (inlineStatus) inlineStatus.textContent = `Đã lưu Key (${key.slice(0, 8)}...). Bấm "Lưu & Kiểm tra Key" để xác thực.`;
       } else {
-        info.textContent = 'Chưa gắn Gemini API Key • Nhập Key ở khung dưới hoặc bấm góc trên';
+        info.textContent = 'Chưa gắn Gemini API Key • Bấm Gắn / Đổi Key ở góc trên';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         statusText.textContent = 'Gắn Key';
-        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Dán Key vào ô trên để cập nhật và sử dụng Gemini.';
       }
     }
 
@@ -1040,8 +994,7 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
-').trim() || '';
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
     }
 
     async function verifyAndSaveKey(userVal, keyVal, modelVal) {
@@ -2022,12 +1975,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           ? aiPrompt
           : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "✨ Gemini viết lại Prompt" hoặc chạy Gemini ở trên.`;
 
-        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===
-Chế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}
-Giọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}
-SP khóa: ${prodLockText} • ${refLabel}
-Lời thoại: "${dialogue}"
-Prompt: ${direction}`;
+        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nChế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
         return {
           sceneIndex: idx + 1,
@@ -2085,12 +2033,7 @@ Prompt: ${direction}`;
       const items = buildScenePromptItems();
       if (!items.length) return showToast('Chưa có prompt để copy!');
       const voiceover = stitchScenesIntoVoiceover(items);
-      const all = items.map(x => x.fullBlock).join('
-
-') + `
-
-=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===
-${voiceover}`;
+      const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
       copyToClipboardSafe(all);
       showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
     }
