@@ -1,4 +1,4 @@
-html_code = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -50,29 +50,6 @@ html_code = """<!DOCTYPE html>
         <button type="button" onclick="fillSample()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold text-sky-300 shrink-0">
           Mẫu thử
         </button>
-      </div>
-
-      <!-- Khung gắn & cập nhật Gemini API Key trực tiếp ngay tại trang -->
-      <div class="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-2">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-xs font-bold text-amber-300">🔑 Cấu hình & Cập nhật Gemini API Key</span>
-          <div class="flex items-center gap-2">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key AI Studio ↗</a>
-            <button type="button" onclick="openAccountModal()" class="text-[11px] text-amber-300 underline">Cài đặt nâng cao</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="inline-gemini-key" type="password" oninput="syncKeyFromInline(this.value)" placeholder="Dán hoặc cập nhật Gemini API Key (AIzaSy... / AQ....)" class="sm:col-span-6 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none">
-          <select id="inline-gemini-model" onchange="syncModelFromInline(this.value)" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
-            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
-            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-          </select>
-          <button type="button" onclick="saveAndTestInlineKey()" class="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
-            Lưu & Kiểm tra Key
-          </button>
-        </div>
-        <p id="inline-key-status" class="text-[11px] text-slate-300">Nhập Key và bấm "Lưu & Kiểm tra Key" để kích hoạt Gemini.</p>
       </div>
 
       <!-- Ảnh sản phẩm + mô tả nguồn -->
@@ -988,10 +965,10 @@ html_code = """<!DOCTYPE html>
         statusText.textContent = 'Đổi Key';
         if (inlineStatus) inlineStatus.textContent = `Đã lưu Key (${key.slice(0, 8)}...). Bấm "Lưu & Kiểm tra Key" để xác thực.`;
       } else {
-        info.textContent = 'Chưa gắn Gemini API Key • Nhập Key ở khung dưới hoặc bấm góc trên';
+        info.textContent = 'Chưa gắn Gemini API Key • Bấm Gắn / Đổi Key ở góc trên';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         statusText.textContent = 'Gắn Key';
-        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Dán Key vào ô trên để cập nhật và sử dụng Gemini.';
+        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Bấm nút Gắn / Đổi Key ở góc trên để cập nhật.';
       }
     }
 
@@ -1269,7 +1246,7 @@ html_code = """<!DOCTYPE html>
       const apiKey = getGeminiKey();
       if (!apiKey) {
         if (notify) {
-          showToast('Chưa có API Key để Gemini đọc ảnh — dán Key ở khung trên hoặc bấm góc trên!');
+          showToast('Chưa có API Key để Gemini đọc ảnh — bấm nút Gắn / Đổi Key ở góc trên!');
         }
         return;
       }
@@ -1405,7 +1382,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const apiKey = getGeminiKey();
       if (!apiKey) {
         if (notify) {
-          showToast('Chưa có API Key — dán Key ở khung trên hoặc bấm góc trên!');
+          showToast('Chưa có API Key — bấm nút Gắn / Đổi Key ở góc trên!');
         }
         return;
       }
@@ -2055,7 +2032,7 @@ Prompt: ${direction}`;
       const items = buildScenePromptItems();
       if (!items.length) return showToast('Chưa có prompt để copy!');
       const voiceover = stitchScenesIntoVoiceover(items);
-      const all = items.map(x => x.fullBlock).join('\\n\\n') + `\\n\\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\\n${voiceover}`;
+      const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
       copyToClipboardSafe(all);
       showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
     }
@@ -2115,5 +2092,3 @@ Prompt: ${direction}`;
   </script>
 </body>
 </html>
-
-print("Saved clean index.html, bytes:", os.path.getsize("index.html"), "lines:", len(html_code.splitlines()))
