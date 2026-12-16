@@ -52,6 +52,7 @@
         </button>
       </div>
 
+
       <!-- Ảnh sản phẩm + mô tả nguồn -->
       <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -90,8 +91,7 @@
           <select id="video-type" onchange="onSkillSelectionChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
             <option value="Phim ngắn">Phim ngắn</option>
             <option value="Quảng cáo bán hàng">Quảng cáo bán hàng</option>
-            <option value="Review bán hàng" selected>Review bán hàng</option>
-            <option value="Review sản phẩm">Review sản phẩm</option>
+            <option value="Review sản phẩm" selected>Review sản phẩm</option>
             <option value="Kể chuyện">Kể chuyện</option>
             <option value="Giáo dục">Giáo dục</option>
             <option value="Vlog">Vlog</option>
@@ -155,7 +155,7 @@
       <!-- Thẻ Skill đang kích hoạt tự động theo Loại video + Phong cách -->
       <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Skill đang áp dụng: Review bán hàng + Điện ảnh</span>
+          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Skill đang áp dụng: Review sản phẩm + Điện ảnh</span>
           <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s (30–40 từ/cảnh)</span>
         </div>
         <p id="active-skill-detail" class="text-[11px] text-slate-200 leading-relaxed"></p>
@@ -417,49 +417,48 @@
         arc: 'Thiết lập bối cảnh & nhân vật -> Nảy sinh biến cố/cảm xúc -> Cao trào/bước ngoặt -> Dư âm & thông điệp',
         stitchRule: 'Nối câu bằng mạch cảm xúc và hành động nhân vật tiếp diễn, không dùng khẩu khí bán hàng; câu cuối cảnh trước dẫn sang tình huống cảnh sau',
         pacing: 'Nhịp kể điện ảnh bám sát độ dài từng cảnh Flow, cảm xúc tăng dần, không ngắt cụt giữa câu',
-        cameraRule: 'Phối hợp cảnh toàn thiết lập không gian, trung cảnh tương tác và cận cảnh biểu cảm tinh tế'
+        cameraRule: 'Phối hợp cảnh toàn thiết lập không gian, trung cảnh tương tác và cận cảnh biểu cảm tinh tế',
+        hyperRealRule: 'Thoại ngắn gọn, tự nhiên như người thật ngoài đời (không văn chương hoa mỹ hay khẩu ngữ đọc kịch bản), có khoảng thở cảm xúc, ánh mắt/nhịp dừng chân/phản ứng nhỏ chân thực'
       },
       'Quảng cáo bán hàng': {
         code: 'SKILL-AD-SALES',
         arc: 'Hook chạm đúng nỗi bận tâm -> Chuyển sang giải pháp nổi bật -> Chứng minh giá trị/lợi ích thực tế -> Kêu gọi hành động tự nhiên',
         stitchRule: 'Nối liền các cảnh theo chuỗi Vấn đề -> Giải pháp -> Trải nghiệm -> Gợi ý chốt đơn; mỗi câu nối tiếp mạch ý trước như một nhịp thở tự nhiên',
         pacing: 'Tiết tấu rõ ràng theo độ dài từng cảnh Flow, bật điểm giá trị cốt lõi nhưng giữ giọng gần gũi, thuyết phục',
-        cameraRule: 'Cận cảnh chủ thể/sản phẩm sắc nét, góc nghiêng năng động, chuyển cảnh ăn khớp nhịp lời thoại'
-      },
-      'Review bán hàng': {
-        code: 'SKILL-SALES-REVIEW',
-        arc: 'Mở đầu bằng trải nghiệm thật -> Kiểm chứng trực tiếp khi dùng -> Chỉ ra ưu điểm & điểm đáng cân nhắc -> Gợi ý chọn đúng nhu cầu',
-        stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc mở hộp/cầm trên tay đến lúc dùng thực tế và đúc kết',
-        pacing: 'Chân thật, khách quan, nhịp điệu đều đặn theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
-        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên'
+        cameraRule: 'Cận cảnh chủ thể/sản phẩm sắc nét, góc nghiêng năng động, chuyển cảnh ăn khớp nhịp lời thoại',
+        hyperRealRule: 'Mở đầu bằng đúng tình huống đời thường người mua hay gặp (không hô hào sáo rỗng kiểu "bạn đang tìm kiếm..."), nói thẳng lợi ích thực tế, gợi ý nhẹ nhàng như người quen mách nước'
       },
       'Review sản phẩm': {
-        code: 'SKILL-SALES-REVIEW',
+        code: 'SKILL-PRODUCT-REVIEW',
         arc: 'Mở đầu bằng trải nghiệm thật -> Kiểm chứng trực tiếp khi dùng -> Chỉ ra ưu điểm & điểm đáng cân nhắc -> Gợi ý chọn đúng nhu cầu',
         stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc mở hộp/cầm trên tay đến lúc dùng thực tế và đúc kết',
         pacing: 'Chân thật, khách quan, nhịp điệu đều đặn theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
-        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên'
+        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên',
+        hyperRealRule: 'Siêu thực như người dùng thật đang tự quay trải nghiệm: có cảm nhận trực diện ngay khi chạm/mặc/dùng, nhắc cả chi tiết thực tế lẫn điểm lưu ý để ai hợp mới chọn, tuyệt đối tránh giọng đọc quảng cáo khuôn mẫu'
       },
       'Kể chuyện': {
         code: 'SKILL-STORYTELLING',
         arc: 'Dẫn dắt bối cảnh & nhân vật -> Diễn biến & thử thách -> Khoảnh khắc chuyển biến -> Đúc kết & lắng đọng',
         stitchRule: 'Nối các cảnh theo dòng thời gian và nhân quả: kết thúc cảnh trước tạo tò mò hoặc tiền đề trực tiếp cho cảnh sau',
         pacing: 'Mạch lạc, giàu hình ảnh theo từng cảnh Flow, kể trọn vẹn từng ý rồi chuyển sang nhịp tiếp theo',
-        cameraRule: 'Theo sát hành trình nhân vật và đạo cụ xuyên suốt, giữ sự liên kết không gian giữa các cảnh'
+        cameraRule: 'Theo sát hành trình nhân vật và đạo cụ xuyên suốt, giữ sự liên kết không gian giữa các cảnh',
+        hyperRealRule: 'Kể chuyện bằng chi tiết đời sống cụ thể, mạch lạc và mộc mạc như kể lại một chuyện có thật cho người thân nghe, tránh triết lý rỗng hoặc văn vở khuôn sáo'
       },
       'Giáo dục': {
         code: 'SKILL-EDUCATION',
         arc: 'Đặt câu hỏi/tình huống gợi mở -> Phân tích ý chính/ví dụ dễ hiểu -> Liên hệ thực tế -> Tóm gọn điều dễ nhớ',
         stitchRule: 'Nối từng cảnh theo bậc thang nhận thức (Từ câu hỏi -> Nguyên lý/Ví dụ -> Cách áp dụng -> Tóm tắt), chuyển ý rõ ràng mà vẫn mượt mà',
         pacing: 'Rõ ràng, dễ tiếp thu theo từng cảnh Flow, giải thích đủ ý, không dồn chữ hay ngắt lửng',
-        cameraRule: 'Khung hình rõ chủ thể, minh họa trực quan từng bước, chuyển cảnh theo từng luận điểm'
+        cameraRule: 'Khung hình rõ chủ thể, minh họa trực quan từng bước, chuyển cảnh theo từng luận điểm',
+        hyperRealRule: 'Giải thích đời thường, dễ hiểu như thầy/cô hoặc người có kinh nghiệm chỉ tay làm mẫu trực tiếp, dùng ví dụ quen thuộc hằng ngày, tránh thuật ngữ khô khan hay giọng sách giáo khoa cứng nhắc'
       },
       'Vlog': {
         code: 'SKILL-VLOG',
         arc: 'Chào hỏi đời thường tự nhiên -> Ghi lại khoảnh khắc thực tế -> Chia sẻ cảm nhận cá nhân -> Kết nối thân tình',
         stitchRule: 'Nối liền như đang trò chuyện trực tiếp với bạn bè suốt một buổi/một hoạt động, tự nhiên, không sáo rỗng',
         pacing: 'Thân thiện, đời thường theo từng cảnh Flow, nhịp nói thoải mái như tâm sự hằng ngày',
-        cameraRule: 'Góc quay cầm tay/tự nhiên gần gũi, chuyển cảnh nhẹ nhàng theo hoạt động thực tế'
+        cameraRule: 'Góc quay cầm tay/tự nhiên gần gũi, chuyển cảnh nhẹ nhàng theo hoạt động thực tế',
+        hyperRealRule: 'Tự nhiên tối đa như đang cầm điện thoại quay vlog thật: câu cú linh hoạt, đời thường, có cảm xúc thật theo từng khoảnh khắc, không gồng mình diễn hay nói văn viết'
       }
     };
 
@@ -576,8 +575,8 @@
     }
 
     function getActiveVideoSkill() {
-      const vt = document.getElementById('video-type')?.value || 'Review bán hàng';
-      return VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review bán hàng'];
+      const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
+      return VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
     }
 
     function getActiveStyleSkill() {
@@ -586,7 +585,7 @@
     }
 
     function updateSkillBanner() {
-      const vt = document.getElementById('video-type')?.value || 'Review bán hàng';
+      const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
@@ -595,7 +594,7 @@
       const titleEl = document.getElementById('active-skill-title');
       const detailEl = document.getElementById('active-skill-detail');
       if (titleEl) titleEl.textContent = `Skill: ${vt} (${vSkill.code}) + ${vs} (${sSkill.code}) • Flow ${sec}s (${minW}–${maxW} từ/cảnh)`;
-      if (detailEl) detailEl.textContent = `Cấu trúc: ${vSkill.arc} • Hình ảnh: ${sSkill.look}.`;
+      if (detailEl) detailEl.textContent = `Cấu trúc: ${vSkill.arc} • Siêu thực: ${vSkill.hyperRealRule} • Hình ảnh: ${sSkill.look}.`;
     }
 
     function getSceneWordStatus(wc) {
@@ -824,7 +823,7 @@
 
     function getProductionOptions() {
       return {
-        videoType: document.getElementById('video-type')?.value || 'Review bán hàng',
+        videoType: document.getElementById('video-type')?.value || 'Review sản phẩm',
         voiceRegion: document.getElementById('voice-region')?.value || 'Miền Bắc',
         visualStyle: document.getElementById('visual-style')?.value || 'Điện ảnh',
         aspectRatio: document.getElementById('aspect-ratio')?.value || '9:16',
@@ -965,10 +964,10 @@
         statusText.textContent = 'Đổi Key';
         if (inlineStatus) inlineStatus.textContent = `Đã lưu Key (${key.slice(0, 8)}...). Bấm "Lưu & Kiểm tra Key" để xác thực.`;
       } else {
-        info.textContent = 'Chưa gắn Gemini API Key • Bấm Gắn / Đổi Key ở góc trên';
+        info.textContent = 'Chưa gắn Gemini API Key • Nhập Key ở khung dưới hoặc bấm góc trên';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         statusText.textContent = 'Gắn Key';
-        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Bấm nút Gắn / Đổi Key ở góc trên để cập nhật.';
+        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Dán Key vào ô trên để cập nhật và sử dụng Gemini.';
       }
     }
 
@@ -1305,7 +1304,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const { minW, targetW, maxW } = getWordBoundsForSec(opts.sceneDurationSec);
       return [
         `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec} giây (chuẩn ${minW}–${maxW} từ/cảnh, mục tiêu ~${targetW} từ/cảnh)`,
-        `Skill loại video (${vSkill.code}): ${opts.videoType} | Cấu trúc: ${vSkill.arc} | Nối liền cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Quy tắc cảnh: ${vSkill.cameraRule}`,
+        `Skill loại video (${vSkill.code}): ${opts.videoType} | Cấu trúc: ${vSkill.arc} | Siêu thực & tự nhiên: ${vSkill.hyperRealRule} | Nối liền cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Quy tắc cảnh: ${vSkill.cameraRule}`,
         `Skill phong cách (${sSkill.code}): ${opts.visualStyle} | Đặc trưng hình ảnh: ${sSkill.look}`,
         `Khung hình: ${opts.aspectRatio}`,
         `Giọng nói: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, mã khóa ${lockId}`,
@@ -1432,7 +1431,10 @@ QUY TẮC ĐỘ DÀI LỜI THOẠI BẮT BUỘC (MỖI CẢNH FLOW ${sec} GIÂY)
 YÊU CẦU SỐ LƯỢNG PHƯƠNG ÁN:
 - Mảng "variants" BẮT BUỘC phải có ĐÚNG ${count} phương án riêng biệt (không gộp chung, không trả thiếu), mỗi phương án có góc tiếp cận khác nhau nhưng đều bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
 
-Nếu loại video là "Review bán hàng", "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
+NGUYÊN TẮC SIÊU THỰC — KHÔNG KHÔ CỨNG:
+- Viết lời thoại và prompt như người thật đang nói chuyện/trải nghiệm thật ngoài đời (đúng sắc thái giọng ${opts.voiceRegion}), tuyệt đối tránh câu văn sáo rỗng, gượng gạo, khuôn mẫu AI hay đọc vẹt kiểu quảng cáo cũ.
+- Mỗi cảnh bám chặt "${vSkill.hyperRealRule}".
+Nếu loại video là "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
 
 Hãy thực hiện 3 việc:
 1. Lên ĐÚNG ${count} phương án lời thoại riêng biệt bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
@@ -2062,7 +2064,7 @@ Prompt: ${direction}`;
     }
 
     function fillSample() {
-      document.getElementById('video-type').value = 'Review bán hàng';
+      document.getElementById('video-type').value = 'Review sản phẩm';
       document.getElementById('visual-style').value = 'Chân thực';
       document.getElementById('scene-duration-sec').value = '10';
       document.getElementById('niche-domain-select').value = 'footwear';
