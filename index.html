@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -90,7 +90,8 @@ html_content = """<!DOCTYPE html>
           <select id="video-type" onchange="onSkillSelectionChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
             <option value="Phim ngắn">Phim ngắn</option>
             <option value="Quảng cáo bán hàng">Quảng cáo bán hàng</option>
-            <option value="Review sản phẩm" selected>Review sản phẩm</option>
+            <option value="Review bán hàng" selected>Review bán hàng</option>
+            <option value="Review sản phẩm">Review sản phẩm</option>
             <option value="Kể chuyện">Kể chuyện</option>
             <option value="Giáo dục">Giáo dục</option>
             <option value="Vlog">Vlog</option>
@@ -413,39 +414,52 @@ html_content = """<!DOCTYPE html>
     const VIDEO_TYPE_SKILLS = {
       'Phim ngắn': {
         code: 'SKILL-SHORTFILM',
-        arc: 'Mở cảnh tạo tình huống -> Phát triển xung đột/cảm xúc -> Cao trào -> Dư âm kết cảnh',
-        pacing: 'Nhịp kể điện ảnh bám sát độ dài từng cảnh Flow, mạch lạc, không ngắt cụt',
-        cameraRule: 'Phối hợp cảnh toàn thiết lập bối cảnh, trung cảnh tương tác và cận cảnh biểu cảm'
+        arc: 'Thiết lập bối cảnh & nhân vật -> Nảy sinh biến cố/cảm xúc -> Cao trào/bước ngoặt -> Dư âm & thông điệp',
+        stitchRule: 'Nối câu bằng mạch cảm xúc và hành động nhân vật tiếp diễn, không dùng khẩu khí bán hàng; câu cuối cảnh trước dẫn sang tình huống cảnh sau',
+        pacing: 'Nhịp kể điện ảnh bám sát độ dài từng cảnh Flow, cảm xúc tăng dần, không ngắt cụt giữa câu',
+        cameraRule: 'Phối hợp cảnh toàn thiết lập không gian, trung cảnh tương tác và cận cảnh biểu cảm tinh tế'
       },
       'Quảng cáo bán hàng': {
         code: 'SKILL-AD-SALES',
-        arc: 'Hook đánh trúng điểm đau/nhu cầu -> Giải pháp sản phẩm nổi bật -> Lợi ích rõ ràng -> Kêu gọi hành động mạnh',
-        pacing: 'Tiết tấu rõ nét theo từng cảnh Flow, bật lợi ích và chuyển ý mượt',
-        cameraRule: 'Cận cảnh sản phẩm bắt mắt, góc nghiêng năng động, chuyển cảnh nhanh theo điểm nhấn'
+        arc: 'Hook chạm đúng nỗi bận tâm -> Chuyển sang giải pháp nổi bật -> Chứng minh giá trị/lợi ích thực tế -> Kêu gọi hành động tự nhiên',
+        stitchRule: 'Nối liền các cảnh theo chuỗi Vấn đề -> Giải pháp -> Trải nghiệm -> Gợi ý chốt đơn; mỗi câu nối tiếp mạch ý trước như một nhịp thở tự nhiên',
+        pacing: 'Tiết tấu rõ ràng theo độ dài từng cảnh Flow, bật điểm giá trị cốt lõi nhưng giữ giọng gần gũi, thuyết phục',
+        cameraRule: 'Cận cảnh chủ thể/sản phẩm sắc nét, góc nghiêng năng động, chuyển cảnh ăn khớp nhịp lời thoại'
+      },
+      'Review bán hàng': {
+        code: 'SKILL-SALES-REVIEW',
+        arc: 'Mở đầu bằng trải nghiệm thật -> Kiểm chứng trực tiếp khi dùng -> Chỉ ra ưu điểm & điểm đáng cân nhắc -> Gợi ý chọn đúng nhu cầu',
+        stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc mở hộp/cầm trên tay đến lúc dùng thực tế và đúc kết',
+        pacing: 'Chân thật, khách quan, nhịp điệu đều đặn theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
+        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên'
       },
       'Review sản phẩm': {
-        code: 'SKILL-PRODUCT-REVIEW',
-        arc: 'Hook trải nghiệm thực tế -> Kiểm chứng/cách dùng trực tiếp -> Điểm cộng & lưu ý chân thật -> Gợi ý trải nghiệm',
-        pacing: 'Tự nhiên, đáng tin cậy theo độ dài cảnh Flow như người dùng thật đang trải nghiệm',
-        cameraRule: 'Cận cảnh thao tác cầm/dùng đúng sản phẩm giữ nguyên kiểu dáng/màu sắc, đan xen góc nhân vật'
+        code: 'SKILL-SALES-REVIEW',
+        arc: 'Mở đầu bằng trải nghiệm thật -> Kiểm chứng trực tiếp khi dùng -> Chỉ ra ưu điểm & điểm đáng cân nhắc -> Gợi ý chọn đúng nhu cầu',
+        stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc mở hộp/cầm trên tay đến lúc dùng thực tế và đúc kết',
+        pacing: 'Chân thật, khách quan, nhịp điệu đều đặn theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
+        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên'
       },
       'Kể chuyện': {
         code: 'SKILL-STORYTELLING',
-        arc: 'Dẫn nhập nhân vật & bối cảnh -> Bước ngoặt/hành trình -> Bài học/điểm sáng -> Khép lại trọn vẹn',
-        pacing: 'Mạch lạc theo từng cảnh Flow, kể chuyện trọn ý, chuyển cảnh tự nhiên',
-        cameraRule: 'Theo sát hành trình nhân vật và đạo cụ xuyên suốt từng cảnh'
+        arc: 'Dẫn dắt bối cảnh & nhân vật -> Diễn biến & thử thách -> Khoảnh khắc chuyển biến -> Đúc kết & lắng đọng',
+        stitchRule: 'Nối các cảnh theo dòng thời gian và nhân quả: kết thúc cảnh trước tạo tò mò hoặc tiền đề trực tiếp cho cảnh sau',
+        pacing: 'Mạch lạc, giàu hình ảnh theo từng cảnh Flow, kể trọn vẹn từng ý rồi chuyển sang nhịp tiếp theo',
+        cameraRule: 'Theo sát hành trình nhân vật và đạo cụ xuyên suốt, giữ sự liên kết không gian giữa các cảnh'
       },
       'Giáo dục': {
         code: 'SKILL-EDUCATION',
-        arc: 'Đặt câu hỏi/khái niệm dễ hiểu -> Giải thích từng bước/ví dụ trực quan -> Tóm tắt ý chính -> Ghi nhớ áp dụng',
-        pacing: 'Rõ ràng, dễ hiểu theo từng cảnh Flow, giải thích đủ ý không dồn nén',
+        arc: 'Đặt câu hỏi/tình huống gợi mở -> Phân tích ý chính/ví dụ dễ hiểu -> Liên hệ thực tế -> Tóm gọn điều dễ nhớ',
+        stitchRule: 'Nối từng cảnh theo bậc thang nhận thức (Từ câu hỏi -> Nguyên lý/Ví dụ -> Cách áp dụng -> Tóm tắt), chuyển ý rõ ràng mà vẫn mượt mà',
+        pacing: 'Rõ ràng, dễ tiếp thu theo từng cảnh Flow, giải thích đủ ý, không dồn chữ hay ngắt lửng',
         cameraRule: 'Khung hình rõ chủ thể, minh họa trực quan từng bước, chuyển cảnh theo từng luận điểm'
       },
       'Vlog': {
         code: 'SKILL-VLOG',
-        arc: 'Chào hỏi đời thường tự nhiên -> Ghi lại khoảnh khắc thực tế -> Cảm nhận cá nhân -> Chia sẻ gần gũi',
-        pacing: 'Thân thiện, đời thường theo từng cảnh Flow, trò chuyện tự nhiên',
-        cameraRule: 'Góc quay cầm tay/tự nhiên gần gũi, chuyển cảnh nhẹ nhàng theo hoạt động'
+        arc: 'Chào hỏi đời thường tự nhiên -> Ghi lại khoảnh khắc thực tế -> Chia sẻ cảm nhận cá nhân -> Kết nối thân tình',
+        stitchRule: 'Nối liền như đang trò chuyện trực tiếp với bạn bè suốt một buổi/một hoạt động, tự nhiên, không sáo rỗng',
+        pacing: 'Thân thiện, đời thường theo từng cảnh Flow, nhịp nói thoải mái như tâm sự hằng ngày',
+        cameraRule: 'Góc quay cầm tay/tự nhiên gần gũi, chuyển cảnh nhẹ nhàng theo hoạt động thực tế'
       }
     };
 
@@ -738,6 +752,42 @@ html_content = """<!DOCTYPE html>
       } catch (_) {}
     }
 
+    function stitchScenesIntoVoiceover(sceneItems) {
+      const cleanedParts = (sceneItems || [])
+        .map(s => String(s?.script ?? s?.dialogue ?? '').trim())
+        .filter(Boolean)
+        .map(part => {
+          let p = part
+            .replace(/điểmình/gi, 'điểm mình')
+            .replace(/hằngngày/gi, 'hằng ngày')
+            .replace(/mỗingày/gi, 'mỗi ngày')
+            .replace(/\s+/g, ' ')
+            .trim();
+          for (const rx of BANNED_WORDS) p = p.replace(rx, 'phù hợp');
+          if (!/[.!?…]$/.test(p)) p += '.';
+          return p;
+        });
+
+      if (!cleanedParts.length) return '';
+
+      const stitched = cleanedParts.map((part, idx) => {
+        if (idx === 0) {
+          return part.charAt(0).toUpperCase() + part.slice(1);
+        }
+        const prev = cleanedParts[idx - 1];
+        const prevEndsQuestion = /\?$/.test(prev);
+        let cur = part;
+        if (prevEndsQuestion && /^(thì|chính là|câu trả lời|bí quyết|điều đầu tiên)/i.test(cur)) {
+          cur = cur.charAt(0).toLowerCase() + cur.slice(1);
+        } else {
+          cur = cur.charAt(0).toUpperCase() + cur.slice(1);
+        }
+        return cur;
+      });
+
+      return stitched.join(' ').replace(/\s+([.!?…,])/g, '$1').replace(/\s+/g, ' ').trim();
+    }
+
     function cleanText(raw) {
       let s = String(raw || '')
         .replace(/điểmình/gi, 'điểm mình')
@@ -905,7 +955,8 @@ html_content = """<!DOCTYPE html>
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
+').trim() || '';
     }
 
     async function verifyAndSaveKey(userVal, keyVal, modelVal) {
@@ -1201,7 +1252,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const { minW, targetW, maxW } = getWordBoundsForSec(opts.sceneDurationSec);
       return [
         `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec} giây (chuẩn ${minW}–${maxW} từ/cảnh, mục tiêu ~${targetW} từ/cảnh)`,
-        `Skill loại video (${vSkill.code}): ${opts.videoType} | Cấu trúc: ${vSkill.arc} | Nhịp lời: ${vSkill.pacing} | Quy tắc cảnh: ${vSkill.cameraRule}`,
+        `Skill loại video (${vSkill.code}): ${opts.videoType} | Cấu trúc: ${vSkill.arc} | Nối liền cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Quy tắc cảnh: ${vSkill.cameraRule}`,
         `Skill phong cách (${sSkill.code}): ${opts.visualStyle} | Đặc trưng hình ảnh: ${sSkill.look}`,
         `Khung hình: ${opts.aspectRatio}`,
         `Giọng nói: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, mã khóa ${lockId}`,
@@ -1276,7 +1327,7 @@ ${formatOptionsForPrompt(opts, activeVoiceLockCode)}
 
 QUY TẮC ĐỘ DÀI LỜI THOẠI BẮT BUỘC (MỖI CẢNH FLOW ${sec} GIÂY):
 - Mỗi cảnh ${sec} giây PHẢI có từ ${minW} đến ${maxW} từ lời thoại (mục tiêu chuẩn khoảng ${targetW} từ/cảnh), tuyệt đối không dưới ${minW} từ và không vượt quá ${maxW} từ trên mỗi cảnh.
-- Tổng lời thoại nối liền (fullVoiceover) cho ${numScenes} cảnh (${durationSec}s) nằm trong khoảng ${minTotalW} đến ${maxTotalW} từ, liền mạch, không ngắt cụt.
+- Tổng lời thoại nối liền (fullVoiceover) cho ${numScenes} cảnh (${durationSec}s) nằm trong khoảng ${minTotalW} đến ${maxTotalW} từ, liền mạch tự nhiên khi ghép các cảnh liên tiếp (áp dụng quy tắc nối cảnh: ${vSkill.stitchRule}), không lặp ý đầu cảnh sau y hệt cuối cảnh trước, không ngắt cụt.
 
 Nếu loại video là "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
 
@@ -1551,7 +1602,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           script: normalizeSceneDialogueByDuration(item.geminiScenes[i]?.dialogue || item.text, i)
         }));
         geminiScenePromptsList = Array.from({ length: numScenes }, (_, i) => String(item.geminiScenes[i]?.prompt || '').trim());
-        const syncedScript = cleanText(scenes.map(s => s.script).join(' '));
+        const syncedScript = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = syncedScript;
         updateScriptStats(syncedScript);
         latestVisualContext = item.visual || '';
@@ -1740,7 +1791,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         script: normalizeSceneDialogueByDuration(arr.join(' '), i)
       }));
 
-      const syncedFull = cleanText(scenes.map(s => s.script).join(' '));
+      const syncedFull = stitchScenesIntoVoiceover(scenes);
       document.getElementById('sp-script').value = syncedFull;
       updateScriptStats(syncedFull);
 
@@ -1753,7 +1804,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       const sc = scenes.find(x => x.id === id);
       if (sc) {
         sc.script = cleanText(val);
-        const joined = cleanText(scenes.map(x => x.script).filter(Boolean).join(' '));
+        const joined = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = joined;
         updateScriptStats(joined);
         renderScenes();
@@ -1815,7 +1866,12 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           ? aiPrompt
           : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "✨ Gemini viết lại Prompt" hoặc chạy Gemini ở trên.`;
 
-        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nSkill: ${opts.videoType} + ${opts.visualStyle} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
+        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===
+Skill: ${opts.videoType} + ${opts.visualStyle} • Khung ${opts.aspectRatio}
+Giọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}
+SP khóa: ${prodLockText} • ${refLabel}
+Lời thoại: "${dialogue}"
+Prompt: ${direction}`;
 
         return {
           sceneIndex: idx + 1,
@@ -1863,7 +1919,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     }
 
     function copyFullVoiceoverOnly() {
-      const text = cleanText(buildScenePromptItems().map(x => x.dialogue).join(' '));
+      const text = stitchScenesIntoVoiceover(buildScenePromptItems());
       if (!text || text === '.') return showToast('Chưa có lời thoại!');
       copyToClipboardSafe(text);
       showToast('Đã copy lời thoại nối liền!');
@@ -1872,7 +1928,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     function copyAllScenePrompts() {
       const items = buildScenePromptItems();
       if (!items.length) return showToast('Chưa có prompt để copy!');
-      const voiceover = cleanText(items.map(x => x.dialogue).join(' '));
+      const voiceover = stitchScenesIntoVoiceover(items);
       const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
       copyToClipboardSafe(all);
       showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
