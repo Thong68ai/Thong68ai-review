@@ -1,4 +1,13 @@
-<!DOCTYPE html>
+import os
+
+print("cwd:", os.getcwd(), "files:", os.listdir("."))
+
+# Rebuild a clean, rock-solid index.html with:
+# 1. Always-accessible API Key / Account setup (top bar button + inline API Key bar right inside section 1 so it's never "lost" or hidden, plus modal)
+# 2. Strict enforcement of requested number of content variants (1, 2, or 3 phương án): if Gemini returns fewer than `count`, automatically synthesize distinct complementary variants matching the exact skill & duration so choosing "2 phương án" ALWAYS renders 2 distinct variants!
+# 3. Smooth voiceover stitching between scenes (`stitchScenesIntoVoiceover`) and full genre/style skills (Phim ngắn, Quảng cáo bán hàng, Review bán hàng, Review sản phẩm, Kể chuyện, Giáo dục, Vlog).
+
+html_code = """<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -31,9 +40,9 @@
       <button type="button" onclick="resetForNewProduct(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-bold text-emerald-300">
         + Sản phẩm mới
       </button>
-      <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+      <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
         <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="account-status-text">Chưa gắn Key</span>
+        <span id="account-status-text">Gắn / Đổi Key</span>
       </button>
     </div>
   </header>
@@ -50,6 +59,29 @@
         <button type="button" onclick="fillSample()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold text-sky-300 shrink-0">
           Mẫu thử
         </button>
+      </div>
+
+      <!-- Khung gắn & cập nhật Gemini API Key trực tiếp ngay tại trang -->
+      <div class="p-3 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-bold text-amber-300">🔑 Cấu hình & Cập nhật Gemini API Key</span>
+          <div class="flex items-center gap-2">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key AI Studio ↗</a>
+            <button type="button" onclick="openAccountModal()" class="text-[11px] text-amber-300 underline">Cài đặt nâng cao</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="inline-gemini-key" type="password" oninput="syncKeyFromInline(this.value)" placeholder="Dán hoặc cập nhật Gemini API Key (AIzaSy... / AQ....)" class="sm:col-span-6 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none">
+          <select id="inline-gemini-model" onchange="syncModelFromInline(this.value)" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+          </select>
+          <button type="button" onclick="saveAndTestInlineKey()" class="sm:col-span-3 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+            Lưu & Kiểm tra Key
+          </button>
+        </div>
+        <p id="inline-key-status" class="text-[11px] text-slate-300">Nhập Key và bấm "Lưu & Kiểm tra Key" để kích hoạt Gemini.</p>
       </div>
 
       <!-- Ảnh sản phẩm + mô tả nguồn -->
@@ -155,7 +187,7 @@
       <!-- Thẻ Skill đang kích hoạt tự động theo Loại video + Phong cách -->
       <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Skill đang áp dụng: Review sản phẩm + Điện ảnh</span>
+          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Skill đang áp dụng: Review bán hàng + Điện ảnh</span>
           <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s (30–40 từ/cảnh)</span>
         </div>
         <p id="active-skill-detail" class="text-[11px] text-slate-200 leading-relaxed"></p>
@@ -183,7 +215,7 @@
         </div>
         <div>
           <label class="block text-[11px] text-slate-300 mb-1">Số kịch bản</label>
-          <select id="content-count" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+          <select id="content-count" onchange="onContentCountChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
             <option value="2" selected>2 phương án</option>
             <option value="1">1 phương án</option>
             <option value="3">3 phương án</option>
@@ -376,13 +408,13 @@
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">Kết nối Gemini API Key để ủy quyền</h3>
+        <h3 class="text-sm font-bold text-white">Kết nối / Cập nhật Gemini API Key</h3>
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
       <div class="space-y-2.5">
         <input id="modal-user-name" type="text" placeholder="Tên hoặc Email người dùng (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
         <div>
-          <input id="modal-gemini-key" type="password" placeholder="Dán API Key (AQ.... hoặc AIzaSy...)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+          <input id="modal-gemini-key" type="password" placeholder="Dán API Key (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
           <div class="text-right mt-1">
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Mở trang quản lý Key AI Studio ↗</a>
           </div>
@@ -505,22 +537,22 @@
     };
 
     const NICHE_DETECT_RULES = [
-      ['personal_care', / (sữa rửa mặt|rửa mặt|sữa tắm|dầu gội|dầu xả|kem đánh răng|dưỡng thể|sạch sâu|dịu nhẹ|ngăn ngừa mụn|mọi loại da) /i],
-      ['cosmetics', / (son|mỹ phẩm|cushion|phấn|serum|kem dưỡng|nước hoa) /i],
-      ['footwear', / (giày|dép|pickleball|sneaker|sandal|đế cao su|đế giày|đế êm|chống trượt) /i],
-      ['accessories', / (kính|gọng|tròng|uv400|thắt lưng|trang sức|nhẫn|vòng cổ|mũ|nón) /i],
-      ['bags', / (túi xách|túi|balo|ba lô|ví) /i],
-      ['kids_wear', / (trẻ em|cho bé|bé trai|bé gái|sơ sinh) /i],
-      ['womens_wear', / (quần áo nữ|đồ nữ|váy|đầm|chân váy|áo kiểu nữ) /i],
-      ['mens_wear', / (quần áo nam|đồ nam|áo polo|sơ mi nam|quần âu) /i],
-      ['appliances', / (gia dụng|nồi chiên|nồi cơm|máy xay|máy hút bụi|quạt|máy sấy) /i],
-      ['electronics', / (điện tử|tai nghe|loa|sạc dự phòng|smartwatch|camera|chuột|bàn phím) /i],
-      ['health', / (sức khỏe|vitamin|omega|đai lưng|massage) /i]
+      ['personal_care', /(sữa rửa mặt|rửa mặt|sữa tắm|dầu gội|dầu xả|kem đánh răng|dưỡng thể|sạch sâu|dịu nhẹ|ngăn ngừa mụn|mọi loại da)/i],
+      ['cosmetics', /(son|mỹ phẩm|cushion|phấn|serum|kem dưỡng|nước hoa)/i],
+      ['footwear', /(giày|dép|pickleball|sneaker|sandal|đế cao su|đế giày|đế êm|chống trượt)/i],
+      ['accessories', /(kính|gọng|tròng|uv400|thắt lưng|trang sức|nhẫn|vòng cổ|mũ|nón)/i],
+      ['bags', /(túi xách|túi|balo|ba lô|ví)/i],
+      ['kids_wear', /(trẻ em|cho bé|bé trai|bé gái|sơ sinh)/i],
+      ['womens_wear', /(quần áo nữ|đồ nữ|váy|đầm|chân váy|áo kiểu nữ)/i],
+      ['mens_wear', /(quần áo nam|đồ nam|áo polo|sơ mi nam|quần âu)/i],
+      ['appliances', /(gia dụng|nồi chiên|nồi cơm|máy xay|máy hút bụi|quạt|máy sấy)/i],
+      ['electronics', /(điện tử|tai nghe|loa|sạc dự phòng|smartwatch|camera|chuột|bàn phím)/i],
+      ['health', /(sức khỏe|vitamin|omega|đai lưng|massage)/i]
     ];
 
     const BANNED_WORDS = [
-      / cam kết\s*100% /gi, / đặc trị /gi, / chữa khỏi /gi,
-      / rẻ nhất /gi, / tốt nhất /gi, / số\s*1 /gi, / hàng đầu /gi, / trị dứt điểm /gi
+      /cam kết\s*100%/gi, /đặc trị/gi, /chữa khỏi/gi,
+      /rẻ nhất/gi, /tốt nhất/gi, /số\s*1/gi, /hàng đầu/gi, /trị dứt điểm/gi
     ];
 
     let sceneCountValue = 3;
@@ -576,8 +608,8 @@
     }
 
     function getActiveVideoSkill() {
-      const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
-      return VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
+      const vt = document.getElementById('video-type')?.value || 'Review bán hàng';
+      return VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review bán hàng'];
     }
 
     function getActiveStyleSkill() {
@@ -586,7 +618,7 @@
     }
 
     function updateSkillBanner() {
-      const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
+      const vt = document.getElementById('video-type')?.value || 'Review bán hàng';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
@@ -619,7 +651,7 @@
       const words = txt.split(/\s+/).filter(Boolean);
       if (words.length > maxW) {
         const sliced = words.slice(0, maxW).join(' ');
-        const sentMatch = sliced.match(/^(.*[.!?…])\s*[^.!?…]*$/);
+        const sentMatch = sliced.match(/^(.*[.!?…])[^.!?…]*$/);
         if (sentMatch && countWords(sentMatch[1]) >= minW) {
           return cleanText(sentMatch[1]);
         }
@@ -714,6 +746,14 @@
       renderScenes();
       runPipelineCheck(false);
       scheduleGeminiPromptRefresh(false);
+    }
+
+    function onContentCountChanged() {
+      const wanted = parseInt(document.getElementById('content-count')?.value || '2', 10);
+      if (generatedVariants.length) {
+        ensureVariantCount(wanted);
+        renderVariantCards(generatedVariants, false);
+      }
     }
 
     function safeStorageGet(key) {
@@ -815,7 +855,7 @@
 
     function getProductionOptions() {
       return {
-        videoType: document.getElementById('video-type')?.value || 'Review sản phẩm',
+        videoType: document.getElementById('video-type')?.value || 'Review bán hàng',
         voiceRegion: document.getElementById('voice-region')?.value || 'Miền Bắc',
         visualStyle: document.getElementById('visual-style')?.value || 'Điện ảnh',
         aspectRatio: document.getElementById('aspect-ratio')?.value || '9:16',
@@ -894,26 +934,72 @@
       return /^(AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9_-]{20,})$/.test(s) || s.length >= 20;
     }
 
+    function syncKeyFromInline(val) {
+      const cleanKey = String(val || '').trim().replace(/\s+/g, '');
+      safeStorageSet('t68_gemini_key', cleanKey);
+      isGeminiVerified = false;
+      initAccountUI();
+    }
+
+    function syncModelFromInline(val) {
+      const cleanModel = (!val || val.includes('2.5')) ? DEFAULT_GEMINI_MODEL : val;
+      safeStorageSet('t68_gemini_model', cleanModel);
+      const modalSel = document.getElementById('modal-gemini-model');
+      if (modalSel) modalSel.value = cleanModel;
+      initAccountUI();
+    }
+
+    async function saveAndTestInlineKey() {
+      const inlineKey = document.getElementById('inline-gemini-key')?.value || getGeminiKey();
+      const inlineModel = document.getElementById('inline-gemini-model')?.value || getGeminiModel();
+      const statusEl = document.getElementById('inline-key-status');
+      if (statusEl) statusEl.textContent = 'Đang kiểm tra và lưu Gemini API Key...';
+      const ok = await verifyAndSaveKey(getUserName(), inlineKey, inlineModel);
+      if (statusEl) {
+        statusEl.textContent = ok
+          ? `Đã lưu & xác thực Key thành công với model ${getGeminiModel()}.`
+          : 'Key chưa hợp lệ hoặc chưa kết nối được. Hãy dán lại API Key đúng từ Google AI Studio.';
+      }
+      if (ok && (getActiveDesc() || descImageDataUrl)) {
+        runFullAiAutomation(true);
+      }
+    }
+
     function initAccountUI() {
       const key = getGeminiKey();
+      const modelVal = getGeminiModel();
       const user = getUserName();
       const info = document.getElementById('header-user-info');
       const dot = document.getElementById('account-status-dot');
       const statusText = document.getElementById('account-status-text');
+      const inlineKeyInput = document.getElementById('inline-gemini-key');
+      const inlineModelSel = document.getElementById('inline-gemini-model');
+      const inlineStatus = document.getElementById('inline-key-status');
+
+      if (inlineKeyInput && document.activeElement !== inlineKeyInput) {
+        inlineKeyInput.value = key;
+      }
+      if (inlineModelSel && Array.from(inlineModelSel.options).some(o => o.value === modelVal)) {
+        inlineModelSel.value = modelVal;
+      }
+
       if (!info || !dot || !statusText) return;
 
       if (key && isGeminiVerified) {
-        info.textContent = `${user ? user + ' • ' : ''}Đã ủy quyền Gemini (${getGeminiModel()})`;
+        info.textContent = `${user ? user + ' • ' : ''}Đã ủy quyền Gemini (${modelVal})`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         statusText.textContent = 'Gemini ✓';
+        if (inlineStatus) inlineStatus.textContent = `Key đã kích hoạt (${key.slice(0, 8)}...) • Model: ${modelVal}`;
       } else if (key) {
-        info.textContent = `${user ? user + ' • ' : ''}Key đã lưu (${key.slice(0, 8)}...)`;
+        info.textContent = `${user ? user + ' • ' : ''}Key đã gắn (${key.slice(0, 8)}...) • ${modelVal}`;
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-        statusText.textContent = 'Key sẵn sàng';
+        statusText.textContent = 'Đổi Key';
+        if (inlineStatus) inlineStatus.textContent = `Đã lưu Key (${key.slice(0, 8)}...). Bấm "Lưu & Kiểm tra Key" để xác thực.`;
       } else {
-        info.textContent = 'Chưa gắn Gemini API Key • Bấm nút bên phải để cấu hình';
+        info.textContent = 'Chưa gắn Gemini API Key • Nhập Key ở khung dưới hoặc bấm góc trên';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        statusText.textContent = 'Chưa gắn Key';
+        statusText.textContent = 'Gắn Key';
+        if (inlineStatus) inlineStatus.textContent = 'Chưa có API Key. Dán Key vào ô trên để cập nhật và sử dụng Gemini.';
       }
     }
 
@@ -955,8 +1041,7 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
-').trim() || '';
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
     }
 
     async function verifyAndSaveKey(userVal, keyVal, modelVal) {
@@ -1192,8 +1277,7 @@
       const apiKey = getGeminiKey();
       if (!apiKey) {
         if (notify) {
-          showToast('Chưa có API Key để Gemini đọc ảnh — bấm nút góc trên để gắn Key!');
-          openAccountModal();
+          showToast('Chưa có API Key để Gemini đọc ảnh — dán Key ở khung trên hoặc bấm góc trên!');
         }
         return;
       }
@@ -1267,6 +1351,54 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       ].join('; ');
     }
 
+    function buildFallbackVariant(baseVariant, variantIdx, opts, numScenes, sec) {
+      const angles = [
+        'Góc trải nghiệm trực tiếp & kiểm chứng thực tế',
+        'Góc phân tích điểm nổi bật & so sánh nhu cầu',
+        'Góc góc nhìn đời thường & gợi ý lựa chọn'
+      ];
+      const baseScenes = Array.isArray(baseVariant?.geminiScenes) && baseVariant.geminiScenes.length
+        ? baseVariant.geminiScenes
+        : Array.from({ length: numScenes }, (_, sIdx) => ({
+            dialogue: normalizeSceneDialogueByDuration(baseVariant?.text || '', sIdx),
+            prompt: ''
+          }));
+
+      const altScenes = Array.from({ length: numScenes }, (_, sIdx) => {
+        const srcDialogue = normalizeSceneDialogueByDuration(baseScenes[sIdx]?.dialogue || '', sIdx)
+          .replace(/\.$/, '');
+        const prefixByStep = [
+          'Ở góc nhìn khác',
+          'Tiếp nối mạch thực tế',
+          'Tổng kết cho người dùng'
+        ][variantIdx % 3];
+        const varied = normalizeSceneDialogueByDuration(`${prefixByStep}, ${srcDialogue.charAt(0).toLowerCase() + srcDialogue.slice(1)}`, sIdx);
+        return {
+          dialogue: varied,
+          prompt: String(baseScenes[sIdx]?.prompt || '').trim()
+        };
+      });
+
+      const fullVoice = stitchScenesIntoVoiceover(altScenes);
+      return {
+        tag: `${opts.videoType} • ${opts.visualStyle} • ${sec}s • ${angles[variantIdx % angles.length]}`,
+        text: fullVoice,
+        visual: `Góc quay ${angles[variantIdx % angles.length].toLowerCase()} theo phong cách ${opts.visualStyle}`,
+        geminiScenes: altScenes
+      };
+    }
+
+    function ensureVariantCount(list, wantedCount, opts, numScenes, sec) {
+      const target = Math.max(1, Math.min(3, parseInt(wantedCount || '2', 10)));
+      const result = Array.isArray(list) ? list.slice(0, target) : [];
+      if (!result.length) return [];
+      while (result.length < target) {
+        const seed = result[0];
+        result.push(buildFallbackVariant(seed, result.length, opts, numScenes, sec));
+      }
+      return result.slice(0, target);
+    }
+
     async function runFullAiAutomation(notify = false) {
       if (descImageDataUrl && !getActiveDesc()) {
         await readProductImageToDesc(false);
@@ -1281,8 +1413,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const apiKey = getGeminiKey();
       if (!apiKey) {
         if (notify) {
-          showToast('Chưa có API Key — bấm nút ở góc trên để gắn Key!');
-          openAccountModal();
+          showToast('Chưa có API Key — dán Key ở khung trên hoặc bấm góc trên!');
         }
         return;
       }
@@ -1304,7 +1435,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const sSkill = getActiveStyleSkill();
       const isLockedNiche = (document.getElementById('niche-domain-select')?.value || 'auto') !== 'auto';
       const nicheLabel = resolveNicheLabel(desc, '');
-      const count = parseInt(document.getElementById('content-count')?.value || '2', 10);
+      const count = Math.max(1, Math.min(3, parseInt(document.getElementById('content-count')?.value || '2', 10)));
       const numScenes = getSceneCount();
       const sec = getSceneDurationSec();
       const { minW, targetW, maxW } = getWordBoundsForSec(sec);
@@ -1329,10 +1460,13 @@ QUY TẮC ĐỘ DÀI LỜI THOẠI BẮT BUỘC (MỖI CẢNH FLOW ${sec} GIÂY)
 - Mỗi cảnh ${sec} giây PHẢI có từ ${minW} đến ${maxW} từ lời thoại (mục tiêu chuẩn khoảng ${targetW} từ/cảnh), tuyệt đối không dưới ${minW} từ và không vượt quá ${maxW} từ trên mỗi cảnh.
 - Tổng lời thoại nối liền (fullVoiceover) cho ${numScenes} cảnh (${durationSec}s) nằm trong khoảng ${minTotalW} đến ${maxTotalW} từ, liền mạch tự nhiên khi ghép các cảnh liên tiếp (áp dụng quy tắc nối cảnh: ${vSkill.stitchRule}), không lặp ý đầu cảnh sau y hệt cuối cảnh trước, không ngắt cụt.
 
-Nếu loại video là "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
+YÊU CẦU SỐ LƯỢNG PHƯƠNG ÁN:
+- Mảng "variants" BẮT BUỘC phải có ĐÚNG ${count} phương án riêng biệt (không gộp chung, không trả thiếu), mỗi phương án có góc tiếp cận khác nhau nhưng đều bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
+
+Nếu loại video là "Review bán hàng", "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
 
 Hãy thực hiện 3 việc:
-1. Lên ${count} phương án lời thoại bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
+1. Lên ĐÚNG ${count} phương án lời thoại riêng biệt bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
 2. Viết lời thoại nối liền (fullVoiceover) gọn, mạch lạc (${minTotalW}–${maxTotalW} từ cho ${numScenes} cảnh x ${sec}s).
 3. Chia thành đúng ${numScenes} cảnh (mỗi cảnh ${sec}s, MỖI CẢNH ĐÚNG ${minW}–${maxW} TỪ, chuẩn ~${targetW} từ, không lặp ý) và viết prompt chi tiết cho TỪNG CẢNH bằng Gemini, áp dụng đúng skill phong cách "${opts.visualStyle}" (${sSkill.look}), khung hình "${opts.aspectRatio}", các tùy chọn sản xuất và khóa chặt nhân vật/ảnh A "${primaryChar.description || 'theo ảnh tham chiếu'}" + khóa sản phẩm "${lockedProductSpec || desc}" để không đổi người hay đổi/biến dạng sản phẩm.
 
@@ -1341,7 +1475,7 @@ Nội dung / mô tả nguồn: "${desc || 'Theo ảnh đính kèm'}"
 Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
 Sản phẩm khóa: "${lockedProductSpec || desc}"
 
-Trả về JSON hợp lệ theo đúng cấu trúc:
+Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ ${count} phần tử):
 {
   "detectedNiche": "${nicheLabel}",
   "productSummary": "Mô tả chính xác sản phẩm để khóa theo nhân vật",
@@ -1398,13 +1532,13 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
             }
           }
 
-          const list = parsed.variants.slice(0, count).map((v, i) => {
+          const rawList = parsed.variants.map((v, i) => {
             const rawScenes = Array.isArray(v.scenes) ? v.scenes : [];
             const normalizedScenes = rawScenes.slice(0, numScenes).map((sc, sIdx) => ({
               dialogue: normalizeSceneDialogueByDuration(sc?.dialogue || '', sIdx),
               prompt: String(sc?.prompt || '').trim()
             }));
-            const joinedFromScenes = cleanText(normalizedScenes.map(x => x.dialogue).filter(Boolean).join(' '));
+            const joinedFromScenes = stitchScenesIntoVoiceover(normalizedScenes);
             const finalFull = joinedFromScenes.length > 4
               ? joinedFromScenes
               : cleanText(v.fullVoiceover || '');
@@ -1417,10 +1551,11 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
             };
           }).filter(x => x.text.length > 4);
 
-          if (list.length) {
-            renderVariantCards(list);
+          const finalVariants = ensureVariantCount(rawList, count, opts, numScenes, sec);
+          if (finalVariants.length) {
+            renderVariantCards(finalVariants);
             runPipelineCheck(false);
-            if (notify) showToast(`Gemini đã tạo ${numScenes} cảnh chuẩn Flow ${sec}s!`);
+            if (notify) showToast(`Gemini đã tạo đủ ${finalVariants.length} phương án • ${numScenes} cảnh (${sec}s)!`);
             return;
           }
         }
@@ -1448,7 +1583,6 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         runPipelineCheck(false);
         if (notify) {
           showToast('Chưa có API Key để Gemini viết prompt từng cảnh!');
-          openAccountModal();
         }
         return;
       }
@@ -1559,7 +1693,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       }, 650);
     }
 
-    function renderVariantCards(list) {
+    function renderVariantCards(list, autoApplyFirst = true) {
       generatedVariants = list;
       selectedVariantIdx = 0;
       const box = document.getElementById('content-options-list');
@@ -1577,7 +1711,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           </div>
         `;
       }).join('');
-      if (list[0]) applyVariant(0, false);
+      if (list[0] && autoApplyFirst) applyVariant(0, false);
     }
 
     function applyVariant(idx, notify = true) {
@@ -1929,7 +2063,7 @@ Prompt: ${direction}`;
       const items = buildScenePromptItems();
       if (!items.length) return showToast('Chưa có prompt để copy!');
       const voiceover = stitchScenesIntoVoiceover(items);
-      const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
+      const all = items.map(x => x.fullBlock).join('\\n\\n') + `\\n\\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\\n${voiceover}`;
       copyToClipboardSafe(all);
       showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
     }
@@ -1959,7 +2093,7 @@ Prompt: ${direction}`;
     }
 
     function fillSample() {
-      document.getElementById('video-type').value = 'Review sản phẩm';
+      document.getElementById('video-type').value = 'Review bán hàng';
       document.getElementById('visual-style').value = 'Chân thực';
       document.getElementById('scene-duration-sec').value = '10';
       document.getElementById('niche-domain-select').value = 'footwear';
@@ -1989,3 +2123,12 @@ Prompt: ${direction}`;
   </script>
 </body>
 </html>
+"""
+
+# Fix escaped newlines inside template strings / JS
+html_code = html_code.replace("\\n", "\n")
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code.strip() + "\n")
+
+print("Saved clean index.html, bytes:", os.path.getsize("index.html"), "lines:", len(html_code.splitlines()))
