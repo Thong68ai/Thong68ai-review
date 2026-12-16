@@ -155,7 +155,7 @@
       <!-- Thẻ Skill đang kích hoạt tự động theo Loại video + Phong cách -->
       <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Skill đang áp dụng: Review sản phẩm + Điện ảnh</span>
+          <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Chế độ linh hoạt: Review sản phẩm + Điện ảnh</span>
           <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s (30–40 từ/cảnh)</span>
         </div>
         <p id="active-skill-detail" class="text-[11px] text-slate-200 leading-relaxed"></p>
@@ -197,12 +197,12 @@
       </div>
 
       <button type="button" id="btn-generate-ai" onclick="runFullAiAutomation(true)" class="w-full py-2.5 px-4 rounded-xl gemini-btn hover:opacity-95 text-xs font-extrabold text-white flex items-center justify-center gap-2">
-        <span>✨ Gemini Đọc Mô Tả/Ảnh, Viết Content & Tạo Prompt Theo Độ Dài Flow</span>
+        <span>✨ Gemini Đọc Mô Tả/Ảnh, Viết Content & Chia Cảnh + 3D Linh Hoạt</span>
       </button>
 
       <div id="ai-writing-indicator" class="hidden p-2 rounded-xl bg-indigo-950/80 border border-indigo-500/40 text-xs text-indigo-200 flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping shrink-0"></span>
-        <span id="ai-writing-step-text">Gemini đang xử lý mô tả, viết content & tạo prompt theo skill...</span>
+        <span id="ai-writing-step-text">Gemini đang phân tích đặc thù video & sản phẩm để chia cảnh và biến tấu 3D linh hoạt...</span>
       </div>
 
       <div id="content-options-list" class="space-y-2"></div>
@@ -233,7 +233,7 @@
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
-          <span class="text-xs font-medium text-slate-200">Hiệu ứng 3D theo nội dung cảnh</span>
+          <span class="text-xs font-medium text-slate-200">Hiệu ứng 3D đúng từng loại sản phẩm</span>
           <input id="opt-3d-effect" type="checkbox" onchange="onProductionOptionChange()" class="sr-only peer">
           <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
         </label>
@@ -331,7 +331,7 @@
     <section class="glass-card rounded-2xl p-4 space-y-3 border border-emerald-500/30">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Prompt từng cảnh do Gemini viết</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Prompt từng cảnh do Gemini viết (Chia cảnh & 3D linh hoạt)</span>
           <p id="voice-lock-summary" class="text-[11px] text-slate-300">Mã khóa giọng: Chưa kích hoạt</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -413,53 +413,67 @@
 
     const VIDEO_TYPE_SKILLS = {
       'Phim ngắn': {
-        code: 'SKILL-SHORTFILM',
-        arc: 'Thiết lập bối cảnh & nhân vật -> Nảy sinh biến cố/cảm xúc -> Cao trào/bước ngoặt -> Dư âm & thông điệp',
+        code: 'FLEX-SHORTFILM',
+        sceneDirectives: 'Chia cảnh theo nhịp cảm xúc và tình huống kịch tính: linh hoạt luân chuyển giữa toàn cảnh dựng không khí, trung cảnh đối thoại/tương tác và cận cảnh ánh mắt hoặc chi tiết đạo cụ ẩn dụ. Tuyệt đối không chia cảnh đều đều kiểu giới thiệu sản phẩm.',
         stitchRule: 'Nối câu bằng mạch cảm xúc và hành động nhân vật tiếp diễn, không dùng khẩu khí bán hàng; câu cuối cảnh trước dẫn sang tình huống cảnh sau',
-        pacing: 'Nhịp kể điện ảnh bám sát độ dài từng cảnh Flow, cảm xúc tăng dần, không ngắt cụt giữa câu',
-        cameraRule: 'Phối hợp cảnh toàn thiết lập không gian, trung cảnh tương tác và cận cảnh biểu cảm tinh tế',
+        pacing: 'Nhịp kể điện ảnh biến hóa theo cao trào từng cảnh Flow, có khoảng lặng và bước ngoặt cảm xúc',
+        cameraRule: 'Góc máy điện ảnh đa chiều (over-the-shoulder, tracking shot, slow push-in, low/high angle tạo chiều sâu tâm lý)',
         hyperRealRule: 'Thoại ngắn gọn, tự nhiên như người thật ngoài đời (không văn chương hoa mỹ hay khẩu ngữ đọc kịch bản), có khoảng thở cảm xúc, ánh mắt/nhịp dừng chân/phản ứng nhỏ chân thực'
       },
       'Quảng cáo bán hàng': {
-        code: 'SKILL-AD-SALES',
-        arc: 'Hook chạm đúng nỗi bận tâm -> Chuyển sang giải pháp nổi bật -> Chứng minh giá trị/lợi ích thực tế -> Kêu gọi hành động tự nhiên',
-        stitchRule: 'Nối liền các cảnh theo chuỗi Vấn đề -> Giải pháp -> Trải nghiệm -> Gợi ý chốt đơn; mỗi câu nối tiếp mạch ý trước như một nhịp thở tự nhiên',
-        pacing: 'Tiết tấu rõ ràng theo độ dài từng cảnh Flow, bật điểm giá trị cốt lõi nhưng giữ giọng gần gũi, thuyết phục',
-        cameraRule: 'Cận cảnh chủ thể/sản phẩm sắc nét, góc nghiêng năng động, chuyển cảnh ăn khớp nhịp lời thoại',
+        code: 'FLEX-AD-SALES',
+        sceneDirectives: 'Chia cảnh theo nhịp quảng cáo chuyển đổi cao: mở đầu tạo điểm dừng thị giác mạnh trong 2–3 giây đầu, cảnh giữa chứng minh công năng/giá trị bằng hành động trực diện, cảnh kết tạo động lực hành động tự nhiên. Tự do thay đổi góc tiếp cận (tình huống đời thường, đối chiếu trước-sau, hoặc khoảnh khắc bùng nổ công năng) sao cho mỗi lần tạo đều có nét riêng.',
+        stitchRule: 'Nối liền các cảnh theo mạch vấn đề – giải pháp – kiểm chứng – gợi ý; mỗi câu nối tiếp mạch ý trước như một nhịp thở tự nhiên',
+        pacing: 'Tiết tấu dứt khoát, giàu năng lượng theo độ dài từng cảnh Flow, bật điểm giá trị cốt lõi nhưng giữ giọng gần gũi, thuyết phục',
+        cameraRule: 'Cắt cảnh linh hoạt giữa góc rộng bối cảnh sử dụng, góc nghiêng năng động theo chuyển động tay/cơ thể và cận cảnh chi tiết ăn tiền',
         hyperRealRule: 'Mở đầu bằng đúng tình huống đời thường người mua hay gặp (không hô hào sáo rỗng kiểu "bạn đang tìm kiếm..."), nói thẳng lợi ích thực tế, gợi ý nhẹ nhàng như người quen mách nước'
       },
       'Review sản phẩm': {
-        code: 'SKILL-PRODUCT-REVIEW',
-        arc: 'Mở đầu bằng trải nghiệm thật -> Kiểm chứng trực tiếp khi dùng -> Chỉ ra ưu điểm & điểm đáng cân nhắc -> Gợi ý chọn đúng nhu cầu',
-        stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc mở hộp/cầm trên tay đến lúc dùng thực tế và đúc kết',
-        pacing: 'Chân thật, khách quan, nhịp điệu đều đặn theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
-        cameraRule: 'Cận cảnh thao tác sử dụng thực tế giữ nguyên chi tiết sản phẩm, xen kẽ góc nhân vật chia sẻ tự nhiên',
+        code: 'FLEX-PRODUCT-REVIEW',
+        sceneDirectives: 'Chia cảnh như một reviewer thực thụ đang trải nghiệm thật: biến hóa linh hoạt cách mở đầu (trên tay thực tế, test trực tiếp trong môi trường thật, hoặc soi kỹ chi tiết chất liệu/kết cấu), phân bổ các cảnh kiểm chứng công năng thực tế và góc chia sẻ cảm nhận thật lòng, không lặp lại một sườn review rập khuôn.',
+        stitchRule: 'Nối liền mạch như một người review thật đang kể liền mạch từ lúc chạm tay/dùng thử đến lúc rút ra nhận xét thực tế',
+        pacing: 'Chân thật, khách quan, nhịp điệu tự nhiên theo từng cảnh Flow, không gượng gạo hay phóng đại quá đà',
+        cameraRule: 'Góc quay POV cầm trên tay, cận cảnh macro bề mặt/kết cấu khi thao tác thực tế, xen kẽ trung cảnh nhân vật chia sẻ tự nhiên',
         hyperRealRule: 'Siêu thực như người dùng thật đang tự quay trải nghiệm: có cảm nhận trực diện ngay khi chạm/mặc/dùng, nhắc cả chi tiết thực tế lẫn điểm lưu ý để ai hợp mới chọn, tuyệt đối tránh giọng đọc quảng cáo khuôn mẫu'
       },
       'Kể chuyện': {
-        code: 'SKILL-STORYTELLING',
-        arc: 'Dẫn dắt bối cảnh & nhân vật -> Diễn biến & thử thách -> Khoảnh khắc chuyển biến -> Đúc kết & lắng đọng',
+        code: 'FLEX-STORYTELLING',
+        sceneDirectives: 'Chia cảnh theo dòng chảy tự sự: mở ra bối cảnh và nhân vật với một chi tiết gợi tò mò, phát triển diễn biến qua hành động nối tiếp, tạo điểm nhấn chuyển biến bất ngờ hoặc xúc động rồi khép lại bằng dư âm sâu lắng.',
         stitchRule: 'Nối các cảnh theo dòng thời gian và nhân quả: kết thúc cảnh trước tạo tò mò hoặc tiền đề trực tiếp cho cảnh sau',
-        pacing: 'Mạch lạc, giàu hình ảnh theo từng cảnh Flow, kể trọn vẹn từng ý rồi chuyển sang nhịp tiếp theo',
-        cameraRule: 'Theo sát hành trình nhân vật và đạo cụ xuyên suốt, giữ sự liên kết không gian giữa các cảnh',
+        pacing: 'Mạch lạc, giàu hình ảnh theo từng cảnh Flow, kể trọn vẹn từng nhịp biến cố rồi chuyển sang chương tiếp theo',
+        cameraRule: 'Góc máy kể chuyện (wide establishing, dolly theo bước chân/hành động, cận cảnh biểu cảm và vật kỷ niệm/đạo cụ)',
         hyperRealRule: 'Kể chuyện bằng chi tiết đời sống cụ thể, mạch lạc và mộc mạc như kể lại một chuyện có thật cho người thân nghe, tránh triết lý rỗng hoặc văn vở khuôn sáo'
       },
       'Giáo dục': {
-        code: 'SKILL-EDUCATION',
-        arc: 'Đặt câu hỏi/tình huống gợi mở -> Phân tích ý chính/ví dụ dễ hiểu -> Liên hệ thực tế -> Tóm gọn điều dễ nhớ',
-        stitchRule: 'Nối từng cảnh theo bậc thang nhận thức (Từ câu hỏi -> Nguyên lý/Ví dụ -> Cách áp dụng -> Tóm tắt), chuyển ý rõ ràng mà vẫn mượt mà',
+        code: 'FLEX-EDUCATION',
+        sceneDirectives: 'Chia cảnh theo tư duy trực quan dễ hiểu: mở đầu bằng một câu hỏi hoặc hiện tượng thực tế gây chú ý, các cảnh tiếp theo bóc tách từng ý/bước thao tác bằng hình ảnh minh họa rõ nét, cảnh cuối đúc kết mẹo ứng dụng ngay.',
+        stitchRule: 'Nối từng cảnh theo bậc thang nhận thức (Câu hỏi gợi mở -> Minh họa trực quan -> Ứng dụng thực tế -> Đúc kết), chuyển ý rõ ràng mà vẫn mượt mà',
         pacing: 'Rõ ràng, dễ tiếp thu theo từng cảnh Flow, giải thích đủ ý, không dồn chữ hay ngắt lửng',
-        cameraRule: 'Khung hình rõ chủ thể, minh họa trực quan từng bước, chuyển cảnh theo từng luận điểm',
-        hyperRealRule: 'Giải thích đời thường, dễ hiểu như thầy/cô hoặc người có kinh nghiệm chỉ tay làm mẫu trực tiếp, dùng ví dụ quen thuộc hằng ngày, tránh thuật ngữ khô khan hay giọng sách giáo khoa cứng nhắc'
+        cameraRule: 'Khung hình rõ chủ thể, góc quay hướng dẫn trực diện/cận cảnh thao tác từng bước, chuyển cảnh mạch lạc theo từng ý',
+        hyperRealRule: 'Giải thích đời thường, dễ hiểu như người có kinh nghiệm chỉ tay làm mẫu trực tiếp, dùng ví dụ quen thuộc hằng ngày, tránh thuật ngữ khô khan hay giọng sách giáo khoa cứng nhắc'
       },
       'Vlog': {
-        code: 'SKILL-VLOG',
-        arc: 'Chào hỏi đời thường tự nhiên -> Ghi lại khoảnh khắc thực tế -> Chia sẻ cảm nhận cá nhân -> Kết nối thân tình',
+        code: 'FLEX-VLOG',
+        sceneDirectives: 'Chia cảnh theo nhịp sinh hoạt đời thường ngẫu hứng: bắt trọn khoảnh khắc tự nhiên (bước ra ngoài, chuẩn bị đồ, trải nghiệm giữa không gian thật, trò chuyện cận mặt), cắt cảnh phóng khoáng như nhật ký cá nhân sống động.',
         stitchRule: 'Nối liền như đang trò chuyện trực tiếp với bạn bè suốt một buổi/một hoạt động, tự nhiên, không sáo rỗng',
         pacing: 'Thân thiện, đời thường theo từng cảnh Flow, nhịp nói thoải mái như tâm sự hằng ngày',
-        cameraRule: 'Góc quay cầm tay/tự nhiên gần gũi, chuyển cảnh nhẹ nhàng theo hoạt động thực tế',
+        cameraRule: 'Góc quay cầm tay selfie/POV tự nhiên, pan nhẹ theo chuyển động đời thường, ánh sáng thật ngoài trời hoặc trong nhà',
         hyperRealRule: 'Tự nhiên tối đa như đang cầm điện thoại quay vlog thật: câu cú linh hoạt, đời thường, có cảm xúc thật theo từng khoảnh khắc, không gồng mình diễn hay nói văn viết'
       }
+    };
+
+    const NICHE_3D_PROFILES = {
+      womens_wear: 'Hiệu ứng 3D thời trang nữ: mô phỏng chuyển động vải mềm mại, độ rũ tự nhiên theo từng bước di chuyển, ánh sáng nổi khối bề mặt sợi vải và đường cắt may thanh thoát, giữ nguyên tuyệt đối phom dáng, màu sắc và họa tiết trang phục gốc.',
+      mens_wear: 'Hiệu ứng 3D thời trang nam: nhấn mạnh cấu trúc phom đứng, độ dày chất liệu vải/cổ áo/đường chỉ may sắc nét với chiều sâu không gian 3D nam tính, giữ nguyên màu sắc và thiết kế trang phục gốc.',
+      cosmetics: 'Hiệu ứng 3D mỹ phẩm: mô phỏng kết cấu tinh chất/serum/kem mịn/hạt dưỡng chất lấp lánh hoặc giọt nước tinh khiết chuyển động mượt mà quanh sản phẩm dưới ánh sáng studio trong trẻo, giữ nguyên nhãn mác và bao bì gốc.',
+      personal_care: 'Hiệu ứng 3D chăm sóc cá nhân: thể hiện lớp bọt siêu mịn, dòng nước mát lành, cảm giác sạch thoáng hoặc hạt làm sạch dịu nhẹ bao phủ tinh tế, giữ nguyên chai/tuýp và nhận diện sản phẩm gốc.',
+      electronics: 'Hiệu ứng 3D thiết bị điện tử: hiệu ứng chiều sâu kỹ thuật, viền sáng công nghệ chạy dọc thân máy, mô phỏng luồng tín hiệu/âm thanh/tản nhiệt hoặc góc xoay 3D sắc nét làm rõ cổng kết nối và hoàn thiện bề mặt, giữ nguyên thiết kế phần cứng gốc.',
+      footwear: 'Hiệu ứng 3D giày dép: nhấn mạnh độ đàn hồi của đế cao su/đệm khí khi tiếp đất, luồng khí thoáng qua thân lưới mesh và góc xoay 3D làm rõ vân chống trượt cùng phom ôm chân, giữ nguyên màu sắc và chi tiết đôi giày gốc.',
+      accessories: 'Hiệu ứng 3D phụ kiện: ánh kim/phản chiếu bề mặt kính hoặc chất liệu da tinh xảo, xoay 3D nhẹ làm nổi bật khớp nối, độ hoàn thiện và chiều sâu chi tiết nhỏ, giữ nguyên kiểu dáng phụ kiện gốc.',
+      kids_wear: 'Hiệu ứng 3D quần áo trẻ em: mô phỏng độ mềm xốp, thoáng khí và co giãn êm ái của sợi vải an toàn cho bé trong không gian sáng ấm áp, giữ nguyên màu sắc và họa tiết trang phục gốc.',
+      appliances: 'Hiệu ứng 3D thiết bị gia dụng: mô phỏng luồng khí nóng/lạnh đối lưu, lực hút, tia nước hoặc cơ chế vận hành thông minh bên trong thiết bị một cách trực quan, sạch sẽ, giữ nguyên kiểu dáng và bảng điều khiển gốc.',
+      bags: 'Hiệu ứng 3D túi xách: làm nổi bật vân chất liệu da/vải canvas, phom dáng đứng vững, ánh sáng chạy qua khóa kéo và quai đeo cùng chiều sâu ngăn chứa, giữ nguyên thiết kế và màu sắc túi gốc.',
+      health: 'Hiệu ứng 3D sức khỏe: thể hiện luồng năng lượng lành mạnh, hạt vi chất hòa tan tinh khiết hoặc vùng nâng đỡ cơ thể êm ái với ánh sáng dịu nhẹ, an toàn, giữ nguyên bao bì/thiết bị gốc.'
     };
 
     const VISUAL_STYLE_SKILLS = {
@@ -584,6 +598,23 @@
       return VISUAL_STYLE_SKILLS[vs] || VISUAL_STYLE_SKILLS['Điện ảnh'];
     }
 
+    function resolveNicheKey(text, aiLabel = '') {
+      const sel = document.getElementById('niche-domain-select')?.value || 'auto';
+      if (sel !== 'auto' && NICHE_LABELS[sel]) return sel;
+      const probe = `${text || ''} ${visionProductSpec || ''} ${lockedProductSpec || ''} ${aiLabel || ''}`;
+      for (const [key, rx] of NICHE_DETECT_RULES) {
+        if (rx.test(probe)) return key;
+      }
+      return 'personal_care';
+    }
+
+    function getActive3DProductGuidance() {
+      const nicheKey = resolveNicheKey(getActiveDesc(), '');
+      const nicheName = NICHE_LABELS[nicheKey] || 'Sản phẩm';
+      const baseGuide = NICHE_3D_PROFILES[nicheKey] || NICHE_3D_PROFILES.personal_care;
+      return { nicheKey, nicheName, baseGuide };
+    }
+
     function updateSkillBanner() {
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
@@ -591,10 +622,14 @@
       const { minW, maxW } = getWordBoundsForSec(sec);
       const vSkill = getActiveVideoSkill();
       const sSkill = getActiveStyleSkill();
+      const prod3d = getActive3DProductGuidance();
+      const is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
       const titleEl = document.getElementById('active-skill-title');
       const detailEl = document.getElementById('active-skill-detail');
-      if (titleEl) titleEl.textContent = `Skill: ${vt} (${vSkill.code}) + ${vs} (${sSkill.code}) • Flow ${sec}s (${minW}–${maxW} từ/cảnh)`;
-      if (detailEl) detailEl.textContent = `Cấu trúc: ${vSkill.arc} • Siêu thực: ${vSkill.hyperRealRule} • Hình ảnh: ${sSkill.look}.`;
+      if (titleEl) titleEl.textContent = `Chia cảnh linh hoạt: ${vt} • Phong cách: ${vs} • Flow ${sec}s (${minW}–${maxW} từ/cảnh)`;
+      if (detailEl) {
+        detailEl.textContent = `Chiến lược chia cảnh (${vt}): ${vSkill.sceneDirectives} | ${is3DOn ? `3D đang BẬT (${prod3d.nicheName}): ${prod3d.baseGuide}` : `3D đang TẮT (bật công tắc 3D để tự biến tấu hiệu ứng theo chất liệu ${prod3d.nicheName}).`}`;
+      }
     }
 
     function getSceneWordStatus(wc) {
@@ -812,13 +847,8 @@
     }
 
     function resolveNicheLabel(text, aiLabel = '') {
-      const sel = document.getElementById('niche-domain-select')?.value || 'auto';
-      if (sel !== 'auto' && NICHE_LABELS[sel]) return NICHE_LABELS[sel];
-      const probe = `${text || ''} ${visionProductSpec || ''} ${aiLabel || ''}`;
-      for (const [key, rx] of NICHE_DETECT_RULES) {
-        if (rx.test(probe)) return NICHE_LABELS[key];
-      }
-      return NICHE_LABELS.personal_care;
+      const key = resolveNicheKey(text, aiLabel);
+      return NICHE_LABELS[key] || NICHE_LABELS.personal_care;
     }
 
     function getProductionOptions() {
@@ -841,6 +871,7 @@
     }
 
     function onProductionOptionChange() {
+      updateSkillBanner();
       renderScenes();
       runPipelineCheck(false);
       scheduleGeminiPromptRefresh(false);
@@ -1009,7 +1040,8 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('
+').trim() || '';
     }
 
     async function verifyAndSaveKey(userVal, keyVal, modelVal) {
@@ -1092,6 +1124,7 @@
     }
 
     function onProductDescEdited() {
+      updateSkillBanner();
       if (lockCharacterAndProduct) {
         syncProductLockFromSource(false);
       } else {
@@ -1255,7 +1288,7 @@
         if (statusEl) statusEl.textContent = 'Gemini Vision đang đọc ảnh và điền nội dung mô tả...';
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
           promptText: `Hãy nhìn kỹ ảnh này và viết đoạn mô tả chi tiết, chính xác bằng tiếng Việt để điền vào ô nội dung:
-- Loại sản phẩm/chủ thể và điểm nổi bật chính
+- Loại sản phẩm/chủ thể và điểm nổi bật chính (chất liệu, kết cấu, công năng nhìn thấy)
 - Mô tả chính xác nhân vật (nếu có: giới tính, tóc, trang phục) và sản phẩm (màu sắc, họa tiết/logo, kiểu dáng, chất liệu/đế hoặc bao bì) để khóa đồng nhất không bị đổi người hay biến dạng sản phẩm.
 Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
           imageDataUrls: [descImageDataUrl],
@@ -1301,15 +1334,19 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
     function formatOptionsForPrompt(opts, lockId) {
       const vSkill = getActiveVideoSkill();
       const sSkill = getActiveStyleSkill();
+      const prod3d = getActive3DProductGuidance();
       const { minW, targetW, maxW } = getWordBoundsForSec(opts.sceneDurationSec);
       return [
         `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec} giây (chuẩn ${minW}–${maxW} từ/cảnh, mục tiêu ~${targetW} từ/cảnh)`,
-        `Skill loại video (${vSkill.code}): ${opts.videoType} | Cấu trúc: ${vSkill.arc} | Siêu thực & tự nhiên: ${vSkill.hyperRealRule} | Nối liền cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Quy tắc cảnh: ${vSkill.cameraRule}`,
-        `Skill phong cách (${sSkill.code}): ${opts.visualStyle} | Đặc trưng hình ảnh: ${sSkill.look}`,
+        `CHIA CẢNH LINH HOẠT THEO LOẠI VIDEO (${opts.videoType}): ${vSkill.sceneDirectives} | Nối cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Góc máy: ${vSkill.cameraRule} | Siêu thực & tự nhiên: ${vSkill.hyperRealRule}`,
+        `NGUYÊN TẮC CHỐNG RẬP KHUÔN: Không đóng khung vào một khuôn mẫu cố định; biến hóa cách mở cảnh, góc máy, nhịp chuyển cảnh và điểm nhấn thị giác theo đúng bản chất câu chuyện và sản phẩm thực tế.`,
+        `Phong cách hình ảnh (${opts.visualStyle}): ${sSkill.look}`,
         `Khung hình: ${opts.aspectRatio}`,
         `Giọng nói: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, mã khóa ${lockId}`,
         `Giữ nguyên ảnh A cho mọi cảnh: ${opts.keepRefA ? 'BẬT' : 'TẮT'}`,
-        `Hiệu ứng 3D theo nội dung cảnh: ${opts.effect3D ? 'BẬT' : 'TẮT'}`,
+        opts.effect3D
+          ? `Hiệu ứng 3D theo từng loại sản phẩm: BẬT — Ngành "${prod3d.nicheName}": ${prod3d.baseGuide} (Tự biến tấu hiệu ứng 3D theo chất riêng và chất liệu từng sản phẩm cụ thể, không lạm dụng hay làm biến dạng sản phẩm gốc).`
+          : `Hiệu ứng 3D theo từng loại sản phẩm: TẮT (không thêm hiệu ứng 3D kỹ xảo).`,
         `Tự phân bổ góc máy theo số cảnh: ${opts.autoAngles ? 'BẬT' : 'TẮT'}`,
         `Giữ nguyên giọng cho mọi cảnh: ${opts.keepVoice ? 'BẬT' : 'TẮT'}`,
         `Chữ tiêu đề (hiện ở cảnh 1): ${opts.titleScene1 ? 'BẬT' : 'TẮT'}`,
@@ -1401,6 +1438,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const opts = getProductionOptions();
       const vSkill = getActiveVideoSkill();
       const sSkill = getActiveStyleSkill();
+      const prod3d = getActive3DProductGuidance();
       const isLockedNiche = (document.getElementById('niche-domain-select')?.value || 'auto') !== 'auto';
       const nicheLabel = resolveNicheLabel(desc, '');
       const count = Math.max(1, Math.min(3, parseInt(document.getElementById('content-count')?.value || '2', 10)));
@@ -1420,16 +1458,18 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
         indicator.classList.remove('hidden');
         btn.disabled = true;
 
-        const promptText = `Bạn là chuyên gia viết kịch bản và prompt video áp dụng đúng Skill loại video và Skill phong cách cho người dùng Việt Nam.
-Hãy tuân thủ nghiêm ngặt cấu hình & skill sau:
+        const promptText = `Bạn là đạo diễn hình ảnh & biên kịch video AI chuyên nghiệp cho người dùng Việt Nam.
+Hãy tuân thủ nghiêm ngặt cấu hình sản xuất sau:
 ${formatOptionsForPrompt(opts, activeVoiceLockCode)}
 
 QUY TẮC ĐỘ DÀI LỜI THOẠI BẮT BUỘC (MỖI CẢNH FLOW ${sec} GIÂY):
 - Mỗi cảnh ${sec} giây PHẢI có từ ${minW} đến ${maxW} từ lời thoại (mục tiêu chuẩn khoảng ${targetW} từ/cảnh), tuyệt đối không dưới ${minW} từ và không vượt quá ${maxW} từ trên mỗi cảnh.
-- Tổng lời thoại nối liền (fullVoiceover) cho ${numScenes} cảnh (${durationSec}s) nằm trong khoảng ${minTotalW} đến ${maxTotalW} từ, liền mạch tự nhiên khi ghép các cảnh liên tiếp (áp dụng quy tắc nối cảnh: ${vSkill.stitchRule}), không lặp ý đầu cảnh sau y hệt cuối cảnh trước, không ngắt cụt.
+- Tổng lời thoại nối liền (fullVoiceover) cho ${numScenes} cảnh (${durationSec}s) nằm trong khoảng ${minTotalW} đến ${maxTotalW} từ, liền mạch tự nhiên khi ghép các cảnh liên tiếp (${vSkill.stitchRule}), không lặp ý đầu cảnh sau y hệt cuối cảnh trước, không ngắt cụt.
 
-YÊU CẦU SỐ LƯỢNG PHƯƠNG ÁN:
-- Mảng "variants" BẮT BUỘC phải có ĐÚNG ${count} phương án riêng biệt (không gộp chung, không trả thiếu), mỗi phương án có góc tiếp cận khác nhau nhưng đều bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
+YÊU CẦU SỐ LƯỢNG PHƯƠNG ÁN & TÍNH LINH HOẠT:
+- Mảng "variants" BẮT BUỘC phải có ĐÚNG ${count} phương án riêng biệt (không gộp chung, không trả thiếu). Mỗi phương án phải có góc khai thác, nhịp chia cảnh và cách mở đầu khác biệt rõ rệt thay vì rập khuôn một công thức.
+- CHIA CẢNH LINH HOẠT THEO LOẠI VIDEO "${opts.videoType}": ${vSkill.sceneDirectives}
+- HIỆU ỨNG 3D THEO ĐÚNG TỪNG LOẠI SẢN PHẨM: ${opts.effect3D ? `ĐANG BẬT — Bám sát đặc thù nhóm "${prod3d.nicheName}" (${prod3d.baseGuide}) và biến tấu hiệu ứng 3D phù hợp với chất liệu/cấu tạo thực tế của "${lockedProductSpec || desc}" ở những khoảnh khắc đắt giá, không biến dạng sản phẩm gốc.` : 'ĐANG TẮT — Không chèn hiệu ứng 3D kỹ xảo.'}
 
 NGUYÊN TẮC SIÊU THỰC — KHÔNG KHÔ CỨNG:
 - Viết lời thoại và prompt như người thật đang nói chuyện/trải nghiệm thật ngoài đời (đúng sắc thái giọng ${opts.voiceRegion}), tuyệt đối tránh câu văn sáo rỗng, gượng gạo, khuôn mẫu AI hay đọc vẹt kiểu quảng cáo cũ.
@@ -1437,11 +1477,14 @@ NGUYÊN TẮC SIÊU THỰC — KHÔNG KHÔ CỨNG:
 Nếu loại video là "Review sản phẩm" hoặc "Quảng cáo bán hàng", tránh từ dễ bị hạn chế hiển thị như "cam kết 100%", "đặc trị", "chữa khỏi", "rẻ nhất", "tốt nhất", "số 1".
 
 Hãy thực hiện 3 việc:
-1. Lên ĐÚNG ${count} phương án lời thoại riêng biệt bám sát cấu trúc skill "${opts.videoType}" (${vSkill.arc}).
+1. Lên ĐÚNG ${count} phương án lời thoại riêng biệt, có cá tính và góc tiếp cận khác nhau phù hợp loại video "${opts.videoType}".
 2. Viết lời thoại nối liền (fullVoiceover) gọn, mạch lạc (${minTotalW}–${maxTotalW} từ cho ${numScenes} cảnh x ${sec}s).
-3. Chia thành đúng ${numScenes} cảnh (mỗi cảnh ${sec}s, MỖI CẢNH ĐÚNG ${minW}–${maxW} TỪ, chuẩn ~${targetW} từ, không lặp ý) và viết prompt chi tiết cho TỪNG CẢNH bằng Gemini, áp dụng đúng skill phong cách "${opts.visualStyle}" (${sSkill.look}), khung hình "${opts.aspectRatio}", các tùy chọn sản xuất và khóa chặt nhân vật/ảnh A "${primaryChar.description || 'theo ảnh tham chiếu'}" + khóa sản phẩm "${lockedProductSpec || desc}" để không đổi người hay đổi/biến dạng sản phẩm.
+3. Chia thành đúng ${numScenes} cảnh (mỗi cảnh ${sec}s, MỖI CẢNH ĐÚNG ${minW}–${maxW} TỪ, chuẩn ~${targetW} từ, không lặp ý) và viết prompt chi tiết cho TỪNG CẢNH bằng Gemini:
+   - Nhịp chia cảnh, chuyển động máy quay và hành động phải khớp đúng loại video "${opts.videoType}" và phong cách "${opts.visualStyle}" (${sSkill.look}), khung hình "${opts.aspectRatio}".
+   - Nếu Hiệu ứng 3D đang BẬT, mô tả cụ thể hiệu ứng 3D ăn khớp chất liệu & công năng sản phẩm "${lockedProductSpec || desc}" trong từng cảnh phù hợp.
+   - Khóa chặt nhân vật/ảnh A "${primaryChar.description || 'theo ảnh tham chiếu'}" + khóa sản phẩm "${lockedProductSpec || desc}" để không đổi người hay đổi/biến dạng sản phẩm.
 
-Ngành (nếu liên quan sản phẩm): "${nicheLabel}" ${isLockedNiche ? '(Cố định ngành này)' : '(Tự nhận diện 1 trong 11 ngành)'}
+Ngành sản phẩm: "${nicheLabel}" ${isLockedNiche ? '(Cố định ngành này)' : '(Tự nhận diện 1 trong 11 ngành)'}
 Nội dung / mô tả nguồn: "${desc || 'Theo ảnh đính kèm'}"
 Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
 Sản phẩm khóa: "${lockedProductSpec || desc}"
@@ -1453,13 +1496,13 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
   "characterSummary": "Mô tả chính xác nhân vật / Ảnh A để khóa xuyên suốt",
   "variants": [
     {
-      "angle": "Tên hướng triển khai theo skill",
-      "visual": "Hành động & góc nhìn theo skill phong cách",
+      "angle": "Tên hướng triển khai linh hoạt",
+      "visual": "Hành động & góc nhìn theo loại video",
       "fullVoiceover": "Lời thoại nối liền hoàn chỉnh...",
       "scenes": [
         {
           "dialogue": "Lời thoại riêng của cảnh này (${minW}-${maxW} từ)...",
-          "prompt": "Prompt do Gemini viết riêng cho cảnh này theo đúng skill loại video + phong cách + độ dài ${sec}s + tùy chọn sản xuất..."
+          "prompt": "Prompt do Gemini viết riêng cho cảnh này: chia cảnh đúng loại video + hiệu ứng 3D đúng loại sản phẩm (nếu bật) + phong cách + độ dài ${sec}s + khóa NV & SP..."
         }
       ]
     }
@@ -1470,7 +1513,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
           promptText,
           imageDataUrls: refImagesToSend,
           jsonMode: true,
-          temperature: 0.75
+          temperature: 0.8
         });
 
         isGeminiVerified = true;
@@ -1517,7 +1560,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
             return {
               tag: `${opts.videoType} • ${opts.visualStyle} • ${sec}s • ${cleanText(v.angle || `Phương án ${i + 1}`).replace(/\.$/, '')}`,
               text: finalFull,
-              visual: cleanText(v.visual || 'Triển khai nội dung theo skill').replace(/\.$/, ''),
+              visual: cleanText(v.visual || 'Triển khai nội dung linh hoạt').replace(/\.$/, ''),
               geminiScenes: normalizedScenes.length ? normalizedScenes : null
             };
           }).filter(x => x.text.length > 4);
@@ -1561,6 +1604,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
       const opts = getProductionOptions();
+      const prod3d = getActive3DProductGuidance();
       const tool = document.getElementById('video-tool-target')?.value || 'flow';
       const lang = document.getElementById('prompt-lang-mode')?.value || 'vi';
       const lockId = refreshVoiceLockCode(false);
@@ -1590,20 +1634,24 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
 
       try {
         if (indicator) indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết prompt từng cảnh (Flow ${sec}s • ${minW}–${maxW} từ/cảnh)...`;
+        if (stepText) stepText.textContent = `Gemini đang viết prompt chia cảnh & 3D linh hoạt (Flow ${sec}s)...`;
 
-        const promptText = `Bạn là chuyên gia tạo prompt video cho công cụ ${tool.toUpperCase()}.
-Skill & cấu hình sản xuất bắt buộc:
+        const promptText = `Bạn là đạo diễn hình ảnh & chuyên gia tạo prompt video cho công cụ ${tool.toUpperCase()}.
+Cấu hình sản xuất & định hướng linh hoạt bắt buộc:
 ${formatOptionsForPrompt(opts, lockId)}
 
-Hãy viết prompt riêng cho từng cảnh ${sec}s dưới đây (mỗi cảnh chuẩn ${minW}–${maxW} từ lời thoại), bám sát:
-- Nội dung lời thoại (dialogue) của từng cảnh, độ dài ${sec}s và vị trí cảnh (cảnh 1, giữa, cuối trong tổng ${scenes.length} cảnh)
-- Skill loại video "${opts.videoType}" và Skill phong cách "${opts.visualStyle}"
-- Ảnh sản phẩm và ảnh nhân vật tham chiếu (Ảnh A) đính kèm (nếu có)
-- Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
-- Sản phẩm khóa theo nhân vật (${lockCharacterAndProduct ? 'BẮT BUỘC KHÓA' : 'GIỮ NGUYÊN'}): "${prodLockText}"
-- Áp dụng đúng các công tắc đang BẬT/TẮT và mô tả giọng nói "${opts.voiceDescription || opts.voiceRegion}".
-- Ngôn ngữ prompt: ${lang === 'bilingual' ? 'Tiếng Việt kèm bản dịch tiếng Anh ngắn gọn' : 'Tiếng Việt rõ ràng, sát cảnh'}.
+Hãy viết prompt riêng cho từng cảnh ${sec}s dưới đây (mỗi cảnh chuẩn ${minW}–${maxW} từ lời thoại), đảm bảo:
+1. CHIA CẢNH PHÙ HỢP ĐÚNG LOẠI VIDEO "${opts.videoType}":
+   - Không rập khuôn một kiểu mô tả cảnh cho mọi loại video.
+   - Bối cảnh, nhịp cắt, góc máy và hành động nhân vật ở từng cảnh (mở đầu, diễn biến, kết thúc) phải phản ánh đúng ngôn ngữ của "${opts.videoType}" và phong cách "${opts.visualStyle}".
+2. HIỆU ỨNG 3D THỂ HIỆN ĐÚNG THEO LOẠI SẢN PHẨM:
+   - ${opts.effect3D ? `Hiệu ứng 3D đang BẬT cho nhóm "${prod3d.nicheName}" (${prod3d.baseGuide}). Hãy mô tả hiệu ứng 3D biến tấu tự nhiên theo đúng chất liệu, cấu tạo và công năng của "${prodLockText}" trong các cảnh phù hợp, tuyệt đối không làm biến dạng sản phẩm gốc.` : 'Hiệu ứng 3D đang TẮT — không thêm hiệu ứng 3D.'}
+3. ĐỒNG BỘ HÌNH ẢNH & KHÓA THAM CHIẾU:
+   - Bám sát lời thoại (dialogue) của từng cảnh, độ dài ${sec}s và ảnh sản phẩm / nhân vật tham chiếu (Ảnh A) đính kèm.
+   - Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
+   - Sản phẩm khóa theo nhân vật (${lockCharacterAndProduct ? 'BẮT BUỘC KHÓA' : 'GIỮ NGUYÊN'}): "${prodLockText}"
+   - Áp dụng đúng các công tắc đang BẬT/TẮT và mô tả giọng nói "${opts.voiceDescription || opts.voiceRegion}".
+   - Ngôn ngữ prompt: ${lang === 'bilingual' ? 'Tiếng Việt kèm bản dịch tiếng Anh ngắn gọn' : 'Tiếng Việt rõ ràng, giàu hình ảnh, sát từng cảnh'}.
 
 Danh sách cảnh:
 ${JSON.stringify(scenePayload, null, 2)}
@@ -1622,7 +1670,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           promptText,
           imageDataUrls: refImagesToSend,
           jsonMode: true,
-          temperature: 0.65
+          temperature: 0.72
         });
 
         let parsed = null;
@@ -1638,7 +1686,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           });
           renderPromptsFromState();
           runPipelineCheck(false);
-          if (notify) showToast(`Gemini đã viết xong prompt từng cảnh (${sec}s)!`);
+          if (notify) showToast(`Gemini đã viết xong prompt chia cảnh & 3D (${sec}s)!`);
           return;
         }
         throw new Error('Gemini chưa trả về danh sách prompts hợp lệ.');
@@ -1648,7 +1696,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         if (notify) showToast(`Lỗi tạo prompt Gemini: ${err.message}`);
       } finally {
         if (indicator) indicator.classList.add('hidden');
-        if (stepText) stepText.textContent = 'Gemini đang xử lý mô tả, viết content & tạo prompt theo skill...';
+        if (stepText) stepText.textContent = 'Gemini đang phân tích đặc thù video & sản phẩm để chia cảnh và biến tấu 3D linh hoạt...';
       }
     }
 
@@ -1822,6 +1870,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     function getSceneRefInfo(idx) {
       const opts = getProductionOptions();
       const vSkill = getActiveVideoSkill();
+      const prod3d = getActive3DProductGuidance();
       const primaryChar = characters[0] || { name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', images: [] };
       const charImgs = primaryChar.images || [];
       let refImgUrl = '';
@@ -1838,9 +1887,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         refLabel = opts.keepRefA ? 'Giữ nguyên ảnh SP (Ảnh A)' : 'Ảnh sản phẩm tham chiếu';
       }
 
+      const mode3dTag = opts.effect3D ? ` • 3D: ${prod3d.nicheName}` : '';
       const angleHint = opts.autoAngles
-        ? `Cảnh ${idx + 1}/${getSceneCount()} (${opts.sceneDurationSec}s) • ${vSkill.cameraRule}`
-        : `Giữ góc máy ổn định theo cảnh trước (${opts.visualStyle})`;
+        ? `Cảnh ${idx + 1}/${getSceneCount()} (${opts.sceneDurationSec}s • ${opts.videoType}${mode3dTag}) • ${vSkill.cameraRule}`
+        : `Giữ góc máy ổn định theo cảnh trước (${opts.visualStyle}${mode3dTag})`;
       return { refImgUrl, refLabel, angleHint };
     }
 
@@ -1954,6 +2004,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     function buildScenePromptItems() {
       const sec = getSceneDurationSec();
       const opts = getProductionOptions();
+      const prod3d = getActive3DProductGuidance();
       const tool = document.getElementById('video-tool-target')?.value || 'flow';
       const lockId = refreshVoiceLockCode(false);
       const prodLockText = lockedProductSpec || getActiveDesc().replace(/\.$/, '') || 'sản phẩm theo ảnh tham chiếu';
@@ -1969,10 +2020,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
         const direction = aiPrompt
           ? aiPrompt
-          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "✨ Gemini viết lại Prompt" hoặc chạy Gemini ở trên.`;
+          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "✨ Gemini viết lại Prompt" hoặc chạy Gemini ở trên.`;
 
         const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===
-Skill: ${opts.videoType} + ${opts.visualStyle} • Khung ${opts.aspectRatio}
+Chế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}
 Giọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}
 SP khóa: ${prodLockText} • ${refLabel}
 Lời thoại: "${dialogue}"
@@ -2034,7 +2085,12 @@ Prompt: ${direction}`;
       const items = buildScenePromptItems();
       if (!items.length) return showToast('Chưa có prompt để copy!');
       const voiceover = stitchScenesIntoVoiceover(items);
-      const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
+      const all = items.map(x => x.fullBlock).join('
+
+') + `
+
+=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===
+${voiceover}`;
       copyToClipboardSafe(all);
       showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
     }
