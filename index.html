@@ -12,6 +12,32 @@
     .gradient-btn { background: linear-gradient(135deg, #f97316 0%, #ec4899 100%); }
     .gemini-btn { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); }
     .accent-orange { background-color: #ea6c34; }
+    .switch-track {
+      position: relative;
+      width: 40px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #334155;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      transition: transform 0.2s ease;
+    }
+    input:checked + .switch-track {
+      background-color: #f97316;
+    }
+    input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -151,6 +177,17 @@
         </div>
       </div>
 
+      <!-- Nút bật/tắt Hiệu ứng 3D nổi bật ngay khu vực tạo video -->
+      <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-orange-500/30">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-white">Hiệu ứng 3D theo từng loại sản phẩm</div>
+          <div id="quick-3d-status-sub" class="text-[11px] text-slate-400">Đang TẮT — bấm nút bên phải để bật hiệu ứng 3D theo ngành</div>
+        </div>
+        <button type="button" id="btn-quick-3d-toggle" onclick="toggle3DEffectFromButton()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 shrink-0 transition-colors">
+          🧊 3D: TẮT
+        </button>
+      </div>
+
       <!-- Thẻ Skill đang kích hoạt tự động theo Loại video + Phong cách -->
       <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -227,50 +264,50 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Giữ nguyên ảnh A cho mọi cảnh</span>
-          <input id="opt-keep-ref-a" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-keep-ref-a" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Hiệu ứng 3D đúng từng loại sản phẩm</span>
-          <input id="opt-3d-effect" type="checkbox" onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-3d-effect" type="checkbox" onchange="on3DSwitchChanged()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Tự phân bổ góc máy theo số cảnh</span>
-          <input id="opt-auto-angles" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-auto-angles" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Giữ nguyên giọng cho mọi cảnh</span>
-          <input id="opt-keep-voice" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-keep-voice" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Chữ tiêu đề (hiện ở cảnh 1)</span>
-          <input id="opt-title-scene1" type="checkbox" onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-title-scene1" type="checkbox" onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Phụ đề tiếng Việt khớp lời thoại</span>
-          <input id="opt-vi-subtitle" type="checkbox" onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-vi-subtitle" type="checkbox" onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Không logo / chữ lạ</span>
-          <input id="opt-no-stray-text" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-no-stray-text" type="checkbox" checked onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
 
         <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
           <span class="text-xs font-medium text-slate-200">Nhạc nền</span>
-          <input id="opt-bg-music" type="checkbox" onchange="onProductionOptionChange()" class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-slate-700 peer-checked:bg-orange-500 relative transition-colors after:content-[''] after:w-4 after:h-4 after:rounded-full after:bg-white after:absolute after:top-0.5 after:left-0.5 peer-checked:after:translate-x-5 after:transition-transform shrink-0"></span>
+          <input id="opt-bg-music" type="checkbox" onchange="onProductionOptionChange()" class="sr-only">
+          <span class="switch-track"></span>
         </label>
       </div>
 
@@ -551,6 +588,43 @@
     let toastTimer = null;
     let promptGenTimer = null;
 
+    function sync3DControlsUI() {
+      const isOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
+      const prod3d = getActive3DProductGuidance();
+      const btn = document.getElementById('btn-quick-3d-toggle');
+      const sub = document.getElementById('quick-3d-status-sub');
+      if (btn) {
+        if (isOn) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 border border-orange-300 text-xs font-extrabold text-white shrink-0 transition-colors';
+          btn.textContent = '🧊 3D: ĐANG BẬT';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 shrink-0 transition-colors';
+          btn.textContent = '🧊 3D: TẮT';
+        }
+      }
+      if (sub) {
+        sub.textContent = isOn
+          ? `Đang BẬT — tự biến tấu hiệu ứng 3D theo ngành "${prod3d.nicheName}"`
+          : `Đang TẮT — bấm nút bên phải để bật hiệu ứng 3D theo ngành "${prod3d.nicheName}"`;
+      }
+    }
+
+    function toggle3DEffectFromButton() {
+      const cb = document.getElementById('opt-3d-effect');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      on3DSwitchChanged(true);
+    }
+
+    function on3DSwitchChanged(notify = false) {
+      sync3DControlsUI();
+      onProductionOptionChange();
+      if (notify) {
+        const isOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
+        showToast(isOn ? 'Đã BẬT Hiệu ứng 3D theo loại sản phẩm!' : 'Đã TẮT Hiệu ứng 3D.');
+      }
+    }
+
     function getSceneDurationSec() {
       const raw = parseInt(document.getElementById('scene-duration-sec')?.value || '10', 10);
       return ALLOWED_FLOW_DURATIONS.includes(raw) ? raw : 10;
@@ -615,6 +689,7 @@
     }
 
     function updateSkillBanner() {
+      sync3DControlsUI();
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const sec = getSceneDurationSec();
