@@ -47,7 +47,7 @@
       <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shrink-0">68</div>
       <div class="min-w-0">
         <h1 class="text-sm font-bold text-white truncate">Thong68AI Studio • Độ Dài Flow (4s–15s)</h1>
-        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Yêu cầu Gemini API Key cá nhân của người dùng</p>
+        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Chưa gắn Key • Nhập Gemini API Key cá nhân để dùng tool</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -59,7 +59,7 @@
       </button>
       <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
         <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="account-status-text">Gắn Key riêng</span>
+        <span id="account-status-text">Gắn Key</span>
       </button>
     </div>
   </header>
@@ -408,20 +408,20 @@
 
   </main>
 
-  <!-- MODAL TÀI KHOẢN & GEMINI API KEY CÁ NHÂN -->
+  <!-- CỬA SỔ NHẬP KEY ĐỂ VÀO TOOL -->
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">Kết nối Gemini API Key cá nhân</h3>
+        <h3 class="text-sm font-bold text-white">🔑 Nhập Gemini API Key để vào tool</h3>
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
       <p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
-        Mỗi người dùng tự gắn <strong>Gemini API Key cá nhân</strong> của mình trên trình duyệt để sử dụng các tính năng AI. Hệ thống không nhúng sẵn Key mặc định trong mã nguồn.
+        Nhập <strong>Gemini API Key cá nhân</strong> của bạn để sử dụng tool. Không có sẵn tên hay Key của người chia sẻ link.
       </p>
       <div class="space-y-2.5">
-        <input id="modal-user-name" type="text" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+        <input id="modal-user-name" type="text" autocomplete="off" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
         <div>
-          <input id="modal-gemini-key" type="password" placeholder="Dán API Key của bạn (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+          <input id="modal-gemini-key" type="password" autocomplete="new-password" placeholder="Dán Gemini API Key của bạn (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
           <div class="text-right mt-1">
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key cá nhân tại Google AI Studio ↗</a>
           </div>
@@ -435,10 +435,10 @@
       <div id="modal-api-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra & Xác thực Key</button>
-        <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Lưu & Kích hoạt</button>
+        <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Lưu & Vào tool</button>
       </div>
       <button type="button" onclick="logoutUserAccount()" class="w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-500/30 text-xs font-semibold text-rose-300">
-        Xóa API Key khỏi trình duyệt này
+        Xóa thông tin & Key khỏi trình duyệt này
       </button>
     </div>
   </div>
@@ -1052,7 +1052,7 @@
         initAccountUI();
         if (notify) showToast('Vui lòng nhập Gemini API Key cá nhân của bạn để sử dụng AI!');
         if (openModalIfMissing) {
-          setFeedback('Khách hàng cần nhập Gemini API Key của riêng mình trước khi gọi AI.');
+          setFeedback('Nhập Gemini API Key cá nhân của bạn để mở khóa và sử dụng tool.');
           openAccountModal();
         }
         return '';
@@ -1104,9 +1104,9 @@
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
         statusText.textContent = 'Xác thực Key';
       } else {
-        info.textContent = 'Chưa có Key cá nhân • Bấm "Gắn Key riêng" để nhập Key của bạn';
+        info.textContent = 'Chưa gắn Key • Nhập Gemini API Key cá nhân để dùng tool';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        statusText.textContent = 'Gắn Key riêng';
+        statusText.textContent = 'Gắn Key';
       }
     }
 
@@ -1175,7 +1175,8 @@
       try {
         setFeedback(`Đang xác thực API Key của bạn với Gemini (${cleanModel})...`);
         await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'Trả lời 1 từ: OK', temperature: 0.1 });
-        safeStorageSet('t68_user_name', cleanUser);
+        if (cleanUser) safeStorageSet('t68_user_name', cleanUser);
+        else safeStorageRemove('t68_user_name');
         safeStorageSet('t68_gemini_key', cleanKey);
         safeStorageSet('t68_gemini_model', cleanModel);
         isGeminiVerified = true;
@@ -1229,7 +1230,7 @@
       initAccountUI();
       runPipelineCheck(false);
       closeModal('account-modal');
-      showToast('Đã xóa API Key cá nhân khỏi trình duyệt.');
+      showToast('Đã xóa thông tin & Key khỏi trình duyệt.');
     }
 
     function refreshVoiceLockCode(forceNew = false) {
@@ -2161,7 +2162,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
         const direction = aiPrompt
           ? aiPrompt
-          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Gắn Key riêng" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
+          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Gắn Key" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
 
         const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nChế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
@@ -2278,6 +2279,11 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       updateLockedProductSummary();
       updateScriptStats('');
       runPipelineCheck(false);
+
+      if (!checkCustomerKeyReady().ok) {
+        setFeedback('Nhập Gemini API Key cá nhân của bạn để bắt đầu sử dụng tool.');
+        openAccountModal();
+      }
     });
   </script>
 </body>
