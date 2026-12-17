@@ -603,6 +603,10 @@
     let toastTimer = null;
     let promptGenTimer = null;
 
+    function hasCharacterRefImage(charObj) {
+      return Boolean(charObj && Array.isArray(charObj.images) && charObj.images.length > 0);
+    }
+
     function cancelPendingPromptRefresh() {
       if (promptGenTimer) {
         clearTimeout(promptGenTimer);
@@ -1467,7 +1471,7 @@
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
           promptText: `Hãy nhìn kỹ ảnh này và viết đoạn mô tả chi tiết, chính xác bằng tiếng Việt để điền vào ô nội dung:
 - Loại sản phẩm/chủ thể và điểm nổi bật chính (chất liệu, kết cấu, công năng nhìn thấy)
-- Mô tả chính xác nhân vật (nếu có: giới tính, tóc, trang phục) và sản phẩm (màu sắc, họa tiết/logo, kiểu dáng, chất liệu/đế hoặc bao bì) để khóa đồng nhất không bị đổi người hay biến dạng sản phẩm.
+- Mô tả chính xác sản phẩm (màu sắc, họa tiết/logo, kiểu dáng, chất liệu/đế hoặc bao bì) để khóa đồng nhất không bị biến dạng sản phẩm. Không tự mô tả nhân vật nếu ảnh không có người hoặc chưa có ảnh tham chiếu nhân vật.
 Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
           imageDataUrls: [descImageDataUrl],
           temperature: 0.25
@@ -1514,6 +1518,11 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const sSkill = getActiveStyleSkill();
       const prod3d = getActive3DProductGuidance();
       const { minW, targetW, maxW } = getWordBoundsForSec(opts.sceneDurationSec);
+      const primaryChar = characters[0] || {};
+      const charRefStatus = hasCharacterRefImage(primaryChar)
+        ? `Có ảnh tham chiếu nhân vật: ${primaryChar.description || 'Theo ảnh tham chiếu nhân vật'}`
+        : 'Chưa đưa ảnh tham chiếu nhân vật (không tự bịa mô tả nhân vật mới)';
+
       return [
         `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec} giây (chuẩn ${minW}–${maxW} từ/cảnh, mục tiêu ~${targetW} từ/cảnh)`,
         `CHIA CẢNH LINH HOẠT THEO LOẠI VIDEO (${opts.videoType}): ${vSkill.sceneDirectives} | Nối cảnh: ${vSkill.stitchRule} | Nhịp lời: ${vSkill.pacing} | Góc máy: ${vSkill.cameraRule} | Siêu thực & tự nhiên: ${vSkill.hyperRealRule}`,
@@ -1521,6 +1530,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
         `Phong cách hình ảnh (${opts.visualStyle}): ${sSkill.look}`,
         `Khung hình: ${opts.aspectRatio}`,
         `Giọng nói: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, mã khóa ${lockId}`,
+        `Tham chiếu nhân vật: ${charRefStatus}`,
         `Giữ nguyên ảnh A cho mọi cảnh: ${opts.keepRefA ? 'BẬT' : 'TẮT'}`,
         opts.effect3D
           ? `Hiệu ứng 3D theo từng loại sản phẩm: BẬT — Ngành "${prod3d.nicheName}": ${prod3d.baseGuide} (Tự biến tấu hiệu ứng 3D theo chất riêng và chất liệu từng sản phẩm cụ thể, không lạm dụng hay làm biến dạng sản phẩm gốc).`
@@ -1606,7 +1616,8 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       syncProductLockFromSource(false);
 
       const primaryChar = characters[0] || { name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', description: '', images: [] };
-      if (!String(primaryChar.description || '').trim() && primaryChar.images?.[0]) {
+      const hasCharImg = hasCharacterRefImage(primaryChar);
+      if (hasCharImg && !String(primaryChar.description || '').trim()) {
         const autoPerson = await describeReferencePersonFromImage(primaryChar.images[0]);
         if (autoPerson) {
           primaryChar.description = autoPerson;
@@ -1628,7 +1639,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const minTotalW = getMinTotalWords();
       const maxTotalW = getMaxTotalWords();
 
-      const refImagesToSend = [descImageDataUrl, ...(primaryChar.images || [])].filter(Boolean).slice(0, 4);
+      const refImagesToSend = [descImageDataUrl, ...(hasCharImg ? primaryChar.images : [])].filter(Boolean).slice(0, 4);
 
       const indicator = document.getElementById('ai-writing-indicator');
       const btn = document.getElementById('btn-generate-ai');
@@ -1636,6 +1647,10 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       try {
         indicator.classList.remove('hidden');
         btn.disabled = true;
+
+        const charPromptLine = hasCharImg
+          ? `Nhân vật tham chiếu (đã có ảnh): "${primaryChar.description || 'Theo ảnh tham chiếu nhân vật'}"`
+          : `Nhân vật tham chiếu: Chưa có ảnh tham chiếu nhân vật — để "characterSummary" là chuỗi rỗng "" và KHÔNG tự bịa mô tả nhân vật.`;
 
         const promptText = `Bạn là đạo diễn hình ảnh & biên kịch video AI chuyên nghiệp cho người dùng Việt Nam.
 Hãy tuân thủ nghiêm ngặt cấu hình sản xuất sau:
@@ -1661,18 +1676,18 @@ Hãy thực hiện 3 việc:
 3. Chia thành đúng ${numScenes} cảnh (mỗi cảnh ${sec}s, MỖI CẢNH ĐÚNG ${minW}–${maxW} TỪ, chuẩn ~${targetW} từ, không lặp ý) và viết prompt chi tiết cho TỪNG CẢNH bằng Gemini:
    - Nhịp chia cảnh, chuyển động máy quay và hành động phải khớp đúng loại video "${opts.videoType}" và phong cách "${opts.visualStyle}" (${sSkill.look}), khung hình "${opts.aspectRatio}".
    - Nếu Hiệu ứng 3D đang BẬT, mô tả cụ thể hiệu ứng 3D ăn khớp chất liệu & công năng sản phẩm "${lockedProductSpec || desc}" trong từng cảnh phù hợp.
-   - Khóa chặt nhân vật/ảnh A "${primaryChar.description || 'theo ảnh tham chiếu'}" + khóa sản phẩm "${lockedProductSpec || desc}" để không đổi người hay đổi/biến dạng sản phẩm.
+   - ${hasCharImg ? `Khóa chặt nhân vật tham chiếu "${primaryChar.description || 'theo ảnh tham chiếu'}"` : 'Không áp đặt mô tả nhân vật tự bịa vì chưa có ảnh tham chiếu nhân vật'} và khóa sản phẩm "${lockedProductSpec || desc}" để không đổi/biến dạng sản phẩm.
 
 Ngành sản phẩm: "${nicheLabel}" ${isLockedNiche ? '(Cố định ngành này)' : '(Tự nhận diện 1 trong 11 ngành)'}
 Nội dung / mô tả nguồn: "${desc || 'Theo ảnh đính kèm'}"
-Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
+${charPromptLine}
 Sản phẩm khóa: "${lockedProductSpec || desc}"
 
 Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ ${count} phần tử):
 {
   "detectedNiche": "${nicheLabel}",
   "productSummary": "Mô tả chính xác sản phẩm để khóa theo nhân vật",
-  "characterSummary": "Mô tả chính xác nhân vật / Ảnh A để khóa xuyên suốt",
+  "characterSummary": "${hasCharImg ? 'Mô tả chính xác nhân vật theo ảnh tham chiếu' : ''}",
   "variants": [
     {
       "angle": "Tên hướng triển khai linh hoạt",
@@ -1681,7 +1696,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
       "scenes": [
         {
           "dialogue": "Lời thoại riêng của cảnh này (${minW}-${maxW} từ)...",
-          "prompt": "Prompt do Gemini viết riêng cho cảnh này: chia cảnh đúng loại video + hiệu ứng 3D đúng loại sản phẩm (nếu bật) + phong cách + độ dài ${sec}s + khóa NV & SP..."
+          "prompt": "Prompt do Gemini viết riêng cho cảnh này: chia cảnh đúng loại video + hiệu ứng 3D đúng loại sản phẩm (nếu bật) + phong cách + độ dài ${sec}s + khóa SP..."
         }
       ]
     }
@@ -1718,7 +1733,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
             }
           }
 
-          if (lockCharacterAndProduct && characters.length) {
+          if (lockCharacterAndProduct && hasCharImg && characters.length) {
             const aiCharSpec = cleanText(parsed.characterSummary || '').replace(/\.$/, '');
             if (aiCharSpec) {
               characters[0].description = aiCharSpec;
@@ -1794,8 +1809,9 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
       const lang = document.getElementById('prompt-lang-mode')?.value || 'vi';
       const lockId = refreshVoiceLockCode(false);
       const primaryChar = characters[0] || { name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', description: '', images: [] };
+      const hasCharImg = hasCharacterRefImage(primaryChar);
       const prodLockText = lockedProductSpec || getActiveDesc().replace(/\.$/, '') || 'sản phẩm theo ảnh tham chiếu';
-      const refImagesToSend = [descImageDataUrl, ...(primaryChar.images || [])].filter(Boolean).slice(0, 4);
+      const refImagesToSend = [descImageDataUrl, ...(hasCharImg ? primaryChar.images : [])].filter(Boolean).slice(0, 4);
 
       const scenePayload = snapshotScenes.map((sc, idx) => {
         const start = idx * sec;
@@ -1821,6 +1837,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
         if (indicator) indicator.classList.remove('hidden');
         if (stepText) stepText.textContent = `Gemini đang viết prompt chia cảnh & 3D linh hoạt (Flow ${sec}s)...`;
 
+        const charRuleText = hasCharImg
+          ? `Nhân vật tham chiếu (đã có ảnh): "${primaryChar.description || 'Theo ảnh tham chiếu nhân vật'}"`
+          : `Nhân vật tham chiếu: Chưa có ảnh tham chiếu nhân vật — không tự bịa mô tả nhân vật.`;
+
         const promptText = `Bạn là đạo diễn hình ảnh & chuyên gia tạo prompt video cho công cụ ${tool.toUpperCase()}.
 Cấu hình sản xuất & định hướng linh hoạt bắt buộc:
 ${formatOptionsForPrompt(opts, lockId)}
@@ -1828,12 +1848,12 @@ ${formatOptionsForPrompt(opts, lockId)}
 Hãy viết prompt riêng cho từng cảnh ${sec}s dưới đây (mỗi cảnh chuẩn ${minW}–${maxW} từ lời thoại), đảm bảo:
 1. CHIA CẢNH PHÙ HỢP ĐÚNG LOẠI VIDEO "${opts.videoType}":
    - Không rập khuôn một kiểu mô tả cảnh cho mọi loại video.
-   - Bối cảnh, nhịp cắt, góc máy và hành động nhân vật ở từng cảnh (mở đầu, diễn biến, kết thúc) phải phản ánh đúng ngôn ngữ của "${opts.videoType}" và phong cách "${opts.visualStyle}".
+   - Bối cảnh, nhịp cắt, góc máy và hành động ở từng cảnh (mở đầu, diễn biến, kết thúc) phải phản ánh đúng ngôn ngữ của "${opts.videoType}" và phong cách "${opts.visualStyle}".
 2. HIỆU ỨNG 3D THỂ HIỆN ĐÚNG THEO LOẠI SẢN PHẨM:
    - ${opts.effect3D ? `Hiệu ứng 3D đang BẬT cho nhóm "${prod3d.nicheName}" (${prod3d.baseGuide}). Hãy mô tả hiệu ứng 3D biến tấu tự nhiên theo đúng chất liệu, cấu tạo và công năng của "${prodLockText}" trong các cảnh phù hợp, tuyệt đối không làm biến dạng sản phẩm gốc.` : 'Hiệu ứng 3D đang TẮT — không thêm hiệu ứng 3D.'}
 3. ĐỒNG BỘ HÌNH ẢNH & KHÓA THAM CHIẾU:
-   - Bám sát lời thoại (dialogue) của từng cảnh, độ dài ${sec}s và ảnh sản phẩm / nhân vật tham chiếu (Ảnh A) đính kèm.
-   - Nhân vật / Ảnh A: "${primaryChar.description || 'Theo ảnh tham chiếu'}"
+   - Bám sát lời thoại (dialogue) của từng cảnh, độ dài ${sec}s và ảnh sản phẩm / nhân vật tham chiếu đính kèm.
+   - ${charRuleText}
    - Sản phẩm khóa theo nhân vật (${lockCharacterAndProduct ? 'BẮT BUỘC KHÓA' : 'GIỮ NGUYÊN'}): "${prodLockText}"
    - Áp dụng đúng các công tắc đang BẬT/TẮT và mô tả giọng nói "${opts.voiceDescription || opts.voiceRegion}".
    - Ngôn ngữ prompt: ${lang === 'bilingual' ? 'Tiếng Việt kèm bản dịch tiếng Anh ngắn gọn' : 'Tiếng Việt rõ ràng, giàu hình ảnh, sát từng cảnh'}.
@@ -2077,8 +2097,8 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
               </label>
               ${characters.length > 1 ? `<button type="button" onclick="removeCharacter(${c.id})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">Xóa</button>` : ''}
             </div>
-            ${thumbs ? `<div class="flex items-center gap-2 flex-wrap pt-0.5">${thumbs}</div>` : `<p class="text-[11px] text-slate-400">Chưa gắn ảnh tham chiếu (Ảnh A) — bấm "+ Ảnh" để thêm.</p>`}
-            <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật / Ảnh A (hoặc tải ảnh để Gemini tự đọc)..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
+            ${thumbs ? `<div class="flex items-center gap-2 flex-wrap pt-0.5">${thumbs}</div>` : `<p class="text-[11px] text-slate-400">Chưa gắn ảnh tham chiếu nhân vật — chưa có ảnh sẽ không tự điền mô tả nhân vật.</p>`}
+            <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật tham chiếu (chỉ tự đọc khi anh tải ảnh nhân vật lên)..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
           </div>
         `;
       }).join('');
@@ -2233,7 +2253,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       const tool = document.getElementById('video-tool-target')?.value || 'flow';
       const lockId = refreshVoiceLockCode(false);
       const prodLockText = lockedProductSpec || getActiveDesc().replace(/\.$/, '') || 'sản phẩm theo ảnh tham chiếu';
-      const charDesc = characters[0]?.description || 'nhân vật theo ảnh tham chiếu';
+      const charDesc = hasCharacterRefImage(characters[0]) ? (characters[0]?.description || 'nhân vật theo ảnh tham chiếu') : '';
 
       return scenes.map((sc, idx) => {
         const start = idx * sec;
@@ -2242,10 +2262,11 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         const wc = countWords(dialogue);
         const { refLabel } = getSceneRefInfo(idx);
         const aiPrompt = String(geminiScenePromptsList[idx] || '').trim();
+        const charPart = charDesc ? ` • NV: ${charDesc}` : '';
 
         const direction = aiPrompt
           ? aiPrompt
-          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Gắn Key" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
+          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel}${charPart} • SP khóa: ${prodLockText}). Bấm "Gắn Key" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
 
         const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nChế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
