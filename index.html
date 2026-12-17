@@ -47,7 +47,7 @@
       <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shrink-0">68</div>
       <div class="min-w-0">
         <h1 class="text-sm font-bold text-white truncate">Thong68AI Studio • Độ Dài Flow (4s–15s)</h1>
-        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Yêu cầu Gemini API Key cá nhân của người dùng</p>
+        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Chưa kích hoạt bản quyền • Cần mua tool & gắn Key cá nhân</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -57,9 +57,9 @@
       <button type="button" onclick="resetForNewProduct(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-bold text-emerald-300">
         + Sản phẩm mới
       </button>
-      <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
+      <button type="button" onclick="handleLicenseHeaderButton()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
         <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="account-status-text">Gắn Key riêng</span>
+        <span id="account-status-text">Mua & Gắn Key</span>
       </button>
     </div>
   </header>
@@ -408,22 +408,53 @@
 
   </main>
 
-  <!-- MODAL TÀI KHOẢN & GEMINI API KEY CÁ NHÂN -->
+  <!-- BƯỚC 1: CỬA SỔ MUA TOOL ĐỂ DÙNG -->
+  <div id="purchase-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3 border border-orange-500/40">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-white">🛒 Mua Bản Quyền Tool (Dùng Vĩnh Viễn)</h3>
+        <button type="button" onclick="closeModal('purchase-modal')" class="text-slate-400 text-lg px-2">&times;</button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-300 font-semibold">Gói bản quyền tool:</span>
+          <span id="purchase-plan-display" class="font-extrabold text-amber-300">Trọn đời / Vĩnh viễn — 299.000đ</span>
+        </div>
+        <p id="purchase-payment-note" class="text-[11px] text-slate-300 leading-relaxed">
+          Chuyển khoản theo thông tin người bán, sau đó bấm <strong>"Đã nạp tiền → Mở cửa sổ nhập Key"</strong> để gắn Gemini API Key cá nhân và kích hoạt dùng mãi mãi.
+        </p>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[11px] font-semibold text-slate-300">Mã giao dịch / Ghi chú chuyển khoản (tùy chọn)</label>
+        <input id="modal-payment-ref" type="text" placeholder="VD: CK123456 hoặc tên người chuyển khoản" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+      </div>
+      <div id="purchase-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
+      <button type="button" onclick="confirmPaidAndOpenKeyModal()" class="w-full py-2.5 rounded-xl gradient-btn hover:opacity-95 text-xs font-extrabold text-white">
+        ✓ Đã nạp tiền → Mở cửa sổ nhập Key
+      </button>
+      <button type="button" onclick="openAccountModalFromPurchase()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-sky-300">
+        Đã có Key / Đã mua trước đó → Vào nhập Key
+      </button>
+    </div>
+  </div>
+
+  <!-- BƯỚC 2: CỬA SỔ NHẬP KEY SAU KHI NẠP TIỀN MUA TOOL -->
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">Kết nối Gemini API Key cá nhân</h3>
+        <h3 class="text-sm font-bold text-white">🔑 Nhập Gemini API Key (Kích Hoạt Dùng Mãi Mãi)</h3>
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
-      <p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
-        Mỗi người dùng tự gắn <strong>Gemini API Key cá nhân</strong> của mình trên trình duyệt để sử dụng các tính năng AI. Hệ thống không nhúng sẵn Key mặc định trong mã nguồn.
+      <p id="key-modal-purchase-badge" class="text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 leading-relaxed">
+        Sau khi nạp tiền mua tool, hãy dán <strong>Gemini API Key cá nhân</strong> của bạn và bấm <strong>"Kích hoạt vĩnh viễn"</strong> để lưu dùng mãi mãi trên trình duyệt này.
       </p>
       <div class="space-y-2.5">
         <input id="modal-user-name" type="text" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
         <div>
           <input id="modal-gemini-key" type="password" placeholder="Dán API Key của bạn (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
-          <div class="text-right mt-1">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key cá nhân tại Google AI Studio ↗</a>
+          <div class="flex items-center justify-between mt-1">
+            <button type="button" onclick="openPurchaseModal()" class="text-[11px] text-amber-300 underline">← Quay lại cửa sổ mua tool</button>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key cá nhân tại AI Studio ↗</a>
           </div>
         </div>
         <select id="modal-gemini-model" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
@@ -434,11 +465,11 @@
       </div>
       <div id="modal-api-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra & Xác thực Key</button>
-        <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Lưu & Kích hoạt</button>
+        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra Key</button>
+        <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Kích hoạt vĩnh viễn</button>
       </div>
       <button type="button" onclick="logoutUserAccount()" class="w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-500/30 text-xs font-semibold text-rose-300">
-        Xóa API Key khỏi trình duyệt này
+        Xóa bản quyền & Key khỏi trình duyệt này
       </button>
     </div>
   </div>
@@ -449,6 +480,13 @@
     const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
     const ALLOWED_FLOW_DURATIONS = [4, 6, 8, 10, 15];
     const WORDS_PER_SECOND = 3.5;
+
+    // Cấu hình gói bán hiển thị trên cửa sổ mua tool (anh có thể sửa giá/ghi chú trước khi gửi khách)
+    const TOOL_PURCHASE_CONFIG = {
+      planTitle: 'Bản quyền dùng vĩnh viễn',
+      priceText: '299.000đ',
+      paymentNote: 'Nạp tiền mua tool xong, bấm "Đã nạp tiền → Mở cửa sổ nhập Key" để dán Gemini API Key cá nhân của bạn và kích hoạt sài mãi mãi.'
+    };
 
     const VIDEO_TYPE_SKILLS = {
       'Phim ngắn': {
@@ -601,6 +639,75 @@
         h = Math.imul(h, 16777619);
       }
       return `${s.length}_${(h >>> 0).toString(16)}`;
+    }
+
+    function isPurchaseConfirmed() {
+      return safeStorageGet('t68_paid_confirmed') === '1';
+    }
+
+    function isLifetimeActivated() {
+      const key = getGeminiKey();
+      const fp = computeKeyFingerprint(key);
+      return safeStorageGet('t68_lifetime_activated') === '1' && Boolean(key) && hasValidKeyFormat(key) && safeStorageGet('t68_activated_key_fp') === fp;
+    }
+
+    function markLifetimeActivated(key) {
+      const cleanKey = String(key || '').trim().replace(/\s+/g, '');
+      safeStorageSet('t68_paid_confirmed', '1');
+      safeStorageSet('t68_lifetime_activated', '1');
+      safeStorageSet('t68_activated_key_fp', computeKeyFingerprint(cleanKey));
+      safeStorageSet('t68_activated_at', new Date().toISOString());
+    }
+
+    function syncPurchaseModalUI() {
+      const planEl = document.getElementById('purchase-plan-display');
+      const noteEl = document.getElementById('purchase-payment-note');
+      const refInput = document.getElementById('modal-payment-ref');
+      if (planEl) planEl.textContent = `${TOOL_PURCHASE_CONFIG.planTitle} — ${TOOL_PURCHASE_CONFIG.priceText}`;
+      if (noteEl) noteEl.innerHTML = TOOL_PURCHASE_CONFIG.paymentNote;
+      if (refInput && !refInput.value) {
+        refInput.value = safeStorageGet('t68_payment_ref');
+      }
+    }
+
+    function setPurchaseFeedback(msg) {
+      const el = document.getElementById('purchase-feedback');
+      if (!el) return;
+      if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+      else { el.textContent = ''; el.classList.add('hidden'); }
+    }
+
+    function openPurchaseModal() {
+      syncPurchaseModalUI();
+      setPurchaseFeedback('');
+      closeModal('account-modal');
+      document.getElementById('purchase-modal')?.classList.remove('hidden');
+    }
+
+    function confirmPaidAndOpenKeyModal() {
+      const refVal = (document.getElementById('modal-payment-ref')?.value || '').trim();
+      safeStorageSet('t68_paid_confirmed', '1');
+      if (refVal) safeStorageSet('t68_payment_ref', refVal);
+      closeModal('purchase-modal');
+      openAccountModal('Đã ghi nhận nạp tiền mua tool. Hãy nhập Gemini API Key cá nhân để kích hoạt dùng mãi mãi.');
+    }
+
+    function openAccountModalFromPurchase() {
+      safeStorageSet('t68_paid_confirmed', '1');
+      closeModal('purchase-modal');
+      openAccountModal('Nhập Gemini API Key cá nhân của bạn để kích hoạt bản quyền dùng mãi mãi.');
+    }
+
+    function handleLicenseHeaderButton() {
+      if (isLifetimeActivated()) {
+        openAccountModal('Bản quyền đang kích hoạt vĩnh viễn trên trình duyệt này. Bạn có thể đổi hoặc kiểm tra lại Key.');
+        return;
+      }
+      if (isPurchaseConfirmed()) {
+        openAccountModal('Đã xác nhận nạp tiền. Vui lòng nhập Gemini API Key cá nhân để kích hoạt dùng mãi mãi.');
+      } else {
+        openPurchaseModal();
+      }
     }
 
     function sync3DControlsUI() {
@@ -780,7 +887,7 @@
 
       const keyCheck = checkCustomerKeyReady();
       if (keyCheck.ok) {
-        okItems.push('Key cá nhân đã xác thực');
+        okItems.push('Bản quyền vĩnh viễn + Key cá nhân sẵn sàng');
       } else {
         issues.push(keyCheck.reason);
       }
@@ -1037,8 +1144,9 @@
         return { ok: false, reason: 'API Key chưa đúng định dạng' };
       }
       const fp = computeKeyFingerprint(key);
-      if (!isGeminiVerified || verifiedKeyFingerprint !== fp) {
-        return { ok: false, reason: 'Cần xác thực API Key của bạn' };
+      const lifetimeOk = isLifetimeActivated();
+      if (!lifetimeOk && (!isGeminiVerified || verifiedKeyFingerprint !== fp)) {
+        return { ok: false, reason: 'Cần mua tool & kích hoạt Key vĩnh viễn' };
       }
       return { ok: true, reason: '' };
     }
@@ -1050,20 +1158,23 @@
         isGeminiVerified = false;
         verifiedKeyFingerprint = '';
         initAccountUI();
-        if (notify) showToast('Vui lòng nhập Gemini API Key cá nhân của bạn để sử dụng AI!');
+        if (notify) showToast('Vui lòng mua tool & nhập Gemini API Key cá nhân để sử dụng!');
         if (openModalIfMissing) {
-          setFeedback('Khách hàng cần nhập Gemini API Key của riêng mình trước khi gọi AI.');
-          openAccountModal();
+          if (isPurchaseConfirmed()) {
+            openAccountModal('Vui lòng nhập Gemini API Key cá nhân để kích hoạt dùng mãi mãi.');
+          } else {
+            openPurchaseModal();
+          }
         }
         return '';
       }
-      if (!isGeminiVerified || verifiedKeyFingerprint !== fp) {
+
+      if (!isLifetimeActivated() && (!isGeminiVerified || verifiedKeyFingerprint !== fp)) {
         isGeminiVerified = false;
         initAccountUI();
-        if (notify) showToast('Vui lòng bấm "Kiểm tra & Xác thực Key" cho Key cá nhân của bạn!');
+        if (notify) showToast('Vui lòng xác thực & bấm "Kích hoạt vĩnh viễn" cho Key của bạn!');
         if (openModalIfMissing) {
-          setFeedback('Key này chưa được xác thực trên phiên hiện tại. Vui lòng bấm "Kiểm tra & Xác thực Key".');
-          openAccountModal();
+          openAccountModal('Vui lòng kiểm tra Key và bấm "Kích hoạt vĩnh viễn" để dùng mãi mãi.');
         }
         return '';
       }
@@ -1082,11 +1193,17 @@
     }
 
     function initAccountUI() {
+      syncPurchaseModalUI();
       const key = getGeminiKey();
       const fp = computeKeyFingerprint(key);
-      if (isGeminiVerified && verifiedKeyFingerprint !== fp) {
+      const lifetimeOk = isLifetimeActivated();
+      if (lifetimeOk) {
+        isGeminiVerified = true;
+        verifiedKeyFingerprint = fp;
+      } else if (isGeminiVerified && verifiedKeyFingerprint !== fp) {
         isGeminiVerified = false;
       }
+
       const modelVal = getGeminiModel();
       const user = getUserName();
       const info = document.getElementById('header-user-info');
@@ -1095,22 +1212,22 @@
 
       if (!info || !dot || !statusText) return;
 
-      if (key && isGeminiVerified) {
-        info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã xác thực (${modelVal})`;
+      if (lifetimeOk && key) {
+        info.textContent = `${user ? user + ' • ' : ''}Vĩnh viễn ✓ • Key cá nhân (${modelVal})`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        statusText.textContent = 'Key của bạn ✓';
-      } else if (key) {
-        info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Chưa xác thực (${key.slice(0, 6)}...) • ${modelVal}`;
+        statusText.textContent = 'Vĩnh viễn ✓';
+      } else if (isPurchaseConfirmed()) {
+        info.textContent = `Đã nạp tiền • Cần nhập Key cá nhân để kích hoạt vĩnh viễn`;
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-        statusText.textContent = 'Xác thực Key';
+        statusText.textContent = 'Nhập Key';
       } else {
-        info.textContent = 'Chưa có Key cá nhân • Bấm "Gắn Key riêng" để nhập Key của bạn';
+        info.textContent = `Chưa kích hoạt • Bấm "Mua & Gắn Key" để mua tool & nhập Key`;
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        statusText.textContent = 'Gắn Key riêng';
+        statusText.textContent = 'Mua & Gắn Key';
       }
     }
 
-    function openAccountModal() {
+    function openAccountModal(customNote = '') {
       const modelVal = getGeminiModel();
       safeStorageSet('t68_gemini_model', modelVal);
       document.getElementById('modal-user-name').value = getUserName();
@@ -1118,6 +1235,17 @@
       const sel = document.getElementById('modal-gemini-model');
       if (Array.from(sel.options).some(o => o.value === modelVal)) sel.value = modelVal;
       else sel.value = DEFAULT_GEMINI_MODEL;
+
+      const badge = document.getElementById('key-modal-purchase-badge');
+      if (badge) {
+        if (customNote) {
+          badge.textContent = customNote;
+        } else if (isLifetimeActivated()) {
+          badge.textContent = 'Bản quyền đang được kích hoạt vĩnh viễn trên trình duyệt này. Bạn có thể kiểm tra hoặc đổi sang Key cá nhân khác.';
+        } else {
+          badge.textContent = 'Sau khi nạp tiền mua tool, hãy dán Gemini API Key cá nhân của bạn và bấm "Kích hoạt vĩnh viễn" để lưu dùng mãi mãi trên trình duyệt này.';
+        }
+      }
       document.getElementById('account-modal').classList.remove('hidden');
     }
 
@@ -1154,7 +1282,7 @@
       return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
     }
 
-    async function verifyAndSaveKey(userVal, keyVal, modelVal) {
+    async function verifyAndSaveKey(userVal, keyVal, modelVal, activateLifetime = true) {
       const cleanKey = String(keyVal || '').trim().replace(/\s+/g, '');
       const cleanUser = String(userVal || '').trim();
       const cleanModel = (!modelVal || modelVal.includes('2.5')) ? DEFAULT_GEMINI_MODEL : modelVal;
@@ -1173,24 +1301,27 @@
         return false;
       }
       try {
-        setFeedback(`Đang xác thực API Key của bạn với Gemini (${cleanModel})...`);
+        setFeedback(`Đang kiểm tra & kích hoạt Key của bạn với Gemini (${cleanModel})...`);
         await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'Trả lời 1 từ: OK', temperature: 0.1 });
         safeStorageSet('t68_user_name', cleanUser);
         safeStorageSet('t68_gemini_key', cleanKey);
         safeStorageSet('t68_gemini_model', cleanModel);
         isGeminiVerified = true;
         verifiedKeyFingerprint = computeKeyFingerprint(cleanKey);
+        if (activateLifetime) {
+          markLifetimeActivated(cleanKey);
+        }
         setFeedback('');
         initAccountUI();
         runPipelineCheck(false);
-        showToast('Đã xác thực & kích hoạt Key cá nhân thành công!');
+        showToast(activateLifetime ? 'Đã kích hoạt tool vĩnh viễn với Key của bạn!' : 'Key của bạn hợp lệ!');
         return true;
       } catch (err) {
         isGeminiVerified = false;
         verifiedKeyFingerprint = '';
         initAccountUI();
         runPipelineCheck(false);
-        setFeedback(`Xác thực Key thất bại: ${err.message}`);
+        setFeedback(`Kiểm tra Key thất bại: ${err.message}`);
         return false;
       }
     }
@@ -1199,7 +1330,8 @@
       await verifyAndSaveKey(
         document.getElementById('modal-user-name').value,
         document.getElementById('modal-gemini-key').value,
-        document.getElementById('modal-gemini-model').value
+        document.getElementById('modal-gemini-model').value,
+        false
       );
     }
 
@@ -1207,7 +1339,8 @@
       const ok = await verifyAndSaveKey(
         document.getElementById('modal-user-name').value,
         document.getElementById('modal-gemini-key').value,
-        document.getElementById('modal-gemini-model').value
+        document.getElementById('modal-gemini-model').value,
+        true
       );
       if (ok) {
         closeModal('account-modal');
@@ -1223,13 +1356,17 @@
     function logoutUserAccount() {
       safeStorageRemove('t68_user_name');
       safeStorageRemove('t68_gemini_key');
+      safeStorageRemove('t68_paid_confirmed');
+      safeStorageRemove('t68_lifetime_activated');
+      safeStorageRemove('t68_activated_key_fp');
+      safeStorageRemove('t68_activated_at');
       isGeminiVerified = false;
       verifiedKeyFingerprint = '';
       setFeedback('');
       initAccountUI();
       runPipelineCheck(false);
       closeModal('account-modal');
-      showToast('Đã xóa API Key cá nhân khỏi trình duyệt.');
+      showToast('Đã xóa bản quyền & Key khỏi trình duyệt này.');
     }
 
     function refreshVoiceLockCode(forceNew = false) {
@@ -1354,7 +1491,7 @@
       if (checkCustomerKeyReady().ok) {
         await readProductImageToDesc(false);
       } else {
-        showToast('Đã gắn ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+        showToast('Đã gắn ảnh. Vui lòng mua tool & kích hoạt Key để dùng Gemini đọc ảnh.');
       }
     }
 
@@ -1372,7 +1509,7 @@
             if (checkCustomerKeyReady().ok) {
               await readProductImageToDesc(false);
             } else {
-              showToast('Đã dán ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+              showToast('Đã dán ảnh. Vui lòng mua tool & kích hoạt Key để dùng Gemini đọc ảnh.');
             }
           }
           return;
@@ -1395,7 +1532,7 @@
               if (checkCustomerKeyReady().ok) {
                 await readProductImageToDesc(false);
               } else {
-                showToast('Đã dán ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+                showToast('Đã dán ảnh. Vui lòng mua tool & kích hoạt Key để dùng Gemini đọc ảnh.');
               }
               return;
             }
@@ -1652,6 +1789,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
 
         isGeminiVerified = true;
         verifiedKeyFingerprint = computeKeyFingerprint(apiKey);
+        markLifetimeActivated(apiKey);
         initAccountUI();
 
         let parsed = null;
@@ -2161,7 +2299,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
         const direction = aiPrompt
           ? aiPrompt
-          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Gắn Key riêng" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
+          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Mua & Gắn Key" để mua tool & kích hoạt Key cá nhân dùng vĩnh viễn.`;
 
         const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nChế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
@@ -2278,6 +2416,14 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       updateLockedProductSummary();
       updateScriptStats('');
       runPipelineCheck(false);
+
+      if (!isLifetimeActivated()) {
+        if (isPurchaseConfirmed()) {
+          openAccountModal('Vui lòng nhập Gemini API Key cá nhân của bạn để kích hoạt dùng mãi mãi.');
+        } else {
+          openPurchaseModal();
+        }
+      }
     });
   </script>
 </body>
