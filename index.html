@@ -47,7 +47,7 @@
       <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shrink-0">68</div>
       <div class="min-w-0">
         <h1 class="text-sm font-bold text-white truncate">Thong68AI Studio • Độ Dài Flow (4s–15s)</h1>
-        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Ủy quyền Gemini • Chuẩn độ dài cảnh Flow</p>
+        <p id="header-user-info" class="text-[11px] text-slate-400 truncate">Yêu cầu Gemini API Key cá nhân của người dùng</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -59,7 +59,7 @@
       </button>
       <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
         <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span id="account-status-text">Gắn / Đổi Key</span>
+        <span id="account-status-text">Gắn Key riêng</span>
       </button>
     </div>
   </header>
@@ -408,19 +408,22 @@
 
   </main>
 
-  <!-- MODAL TÀI KHOẢN & GEMINI API KEY -->
+  <!-- MODAL TÀI KHOẢN & GEMINI API KEY CÁ NHÂN -->
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">Kết nối / Cập nhật Gemini API Key</h3>
+        <h3 class="text-sm font-bold text-white">Kết nối Gemini API Key cá nhân</h3>
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
+      <p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
+        Mỗi người dùng tự gắn <strong>Gemini API Key cá nhân</strong> của mình trên trình duyệt để sử dụng các tính năng AI. Hệ thống không nhúng sẵn Key mặc định trong mã nguồn.
+      </p>
       <div class="space-y-2.5">
-        <input id="modal-user-name" type="text" placeholder="Tên hoặc Email người dùng (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+        <input id="modal-user-name" type="text" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
         <div>
-          <input id="modal-gemini-key" type="password" placeholder="Dán API Key (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
+          <input id="modal-gemini-key" type="password" placeholder="Dán API Key của bạn (AIzaSy... hoặc AQ....)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
           <div class="text-right mt-1">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Mở trang quản lý Key AI Studio ↗</a>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key cá nhân tại Google AI Studio ↗</a>
           </div>
         </div>
         <select id="modal-gemini-model" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
@@ -431,11 +434,11 @@
       </div>
       <div id="modal-api-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra Key</button>
+        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra & Xác thực Key</button>
         <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Lưu & Kích hoạt</button>
       </div>
       <button type="button" onclick="logoutUserAccount()" class="w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-500/30 text-xs font-semibold text-rose-300">
-        Xóa API Key
+        Xóa API Key khỏi trình duyệt này
       </button>
     </div>
   </div>
@@ -585,8 +588,20 @@
     let characters = [{ id: 1, name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', description: '', images: [] }];
     let scenes = [];
     let isGeminiVerified = false;
+    let verifiedKeyFingerprint = '';
     let toastTimer = null;
     let promptGenTimer = null;
+
+    function computeKeyFingerprint(key) {
+      const s = String(key || '').trim();
+      if (!s) return '';
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `${s.length}_${(h >>> 0).toString(16)}`;
+    }
 
     function sync3DControlsUI() {
       const isOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
@@ -762,6 +777,13 @@
       updateSkillBanner();
       const issues = [];
       const okItems = [];
+
+      const keyCheck = checkCustomerKeyReady();
+      if (keyCheck.ok) {
+        okItems.push('Key cá nhân đã xác thực');
+      } else {
+        issues.push(keyCheck.reason);
+      }
 
       const hasDescOrImg = Boolean(getActiveDesc() && getActiveDesc() !== '.') || Boolean(descImageDataUrl);
       if (hasDescOrImg) okItems.push('Mô tả/Ảnh nguồn');
@@ -1006,8 +1028,65 @@
       return /^(AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9_-]{20,})$/.test(s) || s.length >= 20;
     }
 
+    function checkCustomerKeyReady() {
+      const key = getGeminiKey();
+      if (!key) {
+        return { ok: false, reason: 'Chưa gắn Gemini API Key cá nhân' };
+      }
+      if (!hasValidKeyFormat(key)) {
+        return { ok: false, reason: 'API Key chưa đúng định dạng' };
+      }
+      const fp = computeKeyFingerprint(key);
+      if (!isGeminiVerified || verifiedKeyFingerprint !== fp) {
+        return { ok: false, reason: 'Cần xác thực API Key của bạn' };
+      }
+      return { ok: true, reason: '' };
+    }
+
+    function ensureCustomerGeminiKey(notify = true, openModalIfMissing = true) {
+      const key = getGeminiKey();
+      const fp = computeKeyFingerprint(key);
+      if (!key || !hasValidKeyFormat(key)) {
+        isGeminiVerified = false;
+        verifiedKeyFingerprint = '';
+        initAccountUI();
+        if (notify) showToast('Vui lòng nhập Gemini API Key cá nhân của bạn để sử dụng AI!');
+        if (openModalIfMissing) {
+          setFeedback('Khách hàng cần nhập Gemini API Key của riêng mình trước khi gọi AI.');
+          openAccountModal();
+        }
+        return '';
+      }
+      if (!isGeminiVerified || verifiedKeyFingerprint !== fp) {
+        isGeminiVerified = false;
+        initAccountUI();
+        if (notify) showToast('Vui lòng bấm "Kiểm tra & Xác thực Key" cho Key cá nhân của bạn!');
+        if (openModalIfMissing) {
+          setFeedback('Key này chưa được xác thực trên phiên hiện tại. Vui lòng bấm "Kiểm tra & Xác thực Key".');
+          openAccountModal();
+        }
+        return '';
+      }
+      return key;
+    }
+
+    function auditSourceForLeakedKeys() {
+      try {
+        const scripts = Array.from(document.querySelectorAll('script'));
+        const inlineCode = scripts.filter(s => !s.src).map(s => s.textContent || '').join('\n');
+        const leakedRx = /AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9._-]{15,}/;
+        if (leakedRx.test(inlineCode)) {
+          showToast('Cảnh báo: Phát hiện chuỗi Key trong mã nguồn — hãy gỡ trước khi chia sẻ cho khách!');
+        }
+      } catch (_) {}
+    }
+
     function initAccountUI() {
       const key = getGeminiKey();
+      const fp = computeKeyFingerprint(key);
+      if (isGeminiVerified && verifiedKeyFingerprint !== fp) {
+        isGeminiVerified = false;
+      }
       const modelVal = getGeminiModel();
       const user = getUserName();
       const info = document.getElementById('header-user-info');
@@ -1017,17 +1096,17 @@
       if (!info || !dot || !statusText) return;
 
       if (key && isGeminiVerified) {
-        info.textContent = `${user ? user + ' • ' : ''}Đã ủy quyền Gemini (${modelVal})`;
+        info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã xác thực (${modelVal})`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        statusText.textContent = 'Gemini ✓';
+        statusText.textContent = 'Key của bạn ✓';
       } else if (key) {
-        info.textContent = `${user ? user + ' • ' : ''}Key đã gắn (${key.slice(0, 8)}...) • ${modelVal}`;
+        info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Chưa xác thực (${key.slice(0, 6)}...) • ${modelVal}`;
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-        statusText.textContent = 'Đổi Key';
+        statusText.textContent = 'Xác thực Key';
       } else {
-        info.textContent = 'Chưa gắn Gemini API Key • Bấm Gắn / Đổi Key ở góc trên';
+        info.textContent = 'Chưa có Key cá nhân • Bấm "Gắn Key riêng" để nhập Key của bạn';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        statusText.textContent = 'Gắn Key';
+        statusText.textContent = 'Gắn Key riêng';
       }
     }
 
@@ -1049,6 +1128,9 @@
 
     async function callGeminiApiWithKey(apiKey, model, { promptText, imageDataUrls = [], jsonMode = false, temperature = 0.7 }) {
       const cleanKey = String(apiKey || '').trim().replace(/\s+/g, '');
+      if (!cleanKey || !hasValidKeyFormat(cleanKey)) {
+        throw new Error('Thiếu hoặc sai định dạng Gemini API Key cá nhân.');
+      }
       const cleanModel = (!model || model.includes('2.5')) ? DEFAULT_GEMINI_MODEL : model;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
       const parts = [{ text: promptText }];
@@ -1076,23 +1158,39 @@
       const cleanKey = String(keyVal || '').trim().replace(/\s+/g, '');
       const cleanUser = String(userVal || '').trim();
       const cleanModel = (!modelVal || modelVal.includes('2.5')) ? DEFAULT_GEMINI_MODEL : modelVal;
-      if (!cleanKey) { setFeedback('Chưa có API Key.'); return false; }
-      if (!hasValidKeyFormat(cleanKey)) { setFeedback('Key quá ngắn hoặc không hợp lệ.'); return false; }
+      if (!cleanKey) {
+        isGeminiVerified = false;
+        verifiedKeyFingerprint = '';
+        initAccountUI();
+        setFeedback('Vui lòng nhập Gemini API Key cá nhân của bạn.');
+        return false;
+      }
+      if (!hasValidKeyFormat(cleanKey)) {
+        isGeminiVerified = false;
+        verifiedKeyFingerprint = '';
+        initAccountUI();
+        setFeedback('Key quá ngắn hoặc không đúng định dạng Gemini API Key.');
+        return false;
+      }
       try {
-        setFeedback(`Đang kiểm tra kết nối tới Gemini (${cleanModel})...`);
+        setFeedback(`Đang xác thực API Key của bạn với Gemini (${cleanModel})...`);
         await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'Trả lời 1 từ: OK', temperature: 0.1 });
         safeStorageSet('t68_user_name', cleanUser);
         safeStorageSet('t68_gemini_key', cleanKey);
         safeStorageSet('t68_gemini_model', cleanModel);
         isGeminiVerified = true;
+        verifiedKeyFingerprint = computeKeyFingerprint(cleanKey);
         setFeedback('');
         initAccountUI();
-        showToast('Đã kết nối Gemini thành công!');
+        runPipelineCheck(false);
+        showToast('Đã xác thực & kích hoạt Key cá nhân thành công!');
         return true;
       } catch (err) {
         isGeminiVerified = false;
+        verifiedKeyFingerprint = '';
         initAccountUI();
-        setFeedback(`Lỗi kết nối Gemini: ${err.message}`);
+        runPipelineCheck(false);
+        setFeedback(`Xác thực Key thất bại: ${err.message}`);
         return false;
       }
     }
@@ -1126,10 +1224,12 @@
       safeStorageRemove('t68_user_name');
       safeStorageRemove('t68_gemini_key');
       isGeminiVerified = false;
+      verifiedKeyFingerprint = '';
       setFeedback('');
       initAccountUI();
+      runPipelineCheck(false);
       closeModal('account-modal');
-      showToast('Đã xóa API Key.');
+      showToast('Đã xóa API Key cá nhân khỏi trình duyệt.');
     }
 
     function refreshVoiceLockCode(forceNew = false) {
@@ -1172,7 +1272,9 @@
       }
       updateLockedProductSummary();
       runPipelineCheck(false);
-      scheduleGeminiPromptRefresh(false);
+      if (checkCustomerKeyReady().ok) {
+        scheduleGeminiPromptRefresh(false);
+      }
       if (notify) showToast('Đã cập nhật khóa sản phẩm theo nhân vật!');
     }
 
@@ -1205,7 +1307,9 @@
 
     function onVoiceConfigChanged() {
       refreshVoiceLockCode(false);
-      scheduleGeminiPromptRefresh(false);
+      if (checkCustomerKeyReady().ok) {
+        scheduleGeminiPromptRefresh(false);
+      }
     }
 
     function resetForNewProduct(notify = false) {
@@ -1247,7 +1351,11 @@
       document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
       e.target.value = '';
       syncProductLockFromSource(false);
-      await readProductImageToDesc(false);
+      if (checkCustomerKeyReady().ok) {
+        await readProductImageToDesc(false);
+      } else {
+        showToast('Đã gắn ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+      }
     }
 
     async function handleDescPaste(e) {
@@ -1261,7 +1369,11 @@
             document.getElementById('desc-img-preview').src = descImageDataUrl;
             document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
             syncProductLockFromSource(false);
-            await readProductImageToDesc(false);
+            if (checkCustomerKeyReady().ok) {
+              await readProductImageToDesc(false);
+            } else {
+              showToast('Đã dán ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+            }
           }
           return;
         }
@@ -1280,7 +1392,11 @@
               document.getElementById('desc-img-preview').src = descImageDataUrl;
               document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
               syncProductLockFromSource(false);
-              await readProductImageToDesc(false);
+              if (checkCustomerKeyReady().ok) {
+                await readProductImageToDesc(false);
+              } else {
+                showToast('Đã dán ảnh. Vui lòng gắn & xác thực Key cá nhân để dùng Gemini đọc ảnh.');
+              }
               return;
             }
           }
@@ -1303,13 +1419,8 @@
         if (notify) showToast('Tải hoặc dán ảnh trước!');
         return;
       }
-      const apiKey = getGeminiKey();
-      if (!apiKey) {
-        if (notify) {
-          showToast('Chưa có API Key để Gemini đọc ảnh — bấm nút Gắn / Đổi Key ở góc trên!');
-        }
-        return;
-      }
+      const apiKey = ensureCustomerGeminiKey(notify, notify);
+      if (!apiKey) return;
 
       const statusEl = document.getElementById('vision-status');
       try {
@@ -1345,7 +1456,7 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
     }
 
     async function describeReferencePersonFromImage(imageDataUrl) {
-      const apiKey = getGeminiKey();
+      const apiKey = ensureCustomerGeminiKey(false, false);
       if (!apiKey || !imageDataUrl) return '';
       try {
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
@@ -1433,6 +1544,9 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
     }
 
     async function runFullAiAutomation(notify = false) {
+      const apiKey = ensureCustomerGeminiKey(notify, notify);
+      if (!apiKey) return;
+
       if (descImageDataUrl && !getActiveDesc()) {
         await readProductImageToDesc(false);
       }
@@ -1440,14 +1554,6 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
       const desc = getActiveDesc();
       if (!desc && !descImageDataUrl) {
         if (notify) showToast('Nhập nội dung/mô tả hoặc gắn ảnh trước!');
-        return;
-      }
-
-      const apiKey = getGeminiKey();
-      if (!apiKey) {
-        if (notify) {
-          showToast('Chưa có API Key — bấm nút Gắn / Đổi Key ở góc trên!');
-        }
         return;
       }
 
@@ -1545,6 +1651,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
         });
 
         isGeminiVerified = true;
+        verifiedKeyFingerprint = computeKeyFingerprint(apiKey);
         initAccountUI();
 
         let parsed = null;
@@ -1619,13 +1726,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
         return;
       }
 
-      const apiKey = getGeminiKey();
+      const apiKey = ensureCustomerGeminiKey(notify, notify);
       if (!apiKey) {
         renderPromptsFromState();
         runPipelineCheck(false);
-        if (notify) {
-          showToast('Chưa có API Key để Gemini viết prompt từng cảnh!');
-        }
         return;
       }
 
@@ -1730,6 +1834,11 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
     function scheduleGeminiPromptRefresh(notify = false) {
       if (!scenes.length) {
+        renderPromptsFromState();
+        runPipelineCheck(false);
+        return;
+      }
+      if (!checkCustomerKeyReady().ok) {
         renderPromptsFromState();
         runPipelineCheck(false);
         return;
@@ -1980,7 +2089,11 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
       renderScenes();
       runPipelineCheck(false);
-      regenerateScenePromptsWithGemini(notify);
+      if (checkCustomerKeyReady().ok) {
+        regenerateScenePromptsWithGemini(notify);
+      } else {
+        renderPromptsFromState();
+      }
     }
 
     function updateSceneScript(id, val) {
@@ -2048,7 +2161,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
 
         const direction = aiPrompt
           ? aiPrompt
-          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "✨ Gemini viết lại Prompt" hoặc chạy Gemini ở trên.`;
+          : `Đang chờ Gemini viết prompt cho Cảnh ${idx + 1} (${tool.toUpperCase()} • ${opts.videoType} • ${opts.visualStyle} • ${opts.aspectRatio} • ${sec}s • ${wc} từ • ${opts.effect3D ? '3D ' + prod3d.nicheName : 'Không 3D'} • ${opts.voiceRegion} • ${lockId} • ${refLabel} • NV: ${charDesc} • SP khóa: ${prodLockText}). Bấm "Gắn Key riêng" để xác thực Key của bạn rồi bấm "✨ Gemini viết lại Prompt".`;
 
         const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${end}s • ${wc} từ) ===\nChế độ: ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
@@ -2157,6 +2270,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      auditSourceForLeakedKeys();
       initAccountUI();
       updateSceneDurationLabels();
       updateSkillBanner();
