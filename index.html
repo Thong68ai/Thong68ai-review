@@ -603,6 +603,13 @@
     let toastTimer = null;
     let promptGenTimer = null;
 
+    function cancelPendingPromptRefresh() {
+      if (promptGenTimer) {
+        clearTimeout(promptGenTimer);
+        promptGenTimer = null;
+      }
+    }
+
     function setKeyInputVisibility(visible = false) {
       const input = document.getElementById('modal-gemini-key');
       const eyeOpen = document.getElementById('icon-key-eye');
@@ -878,7 +885,7 @@
       if (generatedVariants.length) {
         const opts = getProductionOptions();
         const fixed = ensureVariantCount(generatedVariants, wanted, opts, getSceneCount(), getSceneDurationSec());
-        renderVariantCards(fixed, false);
+        renderVariantCards(fixed, true);
       }
     }
 
@@ -1344,6 +1351,7 @@
     }
 
     function resetForNewProduct(notify = false) {
+      cancelPendingPromptRefresh();
       document.getElementById('sp-desc').value = '';
       visionProductSpec = '';
       lockedProductSpec = '';
@@ -1539,18 +1547,22 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
             prompt: ''
           }));
 
+      const prefixByStep = [
+        'Ở góc nhìn khác',
+        'Tiếp nối mạch thực tế',
+        'Tổng kết cho người dùng'
+      ][variantIdx % 3];
+
       const altScenes = Array.from({ length: numScenes }, (_, sIdx) => {
         const srcDialogue = normalizeSceneDialogueByDuration(baseScenes[sIdx]?.dialogue || '', sIdx)
           .replace(/\.$/, '');
-        const prefixByStep = [
-          'Ở góc nhìn khác',
-          'Tiếp nối mạch thực tế',
-          'Tổng kết cho người dùng'
-        ][variantIdx % 3];
         const varied = normalizeSceneDialogueByDuration(`${prefixByStep}, ${srcDialogue.charAt(0).toLowerCase() + srcDialogue.slice(1)}`, sIdx);
+        const variedPrompt = String(baseScenes[sIdx]?.prompt || '').trim()
+          ? `${String(baseScenes[sIdx]?.prompt || '').trim()} [Phương án #${variantIdx + 1}: ${angles[variantIdx % angles.length]} — lời thoại cảnh ${sIdx + 1}: "${varied}"]`
+          : '';
         return {
           dialogue: varied,
-          prompt: String(baseScenes[sIdx]?.prompt || '').trim()
+          prompt: variedPrompt
         };
       });
 
@@ -1577,6 +1589,8 @@ Viết thành 2-3 câu rõ ràng, mạch lạc, không thêm lời dẫn.`,
     async function runFullAiAutomation(notify = false) {
       const apiKey = ensureCustomerGeminiKey(notify, notify);
       if (!apiKey) return;
+
+      cancelPendingPromptRefresh();
 
       if (descImageDataUrl && !getActiveDesc()) {
         await readProductImageToDesc(false);
@@ -1764,6 +1778,14 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
         return;
       }
 
+      cancelPendingPromptRefresh();
+
+      const activeVariantSnapshot = generatedVariants[selectedVariantIdx] ? { ...generatedVariants[selectedVariantIdx] } : null;
+      const snapshotScenes = scenes.map((sc, idx) => ({
+        index: idx,
+        script: cleanText(sc.script)
+      }));
+
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
       const opts = getProductionOptions();
@@ -1775,18 +1797,18 @@ Trả về JSON hợp lệ theo đúng cấu trúc (mảng "variants" có đủ 
       const prodLockText = lockedProductSpec || getActiveDesc().replace(/\.$/, '') || 'sản phẩm theo ảnh tham chiếu';
       const refImagesToSend = [descImageDataUrl, ...(primaryChar.images || [])].filter(Boolean).slice(0, 4);
 
-      const scenePayload = scenes.map((sc, idx) => {
+      const scenePayload = snapshotScenes.map((sc, idx) => {
         const start = idx * sec;
         const end = start + sec;
         const refInfo = getSceneRefInfo(idx);
         return {
           sceneIndex: idx + 1,
-          totalScenes: scenes.length,
+          totalScenes: snapshotScenes.length,
           durationSec: sec,
           timeRange: `${start}s-${end}s`,
           wordCount: countWords(sc.script),
           targetWordRange: `${minW}-${maxW} từ`,
-          dialogue: cleanText(sc.script),
+          dialogue: sc.script,
           refMode: refInfo.refLabel,
           angleHint: refInfo.angleHint
         };
@@ -1843,13 +1865,28 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         }
 
         if (parsed && Array.isArray(parsed.prompts) && parsed.prompts.length) {
-          geminiScenePromptsList = scenes.map((sc, idx) => {
+          const newPrompts = snapshotScenes.map((sc, idx) => {
             const found = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
             return String(found?.prompt || '').trim();
           });
-          renderPromptsFromState();
-          runPipelineCheck(false);
-          if (notify) showToast(`Gemini đã viết xong prompt chia cảnh & 3D (${sec}s)!`);
+
+          const stillSameContext =
+            scenes.length === snapshotScenes.length &&
+            scenes.every((sc, i) => cleanText(sc.script) === snapshotScenes[i].script) &&
+            (!activeVariantSnapshot || generatedVariants[selectedVariantIdx] === activeVariantSnapshot);
+
+          if (stillSameContext) {
+            geminiScenePromptsList = newPrompts;
+            if (activeVariantSnapshot && Array.isArray(activeVariantSnapshot.geminiScenes)) {
+              activeVariantSnapshot.geminiScenes = activeVariantSnapshot.geminiScenes.map((gs, i) => ({
+                ...gs,
+                prompt: newPrompts[i] || gs.prompt || ''
+              }));
+            }
+            renderPromptsFromState();
+            runPipelineCheck(false);
+            if (notify) showToast(`Gemini đã viết xong prompt chia cảnh & 3D (${sec}s)!`);
+          }
           return;
         }
         throw new Error('Gemini chưa trả về danh sách prompts hợp lệ.');
@@ -1864,6 +1901,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     }
 
     function scheduleGeminiPromptRefresh(notify = false) {
+      cancelPendingPromptRefresh();
       if (!scenes.length) {
         renderPromptsFromState();
         runPipelineCheck(false);
@@ -1874,13 +1912,14 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         runPipelineCheck(false);
         return;
       }
-      if (promptGenTimer) clearTimeout(promptGenTimer);
       promptGenTimer = setTimeout(() => {
+        promptGenTimer = null;
         regenerateScenePromptsWithGemini(notify);
       }, 650);
     }
 
     function renderVariantCards(list, autoApplyFirst = true) {
+      cancelPendingPromptRefresh();
       generatedVariants = list;
       selectedVariantIdx = 0;
       const box = document.getElementById('content-options-list');
@@ -1904,7 +1943,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     function applyVariant(idx, notify = true) {
       const item = generatedVariants[idx];
       if (!item) return;
+
+      cancelPendingPromptRefresh();
       selectedVariantIdx = idx;
+      geminiScenePromptsList = [];
 
       generatedVariants.forEach((_, i) => {
         const card = document.getElementById(`var-card-${i}`);
@@ -1917,16 +1959,24 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       });
 
       const numScenes = getSceneCount();
+      latestVisualContext = item.visual || '';
+
       if (Array.isArray(item.geminiScenes) && item.geminiScenes.length) {
-        scenes = Array.from({ length: numScenes }, (_, i) => ({
-          id: Date.now() + i + Math.random(),
-          script: normalizeSceneDialogueByDuration(item.geminiScenes[i]?.dialogue || item.text, i)
-        }));
-        geminiScenePromptsList = Array.from({ length: numScenes }, (_, i) => String(item.geminiScenes[i]?.prompt || '').trim());
+        const sourceScenes = item.geminiScenes;
+        scenes = Array.from({ length: numScenes }, (_, i) => {
+          const matched = sourceScenes[i] || sourceScenes[i % sourceScenes.length] || {};
+          return {
+            id: `v${idx}_s${i}_${Date.now()}`,
+            script: normalizeSceneDialogueByDuration(matched.dialogue || item.text, i)
+          };
+        });
+        geminiScenePromptsList = Array.from({ length: numScenes }, (_, i) => {
+          const matched = sourceScenes[i] || sourceScenes[i % sourceScenes.length] || {};
+          return String(matched.prompt || '').trim();
+        });
         const syncedScript = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = syncedScript;
         updateScriptStats(syncedScript);
-        latestVisualContext = item.visual || '';
         renderScenes();
         renderPromptsFromState();
         runPipelineCheck(false);
@@ -1934,11 +1984,10 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
         const cleanScript = cleanText(item.text);
         document.getElementById('sp-script').value = cleanScript;
         updateScriptStats(cleanScript);
-        latestVisualContext = item.visual || '';
         autoSplitScenesFromScript(false);
       }
 
-      if (notify) showToast(`Đã áp dụng Phương án #${idx + 1}!`);
+      if (notify) showToast(`Đã chuyển sang Kịch bản #${idx + 1} (đã đồng bộ lời thoại & prompt)!`);
     }
 
     function toggleLockCharacterAndProduct() {
@@ -2065,13 +2114,15 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
     function onScriptManualEdit() {
       const raw = document.getElementById('sp-script').value || '';
       updateScriptStats(raw);
-      if (promptGenTimer) clearTimeout(promptGenTimer);
+      cancelPendingPromptRefresh();
       promptGenTimer = setTimeout(() => {
+        promptGenTimer = null;
         autoSplitScenesFromScript(false);
       }, 700);
     }
 
     function autoSplitScenesFromScript(notify = false) {
+      cancelPendingPromptRefresh();
       const numScenes = getSceneCount();
       const { minW, maxW } = getSceneWordBounds();
       const fullText = cleanText(document.getElementById('sp-script').value);
@@ -2110,20 +2161,20 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       }
 
       scenes = buckets.map((arr, i) => ({
-        id: Date.now() + i + Math.random(),
+        id: `sc_${selectedVariantIdx}_${i}_${Date.now()}`,
         script: normalizeSceneDialogueByDuration(arr.join(' '), i)
       }));
 
+      geminiScenePromptsList = [];
       const syncedFull = stitchScenesIntoVoiceover(scenes);
       document.getElementById('sp-script').value = syncedFull;
       updateScriptStats(syncedFull);
 
       renderScenes();
+      renderPromptsFromState();
       runPipelineCheck(false);
       if (checkCustomerKeyReady().ok) {
         regenerateScenePromptsWithGemini(notify);
-      } else {
-        renderPromptsFromState();
       }
     }
 
@@ -2131,10 +2182,12 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       const sc = scenes.find(x => x.id === id);
       if (sc) {
         sc.script = cleanText(val);
+        geminiScenePromptsList = [];
         const joined = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = joined;
         updateScriptStats(joined);
         renderScenes();
+        renderPromptsFromState();
         runPipelineCheck(false);
         scheduleGeminiPromptRefresh(false);
       }
@@ -2167,7 +2220,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
                 <p class="text-[10px] text-slate-300 leading-snug">${escapeHtml(angleHint)}</p>
               </div>
             </div>
-            <textarea rows="2" oninput="updateSceneScript(${sc.id}, this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
+            <textarea rows="2" oninput="updateSceneScript('${escapeAttr(String(sc.id))}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
           </div>
         `;
       }).join('');
@@ -2204,6 +2257,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
           voiceLock: lockId,
           refLabel,
           prodLockText,
+          script: dialogue,
           dialogue,
           direction,
           fullBlock
@@ -2238,14 +2292,14 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       const item = buildScenePromptItems()[idx];
       if (!item) return;
       copyToClipboardSafe(item.fullBlock);
-      showToast(`Đã copy Cảnh ${idx + 1}!`);
+      showToast(`Đã copy Cảnh ${idx + 1} (Kịch bản #${selectedVariantIdx + 1})!`);
     }
 
     function copyFullVoiceoverOnly() {
       const text = stitchScenesIntoVoiceover(buildScenePromptItems());
       if (!text || text === '.') return showToast('Chưa có lời thoại!');
       copyToClipboardSafe(text);
-      showToast('Đã copy lời thoại nối liền!');
+      showToast(`Đã copy lời thoại nối liền của Kịch bản #${selectedVariantIdx + 1}!`);
     }
 
     function copyAllScenePrompts() {
@@ -2254,7 +2308,7 @@ Trả về JSON hợp lệ theo đúng cấu trúc:
       const voiceover = stitchScenesIntoVoiceover(items);
       const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
       copyToClipboardSafe(all);
-      showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover!`);
+      showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover của Kịch bản #${selectedVariantIdx + 1}!`);
     }
 
     function copyAndOpenFlow() {
