@@ -176,11 +176,16 @@
         <div id="content-options-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
 
         <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-bold text-emerald-300">Lời thoại nối liền / Full Voiceover (<span id="script-stats">0 từ • chuẩn 90–120 từ (30–40 từ/cảnh)</span>)</label>
-            <button type="button" onclick="copyFullVoiceoverOnly()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
-              Copy lời thoại
-            </button>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="text-xs font-bold text-emerald-300">Lời thoại nối liền / Full Voiceover (<span id="script-stats">0 từ • trần 0 từ</span>)</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="fitScriptToDurationNow(true)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/30 text-[11px] font-semibold">
+                ✂️ Căn đúng số giây
+              </button>
+              <button type="button" onclick="copyFullVoiceoverOnly()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">
+                Copy lời thoại
+              </button>
+            </div>
           </div>
           <textarea id="sp-script" rows="3" oninput="onScriptManualEdit()" placeholder="Lời thoại do Gemini viết sẽ hiển thị tại đây..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs leading-relaxed text-white focus:border-emerald-500 outline-none"></textarea>
         </div>
@@ -258,11 +263,11 @@
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Độ dài / cảnh (Flow: 4s – 15s)</label>
             <select id="scene-duration-sec" onchange="onSceneDurationChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-sky-500/40 text-xs text-sky-200 font-bold outline-none">
-              <option value="4">4 giây / cảnh (12–16 từ)</option>
-              <option value="6">6 giây / cảnh (18–24 từ)</option>
-              <option value="8">8 giây / cảnh (24–32 từ)</option>
-              <option value="10" selected>10 giây / cảnh (30–40 từ)</option>
-              <option value="15">15 giây / cảnh (45–60 từ)</option>
+              <option value="4">4 giây / cảnh (tối đa 14 từ)</option>
+              <option value="6">6 giây / cảnh (tối đa 21 từ)</option>
+              <option value="8">8 giây / cảnh (tối đa 28 từ)</option>
+              <option value="10" selected>10 giây / cảnh (tối đa 35 từ)</option>
+              <option value="15">15 giây / cảnh (tối đa 52 từ)</option>
             </select>
           </div>
 
@@ -353,7 +358,7 @@
         <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Chế độ linh hoạt: Review sản phẩm + Điện ảnh</span>
-            <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s (30–40 từ/cảnh)</span>
+            <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s</span>
           </div>
           <p id="active-skill-detail" class="text-[11px] text-slate-200 leading-relaxed"></p>
           <p id="sync-audit-text" class="text-[11px] text-amber-200 leading-snug"></p>
@@ -405,7 +410,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-sm font-extrabold text-white">3. Chọn Content để xuất Prompt</h2>
-            <p class="text-[11px] text-slate-400">Chuyển nhanh giữa các phương án Content đã viết — mọi prompt đều do Gemini tự viết theo thiết lập bạn chọn</p>
+            <p class="text-[11px] text-slate-400">Chuyển nhanh giữa các phương án Content — lời thoại tự căn đúng trần giây để không mất chữ</p>
           </div>
           <button type="button" onclick="switchWorkflowStep(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300">
             + Viết thêm Content
@@ -419,11 +424,11 @@
       <section class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Chia cảnh tự động (10s / cảnh • 30–40 từ/cảnh)</span>
-            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Do Gemini chia theo nhịp tự nhiên • Sửa trực tiếp nếu cần</p>
+            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Chia cảnh tự động (10s / cảnh • trần 35 từ/cảnh)</span>
+            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Tự cắt gọn lời thoại theo số giây • Sửa trực tiếp nếu cần</p>
           </div>
           <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 shrink-0">
-            Chia lại & Gemini Prompt
+            Chia lại & Căn giây
           </button>
         </div>
         <div id="scenes-list" class="space-y-2">
@@ -618,6 +623,58 @@
         .trim();
     }
 
+    function tokenizeWords(t) {
+      return String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu) || [];
+    }
+
+    function countWords(t) {
+      return tokenizeWords(t).length;
+    }
+
+    function fitDialogueToMaxWords(rawText, maxWords) {
+      const clean = stripMetaLabelsFromCopy(rawText);
+      const words = tokenizeWords(clean);
+      if (!clean || words.length <= maxWords) return clean;
+
+      const sentences = clean.split(/(?<=[.!?…])\s+/).filter(Boolean);
+      const picked = [];
+      let used = 0;
+      for (const s of sentences) {
+        const wc = countWords(s);
+        if (used + wc <= maxWords) {
+          picked.push(s.trim());
+          used += wc;
+        } else {
+          break;
+        }
+      }
+      if (picked.length > 0 && used >= Math.max(4, Math.floor(maxWords * 0.55))) {
+        return picked.join(' ').trim();
+      }
+
+      const clauses = clean.split(/(?<=[,;:])\s+/).filter(Boolean);
+      const clausePicked = [];
+      let clauseUsed = 0;
+      for (const cl of clauses) {
+        const wc = countWords(cl);
+        if (clauseUsed + wc <= maxWords) {
+          clausePicked.push(cl.trim());
+          clauseUsed += wc;
+        } else {
+          break;
+        }
+      }
+      if (clausePicked.length > 0 && clauseUsed >= Math.max(4, Math.floor(maxWords * 0.55))) {
+        return clausePicked.join(' ').replace(/[,;:]\s*$/, '').trim();
+      }
+
+      const tokenMatches = Array.from(clean.matchAll(/[\p{L}\p{N}_-]+/gu));
+      if (tokenMatches.length <= maxWords) return clean;
+      const lastMatch = tokenMatches[maxWords - 1];
+      const cutPos = lastMatch.index + lastMatch[0].length;
+      return clean.slice(0, cutPos).replace(/[,;:\s-]+$/g, '').trim();
+    }
+
     function stitchScenesIntoVoiceover(sceneItems) {
       return (sceneItems || [])
         .map(s => stripMetaLabelsFromCopy(s?.script ?? s?.dialogue ?? ''))
@@ -790,9 +847,9 @@
     }
 
     function getWordBoundsForSec(sec) {
-      const minW = Math.max(10, Math.round(sec * 3));
-      const maxW = Math.max(minW + 2, Math.round(sec * 4));
-      const targetW = Math.round((minW + maxW) / 2);
+      const maxW = Math.max(8, Math.floor(sec * WORDS_PER_SECOND));
+      const minW = Math.max(5, Math.floor(sec * 2.5));
+      const targetW = Math.max(minW, Math.min(maxW, Math.round(sec * 3.2)));
       return { minW, targetW, maxW };
     }
 
@@ -800,19 +857,33 @@
 
     function updateSceneDurationLabels() {
       const sec = getSceneDurationSec();
-      const { minW, maxW } = getWordBoundsForSec(sec);
+      const { maxW } = getWordBoundsForSec(sec);
       const secTitle = document.getElementById('scenes-section-title');
       const secSub = document.getElementById('scenes-section-sub');
-      if (secTitle) secTitle.textContent = `Chia cảnh tự động (${sec}s / cảnh • ${minW}–${maxW} từ/cảnh)`;
-      if (secSub) secSub.textContent = `Do Gemini chia tự nhiên • Không ép khung • Sửa trực tiếp nếu cần`;
+      if (secTitle) secTitle.textContent = `Chia cảnh tự động (${sec}s / cảnh • trần ${maxW} từ/cảnh)`;
+      if (secSub) secSub.textContent = `Tự cắt gọn lời thoại theo số giây • Không vượt trần tránh mất chữ`;
     }
 
     function onSceneDurationChanged() {
       updateSceneDurationLabels();
       updateSkillBanner();
-      updateScriptStats(document.getElementById('sp-script')?.value || '');
-      if (scenes.length) autoSplitScenesFromScript(false);
-      else runPipelineCheck(false);
+      const currentScript = (document.getElementById('sp-script')?.value || '').trim();
+      if (currentScript) {
+        autoSplitScenesFromScript(false);
+      } else {
+        updateScriptStats('');
+        runPipelineCheck(false);
+      }
+    }
+
+    function fitScriptToDurationNow(notify = true) {
+      const raw = stripMetaLabelsFromCopy(document.getElementById('sp-script')?.value || '');
+      if (!raw) return notify && showToast('Chưa có lời thoại để căn.');
+      const totalCap = getMaxTotalWords();
+      const fitted = fitDialogueToMaxWords(raw, totalCap);
+      document.getElementById('sp-script').value = fitted;
+      autoSplitScenesFromScript(false);
+      if (notify) showToast(`Đã căn lời thoại theo trần ${totalCap} từ (${getSceneCount()} cảnh x ${getSceneDurationSec()}s).`);
     }
 
     function getActiveVideoSkill() {
@@ -847,13 +918,13 @@
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const sec = getSceneDurationSec();
-      const { minW, maxW } = getWordBoundsForSec(sec);
+      const { maxW } = getWordBoundsForSec(sec);
       const vSkill = getActiveVideoSkill();
       const prod3d = getActive3DProductGuidance();
       const is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
       const titleEl = document.getElementById('active-skill-title');
       const detailEl = document.getElementById('active-skill-detail');
-      if (titleEl) titleEl.textContent = `Thiết lập: ${vt} • ${vs} • Flow ${sec}s (${minW}–${maxW} từ/cảnh)`;
+      if (titleEl) titleEl.textContent = `Thiết lập: ${vt} • ${vs} • Flow ${sec}s (trần ${maxW} từ/cảnh)`;
       if (detailEl) {
         detailEl.textContent = `${vSkill.sceneDirectives} | ${is3DOn ? `3D (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
       }
@@ -861,9 +932,9 @@
 
     function getSceneWordStatus(wc) {
       const { minW, maxW } = getSceneWordBounds();
-      if (wc >= minW && wc <= maxW) return { label: `${wc} từ (Chuẩn ${minW}–${maxW})`, cls: 'text-emerald-300' };
-      if (wc < minW) return { label: `${wc} từ (Dưới ${minW} từ)`, cls: 'text-amber-300' };
-      return { label: `${wc} từ (Vượt ${maxW} từ)`, cls: 'text-rose-300' };
+      if (wc <= maxW && wc >= minW) return { label: `${wc}/${maxW} từ (Khớp nhịp)`, cls: 'text-emerald-300' };
+      if (wc <= maxW) return { label: `${wc}/${maxW} từ (Gọn)`, cls: 'text-sky-300' };
+      return { label: `${wc}/${maxW} từ (Vượt trần)`, cls: 'text-rose-300' };
     }
 
     function runPipelineCheck(notify = false) {
@@ -881,7 +952,8 @@
 
       const numScenes = getSceneCount();
       const sec = getSceneDurationSec();
-      okItems.push(`${numScenes} cảnh x ${sec}s (${getDurationSec()}s tổng)`);
+      const { maxW } = getWordBoundsForSec(sec);
+      okItems.push(`${numScenes} cảnh x ${sec}s (trần ${numScenes * maxW} từ)`);
 
       if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) {
         issues.push('Chờ Gemini viết lại Prompt theo Thiết lập mới');
@@ -1233,19 +1305,16 @@
         : 'Chưa có mô tả hoặc ảnh sản phẩm để khóa theo nhân vật.';
     }
 
-    function countWords(t) {
-      const m = String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu);
-      return m ? m.length : 0;
-    }
-
     function updateScriptStats(text) {
       const el = document.getElementById('script-stats');
       if (!el) return;
       const wc = countWords(text);
       const sec = getSceneDurationSec();
-      const { minW, maxW } = getWordBoundsForSec(sec);
+      const { maxW } = getWordBoundsForSec(sec);
+      const totalCap = getMaxTotalWords();
       const est = wc > 0 ? Math.max(1, Math.round(wc / WORDS_PER_SECOND)) : 0;
-      el.textContent = `${wc} từ (~${est}s) • chuẩn ${getMinTotalWords()}–${getMaxTotalWords()} từ (${minW}–${maxW} từ/cảnh ${sec}s)`;
+      const flag = wc > totalCap ? ' • VƯỢT TRẦN' : ' • ĐÚNG TRẦN';
+      el.textContent = `${wc} từ (~${est}s)${flag} • trần ${totalCap} từ (${maxW} từ/cảnh ${sec}s)`;
     }
 
     function onVoiceConfigChanged() {
@@ -1397,7 +1466,7 @@
         ? `Có ảnh tham chiếu nhân vật: ${primaryChar.description || 'Theo ảnh tham chiếu nhân vật'}`
         : 'Chưa đưa ảnh tham chiếu nhân vật';
       return [
-        `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec}s (${minW}–${maxW} từ/cảnh, mục tiêu ~${targetW} từ)`,
+        `Độ dài mỗi cảnh Flow: ${opts.sceneDurationSec}s (trần cứng ${maxW} từ/cảnh, nhịp ${minW}–${targetW} từ)`,
         `CHIA CẢNH: ${vSkill.sceneDirectives}`,
         `Phong cách: ${opts.visualStyle} (${sSkill.look}), Khung hình: ${opts.aspectRatio}`,
         `Giọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, ${lockId}`,
@@ -1434,8 +1503,9 @@ Mô tả sản phẩm:
 "${productSource}"
 
 Hãy tự viết ${count} bài content khác nhau trong mảng "variants":
-- Mỗi bài viết như người thật nói chuyện (tự do chọn hook, nhịp điệu, CTA phù hợp sản phẩm; KHÔNG dùng văn mẫu ép khung, KHÔNG chèn nhãn "Mô tả sản phẩm:", "Content 1:" vào nội dung).
-- Chia mỗi bài thành ${numScenes} đoạn lời thoại (khoảng ${minW}–${maxW} từ/đoạn cho nhịp ${sec}s), đồng thời điền fullVoiceover liền mạch.
+- Mỗi cảnh dài ${sec}s nên lời thoại từng cảnh BẮT BUỘC nằm trong khoảng ${minW}–${targetW} từ và KHÔNG BAO GIỜ vượt quá ${maxW} từ/cảnh để tránh bị mất chữ khi đọc.
+- Mỗi bài viết như người thật nói chuyện (KHÔNG dùng văn mẫu ép khung, KHÔNG chèn nhãn "Mô tả sản phẩm:", "Content 1:" vào nội dung).
+- Chia mỗi bài thành ${numScenes} đoạn lời thoại trong "scenes", đồng thời điền fullVoiceover liền mạch (tổng <= ${numScenes * maxW} từ).
 
 Trả về JSON thuần:
 {"variants":[{"angle":"nhãn ngắn 2-4 từ","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`;
@@ -1444,7 +1514,7 @@ Trả về JSON thuần:
         promptText,
         imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
         jsonMode: true,
-        temperature: 1.0
+        temperature: 0.9
       });
     }
 
@@ -1473,7 +1543,7 @@ Trả về JSON thuần:
 
       try {
         indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết ${count} content trực tiếp từ mô tả sản phẩm...`;
+        if (stepText) stepText.textContent = `Gemini đang viết ${count} content (trần ${maxW} từ/cảnh ${sec}s)...`;
         btn.disabled = true;
         if (btnOneTap) btnOneTap.disabled = true;
 
@@ -1502,10 +1572,12 @@ Trả về JSON thuần:
         if (collected.length) {
           const finalVariants = collected.slice(0, count).map(({ v, idx }) => {
             const rawScenes = Array.isArray(v.scenes) ? v.scenes : [];
-            const geminiScenes = rawScenes.length
-              ? rawScenes.map(sc => ({ dialogue: stripMetaLabelsFromCopy(sc?.dialogue || '') })).filter(s => s.dialogue)
-              : [];
-            const fullText = stripMetaLabelsFromCopy(v.fullVoiceover || stitchScenesIntoVoiceover(geminiScenes));
+            const geminiScenes = rawScenes
+              .slice(0, numScenes)
+              .map(sc => ({ dialogue: fitDialogueToMaxWords(sc?.dialogue || '', maxW) }))
+              .filter(s => s.dialogue);
+            const stitched = stitchScenesIntoVoiceover(geminiScenes);
+            const fullText = stitched || fitDialogueToMaxWords(v.fullVoiceover || '', numScenes * maxW);
             const angleLabel = stripMetaLabelsFromCopy(v.angle || `Góc ${idx + 1}`) || `Góc ${idx + 1}`;
             return {
               tag: `${angleLabel} • ${sec}s`,
@@ -1522,7 +1594,7 @@ Trả về JSON thuần:
               switchWorkflowStep(3);
               await regenerateScenePromptsWithGemini(true);
             } else if (notify) {
-              showToast(`Gemini đã viết ${finalVariants.length} content!`);
+              showToast(`Gemini đã viết ${finalVariants.length} content khớp trần ${sec}s!`);
             }
             return;
           }
@@ -1550,9 +1622,12 @@ Trả về JSON thuần:
       renderPromptsFromState();
 
       const requestSig = getCurrentSetupSignature();
-      const snapshotScenes = scenes.map((sc, idx) => ({ index: idx, script: stripMetaLabelsFromCopy(sc.script) }));
       const sec = getSceneDurationSec();
       const { minW, maxW } = getWordBoundsForSec(sec);
+      const snapshotScenes = scenes.map((sc, idx) => ({
+        index: idx,
+        script: fitDialogueToMaxWords(sc.script, maxW)
+      }));
       const opts = getProductionOptions();
       const prod3d = getActive3DProductGuidance();
       const tool = document.getElementById('video-tool-target')?.value || 'flow';
@@ -1568,7 +1643,7 @@ Trả về JSON thuần:
         durationSec: sec,
         timeRange: `${idx * sec}s-${(idx + 1) * sec}s`,
         wordCount: countWords(sc.script),
-        targetWordRange: `${minW}-${maxW} từ`,
+        maxWordCap: maxW,
         dialogue: sc.script
       }));
 
@@ -1584,6 +1659,7 @@ Thiết lập: ${formatOptionsForPrompt(opts, lockId)}.
 SP khóa: "${prodLockText}" | ${hasCharImg ? `NV: "${primaryChar.description}"` : 'Không tự bịa NV'}.
 Ngôn ngữ prompt: ${lang === 'bilingual' ? 'Việt + Anh ngắn gọn' : 'Tiếng Việt'}.
 3D: ${opts.effect3D ? `BẬT (${prod3d.baseGuide})` : 'TẮT'}.
+Lưu ý nhịp đọc: mỗi cảnh chỉ dài ${sec}s (trần ${maxW} từ), giữ nhịp đọc không vội, không chèn chữ dư thừa.
 Danh sách cảnh: ${JSON.stringify(scenePayload)}
 Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
 
@@ -1675,14 +1751,15 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
       renderStep3ContentSwitcher();
 
       const numScenes = getSceneCount();
+      const { maxW } = getSceneWordBounds();
       latestVisualContext = item.visual || '';
 
       if (Array.isArray(item.geminiScenes) && item.geminiScenes.length === numScenes) {
         scenes = item.geminiScenes.map((s, i) => ({
           id: `v${idx}_s${i}_${Date.now()}`,
-          script: stripMetaLabelsFromCopy(s.dialogue)
+          script: fitDialogueToMaxWords(s.dialogue, maxW)
         }));
-        const syncedScript = item.text || stitchScenesIntoVoiceover(scenes);
+        const syncedScript = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = syncedScript;
         updateScriptStats(syncedScript);
         renderScenes();
@@ -1690,13 +1767,13 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
         runPipelineCheck(false);
         if (autoGeneratePrompt && checkCustomerKeyReady().ok) regenerateScenePromptsWithGemini(false);
       } else {
-        const cleanScript = stripMetaLabelsFromCopy(item.text);
+        const cleanScript = fitDialogueToMaxWords(item.text, numScenes * maxW);
         document.getElementById('sp-script').value = cleanScript;
         updateScriptStats(cleanScript);
         autoSplitScenesFromScript(autoGeneratePrompt);
       }
 
-      if (notify) showToast(`Đã chuyển sang Content ${idx + 1}!`);
+      if (notify) showToast(`Đã chuyển sang Content ${idx + 1} (đã căn trần ${maxW} từ/cảnh)!`);
     }
 
     function toggleLockCharacterAndProduct() {
@@ -1821,6 +1898,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
     function autoSplitScenesFromScript(notify = false) {
       cancelPendingPromptRefresh();
       const numScenes = getSceneCount();
+      const { maxW } = getSceneWordBounds();
       const fullText = stripMetaLabelsFromCopy(document.getElementById('sp-script').value);
       if (!fullText) {
         scenes = [];
@@ -1835,10 +1913,20 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
       const sentences = fullText.split(/(?<=[.!?…])\s+/).filter(Boolean);
       const buckets = Array.from({ length: numScenes }, () => []);
       if (sentences.length >= numScenes) {
-        sentences.forEach((s, i) => buckets[Math.min(i, numScenes - 1)].push(s));
+        let bucketIdx = 0;
+        let bucketWords = 0;
+        for (const s of sentences) {
+          const wc = countWords(s);
+          if (bucketIdx < numScenes - 1 && bucketWords > 0 && bucketWords + wc > maxW) {
+            bucketIdx++;
+            bucketWords = 0;
+          }
+          buckets[bucketIdx].push(s);
+          bucketWords += wc;
+        }
       } else {
-        const words = fullText.split(/\s+/).filter(Boolean);
-        const per = Math.max(1, Math.ceil(words.length / numScenes));
+        const words = tokenizeWords(fullText);
+        const per = Math.max(1, Math.min(maxW, Math.ceil(words.length / numScenes)));
         for (let i = 0; i < numScenes; i++) {
           buckets[i] = [words.slice(i * per, (i + 1) * per).join(' ')];
         }
@@ -1846,8 +1934,12 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
 
       scenes = buckets.map((arr, i) => ({
         id: `sc_${selectedVariantIdx}_${i}_${Date.now()}`,
-        script: arr.join(' ').trim()
+        script: fitDialogueToMaxWords(arr.join(' ').trim(), maxW)
       }));
+
+      const stitched = stitchScenesIntoVoiceover(scenes);
+      document.getElementById('sp-script').value = stitched;
+      updateScriptStats(stitched);
 
       geminiScenePromptsList = [];
       promptSignatureBuilt = '';
@@ -1860,7 +1952,8 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
     function updateSceneScript(id, val) {
       const sc = scenes.find(x => x.id === id);
       if (sc) {
-        sc.script = stripMetaLabelsFromCopy(val);
+        const { maxW } = getSceneWordBounds();
+        sc.script = fitDialogueToMaxWords(val, maxW);
         geminiScenePromptsList = [];
         promptSignatureBuilt = '';
         const joined = stitchScenesIntoVoiceover(scenes);
@@ -1907,6 +2000,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
 
     function buildScenePromptItems() {
       const sec = getSceneDurationSec();
+      const { maxW } = getWordBoundsForSec(sec);
       const opts = getProductionOptions();
       const prod3d = getActive3DProductGuidance();
       const lockId = refreshVoiceLockCode(false);
@@ -1915,7 +2009,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
 
       return scenes.map((sc, idx) => {
         const start = idx * sec;
-        const dialogue = stripMetaLabelsFromCopy(sc.script);
+        const dialogue = fitDialogueToMaxWords(sc.script, maxW);
         const wc = countWords(dialogue);
         const { refLabel } = getSceneRefInfo(idx);
         const aiPrompt = isFreshGemini ? String(geminiScenePromptsList[idx] || '').trim() : '';
@@ -1927,9 +2021,9 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
             ? 'Gemini đang viết prompt cho cảnh này...'
             : 'Chưa có prompt từ Gemini. Bấm "✨ Gemini viết lại Prompt" để tạo.');
 
-        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${start + sec}s • ${wc} từ) ===\nContent: ${selectedVariantIdx + 1} • ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
+        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${start + sec}s • ${wc}/${maxW} từ) ===\nContent: ${selectedVariantIdx + 1} • ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
 
-        return { sceneIndex: idx + 1, duration: sec, timeRange: `${start}s-${start + sec}s`, wordCount: wc, voiceLock: lockId, refLabel, prodLockText, script: dialogue, dialogue, direction, isPending, fullBlock };
+        return { sceneIndex: idx + 1, duration: sec, timeRange: `${start}s-${start + sec}s`, wordCount: wc, maxWords: maxW, voiceLock: lockId, refLabel, prodLockText, script: dialogue, dialogue, direction, isPending, fullBlock };
       });
     }
 
@@ -1944,7 +2038,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
       box.innerHTML = items.map((p, idx) => `
         <div class="p-3 rounded-xl bg-slate-950/95 border ${p.isPending ? 'border-amber-500/35' : 'border-emerald-500/25'} space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'}">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.timeRange}) • ${p.wordCount} từ</span>
+            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'}">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.timeRange}) • ${p.wordCount}/${p.maxWords} từ</span>
             <button type="button" onclick="copySinglePrompt(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-white">Copy Cảnh ${p.sceneIndex}</button>
           </div>
           <p class="text-[10px] text-sky-300 font-semibold">${escapeHtml(p.refLabel)} • SP khóa: ${escapeHtml(p.prodLockText)}</p>
