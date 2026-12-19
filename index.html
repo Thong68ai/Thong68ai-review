@@ -444,15 +444,15 @@
           </select>
         </div>
 
-        <div id="scene-prompts-list" class="space-y-2.5">
+        <div id="scene-prompts-list" class="space-y-3">
           <p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="copyAllScenePrompts()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-xs text-white">
+          <button type="button" onclick="copyAllScenePrompts()" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-xs sm:text-sm text-white">
             📋 Copy Trọn Bộ & Voiceover
           </button>
-          <button type="button" onclick="copyAndOpenFlow()" class="py-2.5 px-3 rounded-xl gemini-btn hover:opacity-95 font-extrabold text-xs text-white">
+          <button type="button" onclick="copyAndOpenFlow()" class="py-3 px-3 rounded-xl gemini-btn hover:opacity-95 font-extrabold text-xs sm:text-sm text-white">
             🎬 Copy & Mở Google Flow
           </button>
         </div>
@@ -576,9 +576,7 @@
 
     function buildCameraAnglePlan(totalScenes, autoAngles) {
       const n = Math.max(1, Number(totalScenes) || 1);
-      if (!autoAngles) {
-        return Array.from({ length: n }, () => 'Giữ cố định góc máy trung cảnh ổn định');
-      }
+      if (!autoAngles) return Array.from({ length: n }, () => 'Giữ cố định góc máy trung cảnh ổn định');
       return Array.from({ length: n }, (_, idx) => {
         if (idx === 0) return CAMERA_ANGLE_POOL[0];
         if (idx === n - 1 && n > 1) return CAMERA_ANGLE_POOL[1];
@@ -706,9 +704,7 @@
       renderStep3ContentSwitcher();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (target === 3) {
-        if (!scenes.length && getSourceScriptForResplit()) {
-          resplitFromCurrentSource(false);
-        }
+        if (!scenes.length && getSourceScriptForResplit()) resplitFromCurrentSource(false);
         if (scenes.length && promptSignatureBuilt !== getCurrentSetupSignature()) {
           setStep3AutoStatus('Đã chuyển sang Mốc 3 — Gemini đang tự động cập nhật Prompt...');
           regenerateScenePromptsWithGemini(false);
@@ -717,18 +713,14 @@
     }
 
     function proceedToGeminiProduction() {
-      if (!scenes.length && getSourceScriptForResplit()) {
-        resplitFromCurrentSource(false);
-      }
+      if (!scenes.length && getSourceScriptForResplit()) resplitFromCurrentSource(false);
       markPromptNeedsGemini(false);
       switchWorkflowStep(3);
       if (scenes.length) regenerateScenePromptsWithGemini(true);
       else showToast('Hãy viết hoặc chọn Content ở Bước 1 trước.');
     }
 
-    function onPromptTargetChanged() {
-      markPromptNeedsGemini(true);
-    }
+    function onPromptTargetChanged() { markPromptNeedsGemini(true); }
 
     function renderStep3ContentSwitcher() {
       const box = document.getElementById('step3-content-switcher');
@@ -920,9 +912,29 @@
     function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
     function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (_) {} }
 
-    function copyToClipboardSafe(text) {
-      if (!text) return;
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+    async function copyToClipboardSafe(text) {
+      const val = String(text || '');
+      if (!val) return false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(val);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (_) {
+        return false;
+      }
     }
 
     function getProductionOptions() {
@@ -1531,20 +1543,50 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       const items = buildScenePromptItems(), box = document.getElementById('scene-prompts-list'); if (!box) return;
       if (!items.length) { box.innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>'; return; }
       box.innerHTML = items.map((p, idx) => `
-        <div class="p-3 rounded-xl bg-slate-950/95 border ${p.isPending ? 'border-amber-500/35' : 'border-emerald-500/25'} space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'}">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.wordCount}/${p.maxWords} từ) • ${escapeHtml(p.cameraAngle)}</span>
-            <button type="button" onclick="copySinglePrompt(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-white">Copy Cảnh ${p.sceneIndex}</button>
+        <div class="p-3.5 rounded-xl bg-slate-950/95 border ${p.isPending ? 'border-amber-500/35' : 'border-emerald-500/30'} space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'} leading-snug">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.wordCount}/${p.maxWords} từ) • ${escapeHtml(p.cameraAngle)}</span>
+            <button type="button" id="btn-copy-scene-${idx}" onclick="copySinglePrompt(${idx})" class="w-full sm:w-auto px-4 py-2.5 rounded-xl ${p.isPending ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'gradient-btn text-white shadow-lg hover:opacity-95'} text-xs sm:text-sm font-extrabold shrink-0 transition-all flex items-center justify-center gap-1.5">
+              <span>📋</span><span>Copy Cảnh ${p.sceneIndex}</span>
+            </button>
           </div>
-          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-xs text-amber-200">"${escapeHtml(p.dialogue)}"</div>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-amber-200">"${escapeHtml(p.dialogue)}"</div>
           <p class="text-xs ${p.isPending ? 'text-amber-200/90 italic' : 'text-slate-200'} leading-relaxed whitespace-pre-line select-all">${escapeHtml(p.direction)}</p>
         </div>`).join('');
     }
 
-    function copySinglePrompt(idx) { const it = buildScenePromptItems()[idx]; if (!it || it.isPending) return showToast('Chờ Gemini viết xong!'); copyToClipboardSafe(it.fullBlock); showToast(`Đã copy Cảnh ${idx + 1}!`); }
-    function copyFullVoiceoverOnly() { const t = stitchScenesIntoVoiceover(buildScenePromptItems()); if (!t) return showToast('Chưa có lời thoại!'); copyToClipboardSafe(t); showToast('Đã copy lời thoại!'); }
-    function copyAllScenePrompts() { const items = buildScenePromptItems(); if (!items.length || items.some(x => x.isPending)) return showToast('Chờ Gemini viết xong!'); copyToClipboardSafe(items.map(x => x.fullBlock).join('\n\n')); showToast('Đã copy trọn bộ!'); }
-    function copyAndOpenFlow() { copyAllScenePrompts(); setTimeout(() => { try { window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); } catch (_) {} }, 350); }
+    async function copySinglePrompt(idx) {
+      const it = buildScenePromptItems()[idx];
+      if (!it || it.isPending) return showToast('Chờ Gemini viết xong!');
+      const ok = await copyToClipboardSafe(it.fullBlock);
+      const btn = document.getElementById(`btn-copy-scene-${idx}`);
+      if (ok && btn) {
+        const prev = btn.innerHTML;
+        btn.innerHTML = `<span>✓</span><span>Đã Copy Cảnh ${idx + 1}</span>`;
+        setTimeout(() => { btn.innerHTML = prev; }, 1400);
+      }
+      showToast(ok ? `Đã copy Cảnh ${idx + 1}!` : 'Trình duyệt chặn copy — hãy bôi đen prompt.');
+    }
+
+    async function copyFullVoiceoverOnly() {
+      const t = stitchScenesIntoVoiceover(buildScenePromptItems());
+      if (!t) return showToast('Chưa có lời thoại!');
+      const ok = await copyToClipboardSafe(t);
+      showToast(ok ? 'Đã copy lời thoại!' : 'Trình duyệt chặn copy.');
+    }
+
+    async function copyAllScenePrompts() {
+      const items = buildScenePromptItems();
+      if (!items.length || items.some(x => x.isPending)) return showToast('Chờ Gemini viết xong!');
+      const ok = await copyToClipboardSafe(items.map(x => x.fullBlock).join('\n\n'));
+      showToast(ok ? 'Đã copy trọn bộ!' : 'Trình duyệt chặn copy.');
+    }
+
+    async function copyAndOpenFlow() {
+      await copyAllScenePrompts();
+      setTimeout(() => { try { window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); } catch (_) {} }, 350);
+    }
+
     function previewVoice() { showToast(`Giọng ${document.getElementById('voice-region')?.value || 'Miền Bắc'}`); }
 
     function fillSample() {
