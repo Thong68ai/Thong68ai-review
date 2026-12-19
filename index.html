@@ -527,19 +527,19 @@
     const MAX_CONTENT_VARIANTS = 10;
 
     const HOOK_STARTERS = [
-      'Đừng vội lướt qua nếu bạn chưa thử',
-      'Thật sự bất ngờ sau lần đầu cầm',
-      'Ít ai để ý điểm này khi chọn',
-      'Một chi tiết nhỏ quyết định trải nghiệm',
-      'Nghe thì đơn giản nhưng lên tay khác hẳn',
-      'Nếu đang phân vân giữa nhiều lựa chọn thì xem ngay'
+      'Trời nắng gắt thế này mà ra đường không có kính mát thì chịu sao nổi',
+      'Thử đeo lên rồi mới thấy chiếc kính này khác hẳn mấy mẫu thường',
+      'Đang tìm kính che nắng vừa gọn nhẹ vừa dễ phối đồ thì xem ngay',
+      'Một điểm nhỏ khiến nhiều người đổi sang kính này ngay từ lần đầu',
+      'Nhìn ngoài đã thấy dáng đẹp, lên mặt còn gọn gàng hơn nữa',
+      'Ai hay phải di chuyển ngoài trời chắc chắn sẽ quan tâm mẫu này'
     ];
 
     const CTA_ENDINGS = [
-      'Anh chị bấm vào giỏ hàng bên dưới để chọn đúng mẫu và chốt ưu đãi hôm nay nhé.',
-      'Ai đang cần dùng thử thì đặt ngay ở link đính kèm để kịp giữ giá tốt.',
-      'Nhấn vào giỏ hàng xem chi tiết màu và đặt mua ngay trước khi hết hàng nha.',
-      'Thấy hợp nhu cầu thì bấm giỏ hàng chốt đơn liền tay để nhận hỗ trợ đổi size nhé.'
+      'Anh chị bấm vào giỏ hàng bên dưới để chọn đúng màu và đặt mua ngay nhé.',
+      'Thích dáng này thì chốt đơn ở giỏ hàng ngay hôm nay để kịp giá tốt.',
+      'Nhấn vào giỏ hàng xem chi tiết rồi chọn mẫu ưng ý liền tay nha.',
+      'Cần dùng đi nắng hằng ngày thì bấm giỏ hàng đặt ngay bên dưới nhé.'
     ];
 
     const VIDEO_TYPE_SKILLS = {
@@ -625,16 +625,16 @@
     ];
 
     const CONTENT_ANGLES = [
-      'Mở đầu đánh trúng nỗi băn khoăn',
-      'Khai thác chi tiết chất liệu & hoàn thiện',
-      'Góc nhìn so sánh thực tế',
-      'Tình huống sử dụng hằng ngày',
-      'Điểm cộng nhỏ nhưng đáng tiền',
-      'Góc kể chuyện trải nghiệm thật',
+      'Bắt trend nỗi đau đi nắng',
+      'Soi chất liệu & cảm giác đeo',
+      'Góc nhìn phối đồ hằng ngày',
+      'Review thẳng thắn sau vài ngày',
+      'Điểm cộng nhỏ đáng tiền',
+      'Kể chuyện trải nghiệm thực tế',
       'Tập trung công năng nổi bật',
-      'Góc nhìn tối giản & tiện lợi',
+      'Tối giản gọn nhẹ dễ dùng',
       'Gợi ý chọn đúng nhu cầu',
-      'Chốt ưu đãi & kêu gọi mua hàng'
+      'Chốt ưu đãi & kêu gọi mua'
     ];
 
     let activeWorkflowStep = 1;
@@ -696,6 +696,15 @@
       }
     }
 
+    function stripMetaLabelsFromCopy(rawText) {
+      return String(rawText || '')
+        .replace(/mô tả sản phẩm\s*:\s*/gi, '')
+        .replace(/(?:^|\s)[•\-–—*]\s*(loại kính|chất liệu|màu sắc|kiểu dáng|công năng|tính năng|thương hiệu|đặc điểm)\s*:\s*/gi, ' ')
+        .replace(/\b(content\s*\d+\s*[:\-–—]?\s*)+/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function normalizeForCompare(str) {
       return String(str || '')
         .toLowerCase()
@@ -705,7 +714,7 @@
     }
 
     function collapseDuplicatePhraseInScene(rawText) {
-      let txt = String(rawText || '').replace(/\s+/g, ' ').trim();
+      let txt = stripMetaLabelsFromCopy(rawText);
       if (!txt) return '';
 
       const segments = txt.split(/(?<=[.!?;:])\s+/).map(s => s.trim()).filter(Boolean);
@@ -728,18 +737,12 @@
         });
         if (!alreadyCovered) {
           dedupedSegments.push(seg);
-        } else if (dedupedSegments.length) {
-          const lastIdx = dedupedSegments.length - 1;
-          const lastNorm = normalizeForCompare(dedupedSegments[lastIdx]);
-          if (normSeg.length > lastNorm.length + 18 && normSeg.startsWith(lastNorm.slice(0, Math.min(20, lastNorm.length)))) {
-            dedupedSegments[lastIdx] = seg;
-          }
         }
       }
 
       txt = dedupedSegments.join(' ');
       const words = txt.split(/\s+/).filter(Boolean);
-      for (let len = Math.min(14, Math.floor(words.length / 2)); len >= 5; len--) {
+      for (let len = Math.min(12, Math.floor(words.length / 2)); len >= 5; len--) {
         for (let i = 0; i <= words.length - len * 2; i++) {
           const a = normalizeForCompare(words.slice(i, i + len).join(' '));
           const b = normalizeForCompare(words.slice(i + len, i + len * 2).join(' '));
@@ -866,7 +869,7 @@
 
     function hasHookOpening(text) {
       const t = String(text || '').toLowerCase();
-      return /(đừng vội|lướt qua|bất ngờ|sai lầm|sự thật|tại sao|mẹo|bí quyết|cảnh báo|nếu bạn|khác biệt|thử ngay)/.test(t);
+      return /(đừng vội|lướt qua|bất ngờ|sai lầm|sự thật|tại sao|mẹo|bí quyết|cảnh báo|nếu bạn|khác biệt|thử ngay|nắng gắt|ra đường|đeo lên)/.test(t);
     }
 
     function hasBuyCtaEnding(text) {
@@ -877,19 +880,12 @@
     function deduplicateScenesScript(sceneItems) {
       if (!Array.isArray(sceneItems) || sceneItems.length <= 1) return sceneItems || [];
       const seenOpenings = new Set();
-      const altMidChunks = [
-        'Điểm cộng rõ nhất nằm ở độ hoàn thiện thực tế khi cầm nắm và thao tác liên tục',
-        'Khi đưa vào sử dụng hằng ngày, cấu trúc và độ ổn định giữ được sự cân bằng tốt',
-        'So với các mẫu cùng tầm, chi tiết nhỏ được xử lý gọn gàng và ít gây vướng víu',
-        'Cảm giác chuyển động mượt mà giúp tiết kiệm thời gian mà vẫn giữ đúng form ban đầu'
-      ];
       return sceneItems.map((sc, idx) => {
         let text = collapseDuplicatePhraseInScene(sc.dialogue || sc.script || '');
         const words = text.split(/\s+/).filter(Boolean);
         const keySig = normalizeForCompare(words.slice(0, 6).join(' '));
-        if (idx > 0 && seenOpenings.has(keySig)) {
-          const alt = altMidChunks[(idx + generationRunCounter) % altMidChunks.length];
-          text = normalizeSceneDialogueByDuration(`${alt}, ${words.slice(4).join(' ')}`, idx, false);
+        if (idx > 0 && seenOpenings.has(keySig) && words.length > 6) {
+          text = normalizeSceneDialogueByDuration(words.slice(3).join(' '), idx, true);
         }
         seenOpenings.add(normalizeForCompare(text.split(/\s+/).slice(0, 6).join(' ')));
         return { ...sc, dialogue: text, script: text };
@@ -898,9 +894,8 @@
 
     function ensureHookAndCtaOnScenes(sceneItems, prodName = 'sản phẩm') {
       if (!Array.isArray(sceneItems) || !sceneItems.length) return [];
-      const shortProd = String(prodName || 'sản phẩm').split(/[,.-]/)[0].trim().slice(0, 45) || 'sản phẩm';
       const runSeed = generationRunCounter + Math.floor(Math.random() * 100);
-      const out = sceneItems.map((sc, idx) => ({
+      const out = sceneItems.map((sc) => ({
         ...sc,
         dialogue: collapseDuplicatePhraseInScene(sc.dialogue || sc.script || '')
       }));
@@ -909,13 +904,10 @@
       if (!hasHookOpening(first.dialogue)) {
         const starter = HOOK_STARTERS[runSeed % HOOK_STARTERS.length];
         const body = first.dialogue.replace(/[.!?…]+$/, '');
-        first.dialogue = normalizeSceneDialogueByDuration(
-          `${starter} ${shortProd}: ${body.charAt(0).toLowerCase() + body.slice(1)}`,
-          0,
-          true
-        );
-      } else {
-        first.dialogue = collapseDuplicatePhraseInScene(first.dialogue);
+        const combined = body ? `${starter}. ${body}.` : `${starter}.`;
+        first.dialogue = countWords(combined) <= getSceneWordBounds().maxW + 6
+          ? collapseDuplicatePhraseInScene(combined)
+          : collapseDuplicatePhraseInScene(first.dialogue);
       }
 
       const lastIdx = out.length - 1;
@@ -923,12 +915,10 @@
       if (!hasBuyCtaEnding(last.dialogue)) {
         const cta = CTA_ENDINGS[(runSeed + lastIdx) % CTA_ENDINGS.length];
         const baseLast = last.dialogue.replace(/[.!?…]+$/, '');
-        const combined = `${baseLast}. ${cta}`;
-        last.dialogue = countWords(combined) <= getSceneWordBounds().maxW
+        const combined = baseLast ? `${baseLast}. ${cta}` : cta;
+        last.dialogue = countWords(combined) <= getSceneWordBounds().maxW + 6
           ? collapseDuplicatePhraseInScene(combined)
-          : normalizeSceneDialogueByDuration(cta, lastIdx, true);
-      } else {
-        last.dialogue = collapseDuplicatePhraseInScene(last.dialogue);
+          : collapseDuplicatePhraseInScene(cta);
       }
 
       return deduplicateScenesScript(out);
@@ -1051,42 +1041,20 @@
     }
 
     function normalizeSceneDialogueByDuration(rawText, sceneIndex = 0, preserveCleanEnding = false) {
-      const { minW, targetW, maxW } = getSceneWordBounds();
-      let txt = collapseDuplicatePhraseInScene(rawText).replace(/\.$/, '');
+      const { minW, maxW } = getSceneWordBounds();
+      let txt = collapseDuplicatePhraseInScene(rawText);
       if (!txt) {
-        txt = sceneIndex === 0
-          ? 'Đừng vội lướt qua nếu bạn muốn xem cách sản phẩm này xử lý tình huống thực tế ngay trên tay.'
-          : 'Bấm vào giỏ hàng bên dưới để chọn đúng phiên bản và đặt mua ngay hôm nay nhé.';
+        return sceneIndex === 0
+          ? 'Trời nắng gắt thế này ra đường mà thiếu kính bảo vệ mắt thì khó chịu lắm.'
+          : 'Bấm vào giỏ hàng bên dưới để chọn đúng mẫu và đặt mua ngay hôm nay nhé.';
       }
       const words = txt.split(/\s+/).filter(Boolean);
-      if (words.length > maxW) {
-        const sliced = words.slice(0, maxW).join(' ');
+      const cap = preserveCleanEnding ? maxW + 8 : maxW;
+      if (words.length > cap) {
+        const sliced = words.slice(0, cap).join(' ');
         const sentMatch = sliced.match(/^(.*[.!?…])[^.!?…]*$/);
         if (sentMatch && countWords(sentMatch[1]) >= minW) return collapseDuplicatePhraseInScene(sentMatch[1]);
         return collapseDuplicatePhraseInScene(sliced.replace(/[,;:\s-]+$/, ''));
-      }
-      if (!preserveCleanEnding && words.length < minW) {
-        const fillerChunks = [
-          'chi tiết thực tế được thể hiện rõ qua từng góc quay cận cảnh',
-          'giúp bạn dễ đánh giá độ bền và tính ứng dụng hằng ngày',
-          'không cần chỉnh sửa cầu kỳ vẫn giữ được sự đồng nhất cao',
-          'phù hợp cho cả nhu cầu cá nhân lẫn làm quà tặng gọn gàng'
-        ];
-        let merged = txt;
-        let fIdx = sceneIndex + generationRunCounter;
-        while (countWords(merged) < minW) {
-          const candidate = fillerChunks[fIdx % fillerChunks.length];
-          if (!normalizeForCompare(merged).includes(normalizeForCompare(candidate.slice(0, 18)))) {
-            merged = `${merged.replace(/[.!?…]+$/, '')}, ${candidate}`;
-          }
-          fIdx += 1;
-          if (fIdx > sceneIndex + generationRunCounter + 6) break;
-          if (countWords(merged) > maxW) {
-            merged = merged.split(/\s+/).slice(0, targetW).join(' ');
-            break;
-          }
-        }
-        return collapseDuplicatePhraseInScene(merged);
       }
       return collapseDuplicatePhraseInScene(txt);
     }
@@ -1197,18 +1165,13 @@
     }
 
     function cleanText(raw) {
-      let s = String(raw || '').replace(/\s+/g, ' ').trim();
+      let s = stripMetaLabelsFromCopy(raw);
       for (const rx of BANNED_WORDS) s = s.replace(rx, 'phù hợp');
       if (s) {
         s = s.charAt(0).toUpperCase() + s.slice(1);
         if (!/[.!?…]$/.test(s)) s += '.';
       }
       return s;
-    }
-
-    function resolveNicheLabel(text, aiLabel = '') {
-      const key = resolveNicheKey(text, aiLabel);
-      return NICHE_LABELS[key] || NICHE_LABELS.personal_care;
     }
 
     function getProductionOptions() {
@@ -1680,10 +1643,10 @@
       const angle = CONTENT_ANGLES[variantIdx % CONTENT_ANGLES.length];
       const baseScenes = Array.isArray(baseVariant?.geminiScenes) && baseVariant.geminiScenes.length
         ? baseVariant.geminiScenes
-        : Array.from({ length: numScenes }, (_, sIdx) => ({ dialogue: normalizeSceneDialogueByDuration(baseVariant?.text || '', sIdx) }));
+        : Array.from({ length: numScenes }, (_, sIdx) => ({ dialogue: normalizeSceneDialogueByDuration(baseVariant?.text || '', sIdx, true) }));
       const altScenes = ensureHookAndCtaOnScenes(
         Array.from({ length: numScenes }, (_, sIdx) => ({
-          dialogue: normalizeSceneDialogueByDuration(baseScenes[sIdx]?.dialogue || '', sIdx)
+          dialogue: normalizeSceneDialogueByDuration(baseScenes[sIdx]?.dialogue || '', sIdx, true)
         })),
         lockedProductSpec || getActiveDesc()
       );
@@ -1718,22 +1681,23 @@
     }
 
     async function fetchContentBatchFromGemini(apiKey, productSource, count, numScenes, sec, minW, targetW, maxW, recentHooks, batchOffset, nonce) {
-      const angleHints = Array.from({ length: count }, (_, i) => `Content ${batchOffset + i + 1}: ${CONTENT_ANGLES[(batchOffset + i) % CONTENT_ANGLES.length]}`).join(' | ');
-      const promptText = `Bạn là copywriter viết lời thoại/kịch bản sản phẩm tiếng Việt. Mã lần tạo: ${nonce}-B${batchOffset}.
-CHỈ DỰA VÀO MÔ TẢ SẢN PHẨM DƯỚI ĐÂY ĐỂ VIẾT BÀI — TUYỆT ĐỐI KHÔNG dùng thông tin từ phần thiết lập video, phong cách, giọng nói hay hiệu ứng 3D.
+      const angleHints = Array.from({ length: count }, (_, i) => `${CONTENT_ANGLES[(batchOffset + i) % CONTENT_ANGLES.length]}`).join(' | ');
+      const promptText = `Bạn là copywriter viết bài content bán hàng/review ngắn gọn, tự nhiên bằng tiếng Việt để đọc voiceover video. Mã lần tạo: ${nonce}-B${batchOffset}.
+CHỈ DỰA VÀO MÔ TẢ SẢN PHẨM DƯỚI ĐÂY — KHÔNG dùng thiết lập video, phong cách, giọng nói hay 3D.
 
 Mô tả sản phẩm:
 "${productSource}"
 
-YÊU CẦU BẮT BUỘC:
-1. Viết ĐÚNG ${count} phương án content KHÁC NHAU trong mảng "variants" (${angleHints}).
-2. Mỗi phương án chia ${numScenes} đoạn lời thoại (tương ứng ${sec}s/đoạn, mỗi đoạn ${minW}–${maxW} từ, mục tiêu ~${targetW} từ).
-3. Đoạn 1 mở đầu bằng câu HOOK giữ chân tự nhiên, KHÔNG lặp lại cụm từ hay tên sản phẩm 2 lần trong cùng 1 đoạn (tránh trùng hook cũ: ${recentHooks.join(' | ') || 'không có'}).
-4. Các đoạn giữa khai thác các khía cạnh khác nhau của sản phẩm, không lặp câu.
-5. Đoạn cuối có lời kêu gọi mua hàng ngắn gọn, tự nhiên.
+YÊU CẦU:
+1. Viết ĐÚNG ${count} bài content KHÁC NHAU trong mảng "variants" (gợi ý góc viết: ${angleHints}).
+2. Mỗi bài viết như lời người thật đang nói chuyện (văn nói tự nhiên, KHÔNG viết kiểu liệt kê nhãn như "Mô tả sản phẩm:", "Loại kính:", "Chất liệu:", KHÔNG lặp lại "Content 1:" trong angle).
+3. Chia mỗi bài thành ${numScenes} đoạn (mỗi đoạn ${minW}–${maxW} từ, mục tiêu ~${targetW} từ), ghép lại thành 1 bài content liền mạch:
+   - Đoạn 1: câu mở đầu thu hút (tránh trùng: ${recentHooks.join(' | ') || 'không có'}).
+   - Các đoạn giữa: nêu lợi ích/trải nghiệm thật từ mô tả sản phẩm, không lặp ý.
+   - Đoạn cuối: kêu gọi bấm giỏ hàng / đặt mua tự nhiên.
 
 Trả về JSON thuần:
-{"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`;
+{"variants":[{"angle":"tên góc ngắn","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`;
 
       return callGeminiApiWithKey(apiKey, getGeminiModel(), {
         promptText,
@@ -1800,7 +1764,7 @@ Trả về JSON thuần:
             const normalized = Array.from({ length: numScenes }, (_, sIdx) => {
               const sc = rawScenes[sIdx] || rawScenes[sIdx % Math.max(1, rawScenes.length)] || {};
               return {
-                dialogue: normalizeSceneDialogueByDuration(sc?.dialogue || v.fullVoiceover || '', sIdx)
+                dialogue: normalizeSceneDialogueByDuration(sc?.dialogue || v.fullVoiceover || '', sIdx, true)
               };
             });
             const finalScenes = ensureHookAndCtaOnScenes(normalized, lockedProductSpec || productSource);
@@ -1978,7 +1942,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
           const matched = sourceScenes[i] || sourceScenes[i % Math.max(1, sourceScenes.length)] || {};
           return {
             id: `v${idx}_s${i}_${Date.now()}`,
-            dialogue: normalizeSceneDialogueByDuration(matched.dialogue || item.text, i)
+            dialogue: normalizeSceneDialogueByDuration(matched.dialogue || item.text, i, true)
           };
         });
         const finalScenes = ensureHookAndCtaOnScenes(normalized, lockedProductSpec || getActiveDesc());
@@ -2154,7 +2118,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
 
       const normalized = buckets.map((arr, i) => ({
         id: `sc_${selectedVariantIdx}_${i}_${Date.now()}`,
-        dialogue: normalizeSceneDialogueByDuration(arr.join(' '), i)
+        dialogue: normalizeSceneDialogueByDuration(arr.join(' '), i, true)
       }));
       const finalScenes = ensureHookAndCtaOnScenes(normalized, lockedProductSpec || getActiveDesc());
       scenes = finalScenes.map(s => ({ id: s.id, script: s.dialogue }));
