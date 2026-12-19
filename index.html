@@ -188,7 +188,7 @@
           <h2 class="text-sm font-extrabold text-white">2. Thiết lập thông số & Tùy chọn sản xuất</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Loại video</label>
             <select id="video-type" onchange="onSkillSelectionChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
@@ -198,15 +198,6 @@
               <option value="Kể chuyện">Kể chuyện</option>
               <option value="Giáo dục">Giáo dục</option>
               <option value="Vlog">Vlog</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Giọng nói</label>
-            <select id="voice-region" onchange="onVoiceConfigChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
-              <option value="Miền Bắc" selected>Miền Bắc</option>
-              <option value="Miền Trung">Miền Trung</option>
-              <option value="Miền Nam">Miền Nam</option>
             </select>
           </div>
 
@@ -325,15 +316,18 @@
           </label>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-          <div class="sm:col-span-3 space-y-1">
-            <label class="block text-xs font-medium text-slate-300">Mô tả giọng nói</label>
-            <input id="voice-description" type="text" oninput="onVoiceConfigChanged()" placeholder="VD: giọng nữ miền Bắc 35 tuổi, ấm áp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-orange-500 outline-none">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Giọng nói</label>
+            <select id="voice-region" onchange="onVoiceConfigChanged()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white font-semibold outline-none">
+              <option value="Miền Bắc" selected>Miền Bắc</option>
+              <option value="Miền Trung">Miền Trung</option>
+              <option value="Miền Nam">Miền Nam</option>
+            </select>
           </div>
-          <div class="flex items-end">
-            <button type="button" onclick="previewVoice()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300">
-              ▶ Nghe thử
-            </button>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Mô tả giọng nói</label>
+            <input id="voice-description" type="text" oninput="onVoiceConfigChanged()" placeholder="VD: giọng ấm áp, tự nhiên, rõ lời" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-orange-500 outline-none">
           </div>
         </div>
 
@@ -351,7 +345,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Nhân vật & Ảnh tham chiếu (Ảnh A)</span>
-            <p id="lock-status-subtext" class="text-[11px] text-slate-400">Khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật</p>
+            <p id="lock-status-subtext" class="text-[11px] text-slate-400">Khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật (giữ nguyên mẫu ảnh, không đổi giới tính)</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btn-lock-char" onclick="toggleLockCharacterAndProduct()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300">
@@ -512,7 +506,6 @@
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
-    // Nhịp đọc an toàn: 10s tối đa 40 từ để không mất lời khi dựng/lồng tiếng
     const VIDEO_TYPE_SKILLS = {
       'Quảng cáo bán hàng': { targetWps: 3.8, maxWps: 4.0, paceLabel: 'Nhanh gọn, chốt lợi ích', sceneDirectives: 'Mở đầu bật điểm mạnh nhất, thân bài nêu công dụng/điểm mạnh rõ ràng, kết bài kêu gọi.', cameraRule: 'Góc rộng bối cảnh, góc nghiêng và cận cảnh', copyStyle: 'Câu ngắn dứt khoát, đủ công dụng & điểm mạnh.' },
       'Review sản phẩm': { targetWps: 3.7, maxWps: 4.0, paceLabel: 'Trải nghiệm thực tế, đủ ý', sceneDirectives: 'Soi chất liệu, kiểm chứng công năng, chỉ rõ ưu điểm nổi bật.', cameraRule: 'POV cầm trên tay, cận cảnh chi tiết', copyStyle: 'Tự nhiên như người dùng thật, nêu đủ 2–3 điểm mạnh.' },
@@ -569,7 +562,7 @@
     let activeWorkflowStep = 1, sceneCountValue = 3, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
     let lockCharacterAndProduct = true, latestVisualContext = '', generatedVariants = [], selectedVariantIdx = 0;
     let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', isGeneratingPrompts = false;
-    let characters = [{ id: 1, name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', description: '', images: [] }];
+    let characters = [{ id: 1, name: 'Nhân vật / Mẫu tham chiếu (Ảnh A)', description: '', images: [] }];
     let scenes = [], isGeminiVerified = false, verifiedKeyFingerprint = '', toastTimer = null, promptGenTimer = null;
 
     function setErrorBanner(msg) {
@@ -640,6 +633,7 @@
         lang: document.getElementById('prompt-lang-mode')?.value || 'vi',
         lockedProductSpec,
         lockCharacterAndProduct,
+        hasProductImg: Boolean(descImageDataUrl),
         charDesc: (characters[0]?.description || '').trim(),
         charImgCount: (characters[0]?.images || []).length
       });
@@ -1166,6 +1160,7 @@
       document.getElementById('desc-img-preview').src = descImageDataUrl;
       document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
       e.target.value = ''; syncProductLockFromSource(false);
+      if (scenes.length) markPromptNeedsGemini(true);
     }
 
     async function handleDescPaste(e) {
@@ -1178,6 +1173,7 @@
             document.getElementById('desc-img-preview').src = descImageDataUrl;
             document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
             syncProductLockFromSource(false);
+            if (scenes.length) markPromptNeedsGemini(true);
           }
           return;
         }
@@ -1192,6 +1188,7 @@
       document.getElementById('desc-img-preview-wrap').classList.add('hidden');
       document.getElementById('desc-img-input').value = '';
       syncProductLockFromSource(false);
+      if (scenes.length) markPromptNeedsGemini(true);
     }
 
     async function readProductImageToDesc(notify = true) {
@@ -1199,7 +1196,7 @@
       const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
       try {
         setErrorBanner('');
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: 'Mô tả ngắn gọn sản phẩm trong ảnh (chất liệu, kiểu dáng, công năng).', imageDataUrls: [descImageDataUrl], temperature: 0.35 });
+        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: 'Mô tả ngắn gọn sản phẩm trong ảnh (chất liệu, kiểu dáng, công năng, màu sắc). Không suy diễn giới tính người mẫu.', imageDataUrls: [descImageDataUrl], temperature: 0.35 });
         visionProductSpec = stripMetaLabelsFromCopy(raw);
         const inp = document.getElementById('sp-desc');
         inp.value = !inp.value.trim() ? visionProductSpec : `${inp.value.trim()} ${visionProductSpec}`;
@@ -1264,6 +1261,22 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
       }
     }
 
+    function buildReferenceMediaPayload() {
+      const images = [];
+      const roles = [];
+      if (descImageDataUrl) {
+        images.push(descImageDataUrl);
+        roles.push('Ảnh 1 = Ảnh sản phẩm tham chiếu (giữ nguyên kiểu dáng, màu sắc, bao bì, chi tiết gốc)');
+      }
+      const primaryChar = characters[0] || { description: '', images: [] };
+      for (const img of (primaryChar.images || [])) {
+        if (images.length >= 4) break;
+        images.push(img);
+        roles.push(`Ảnh ${images.length} = Ảnh mẫu tham chiếu (Ảnh A — giữ nguyên người/vóc dáng/trang phục gốc, TUYỆT ĐỐI KHÔNG đổi giới tính)`);
+      }
+      return { images, roles };
+    }
+
     async function regenerateScenePromptsWithGemini(notify = true) {
       if (!scenes.length) { renderPromptsFromState(); return; }
       const apiKey = ensureCustomerGeminiKey(notify, notify);
@@ -1279,15 +1292,22 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
       const lang = document.getElementById('prompt-lang-mode')?.value || 'vi', lockId = refreshVoiceLockCode();
       const primaryChar = characters[0] || { description: '', images: [] };
       const prodLockText = lockedProductSpec || getActiveDesc() || 'sản phẩm theo ảnh tham chiếu';
+      const refPayload = buildReferenceMediaPayload();
 
       try {
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
           promptText: `Viết prompt cho ${tool.toUpperCase()} (${opts.videoType}, ${opts.visualStyle}, ${opts.aspectRatio}, ${lockId}, 3D=${opts.effect3D ? prod3d.baseGuide : 'TẮT'}, ngôn ngữ=${lang}).
-SP khóa: "${prodLockText}". Cảnh: ${JSON.stringify(snapshotScenes)}.
+QUY TẮC BẮT BUỘC VỀ NHÂN VẬT & ẢNH THAM CHIẾU:
+- KHÔNG tự viết hoặc tự suy diễn giới tính (nam/nữ), tuổi, sắc tộc hay danh tính nhân vật mới.
+- Nếu có ảnh mẫu tham chiếu (Ảnh A), luôn bám sát ngoại hình/giới tính trong ảnh mẫu; tuyệt đối không biến mẫu nữ thành nam hoặc ngược lại.
+- Vai trò ảnh đính kèm: ${refPayload.roles.length ? refPayload.roles.join(' | ') : 'Không có ảnh đính kèm'}.
+- Ghi chú người dùng về mẫu (nếu có): "${stripMetaLabelsFromCopy(primaryChar.description || '')}".
+- SP khóa: "${prodLockText}".
+- Cảnh: ${JSON.stringify(snapshotScenes)}.
 Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
-          imageDataUrls: [descImageDataUrl, ...(primaryChar.images || [])].filter(Boolean).slice(0, 4),
+          imageDataUrls: refPayload.images,
           jsonMode: true,
-          temperature: 0.85
+          temperature: 0.75
         });
         const m = String(raw || '').match(/\{[\s\S]*\}/);
         const parsed = m ? JSON.parse(m[0]) : null;
@@ -1354,11 +1374,11 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       if (lockCharacterAndProduct) {
         btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300';
         btn.textContent = '🔒 Đã khóa NV + SP';
-        sub.textContent = 'Đang khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật';
+        sub.textContent = 'Đang khóa ảnh mẫu tham chiếu + khóa sản phẩm (không tự đổi giới tính)';
       } else {
         btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200';
         btn.textContent = '🔓 Mở khóa NV + SP';
-        sub.textContent = 'Đang mở khóa — cho phép cập nhật lại nhân vật & sản phẩm';
+        sub.textContent = 'Đang mở khóa — cho phép cập nhật lại mẫu tham chiếu & sản phẩm';
       }
     }
 
@@ -1370,7 +1390,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       markPromptNeedsGemini(true);
     }
 
-    function addCharacter() { characters.push({ id: Date.now(), name: `Nhân vật ${characters.length + 1}`, description: '', images: [] }); renderCharacters(); markPromptNeedsGemini(true); }
+    function addCharacter() { characters.push({ id: Date.now(), name: `Mẫu tham chiếu ${characters.length + 1}`, description: '', images: [] }); renderCharacters(); markPromptNeedsGemini(true); }
     function removeCharacter(id) { characters = characters.filter(c => c.id !== id); if (!characters.length) addCharacter(); else { renderCharacters(); markPromptNeedsGemini(true); } }
     function updateChar(id, field, val) { const c = characters.find(x => x.id === id); if (c) { c[field] = val; markPromptNeedsGemini(true); } }
     async function handleCharImg(id, e) {
@@ -1400,7 +1420,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
               ${characters.length > 1 ? `<button type="button" onclick="removeCharacter(${c.id})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">Xóa</button>` : ''}
             </div>
             ${thumbs ? `<div class="flex items-center gap-2 flex-wrap pt-0.5">${thumbs}</div>` : ''}
-            <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật tham chiếu..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
+            <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Ghi chú giữ nguyên ảnh mẫu (không ghi giới tính để tránh bị đổi mẫu)..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
           </div>`;
       }).join('');
     }
@@ -1499,3 +1519,4 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
   </script>
 </body>
 </html>
+```[cite: 9]
