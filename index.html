@@ -13,42 +13,22 @@
     .gemini-btn { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); }
     .one-tap-btn { background: linear-gradient(135deg, #059669 0%, #0d9488 100%); }
     .step-tab-active {
-      background: #fff7ed;
-      color: #9a3412;
-      border-color: #fb923c;
+      background: #fff7ed; color: #9a3412; border-color: #fb923c;
       box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.35);
     }
     .step-tab-idle {
-      background: rgba(15, 23, 42, 0.9);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.9); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.25);
     }
     .switch-track {
-      position: relative;
-      width: 40px;
-      height: 20px;
-      border-radius: 9999px;
-      background-color: #334155;
-      transition: background-color 0.2s ease;
-      flex-shrink: 0;
+      position: relative; width: 40px; height: 20px; border-radius: 9999px;
+      background-color: #334155; transition: background-color 0.2s ease; flex-shrink: 0;
     }
     .switch-track::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      transition: transform 0.2s ease;
+      content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+      border-radius: 9999px; background-color: #ffffff; transition: transform 0.2s ease;
     }
-    input:checked + .switch-track {
-      background-color: #f97316;
-    }
-    input:checked + .switch-track::after {
-      transform: translateX(20px);
-    }
+    input:checked + .switch-track { background-color: #f97316; }
+    input:checked + .switch-track::after { transform: translateX(20px); }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -80,16 +60,13 @@
       </button>
       <div class="grid grid-cols-3 gap-2 w-full max-w-2xl">
         <button type="button" id="step-tab-1" onclick="switchWorkflowStep(1)" class="step-tab-active px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-          <span>📝</span>
-          <span>1. VIẾT CONTENT</span>
+          <span>📝</span><span>1. VIẾT CONTENT</span>
         </button>
         <button type="button" id="step-tab-2" onclick="switchWorkflowStep(2)" class="step-tab-idle px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-          <span>🎛️</span>
-          <span>2. THIẾT LẬP</span>
+          <span>🎛️</span><span>2. THIẾT LẬP</span>
         </button>
         <button type="button" id="step-tab-3" onclick="switchWorkflowStep(3)" class="step-tab-idle px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-          <span>🎬</span>
-          <span>3. SẢN XUẤT</span>
+          <span>🎬</span><span>3. SẢN XUẤT</span>
         </button>
       </div>
     </div>
@@ -173,6 +150,11 @@
           <span id="ai-writing-step-text">Gemini đang viết content theo Loại video...</span>
         </div>
 
+        <div id="ai-error-banner" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
+          <span id="ai-error-text"></span>
+          <button type="button" onclick="openAccountModal()" class="px-2 py-1 rounded bg-rose-500/25 text-rose-100 text-[11px] font-bold shrink-0">Đổi Key/Model</button>
+        </div>
+
         <div id="content-options-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
 
         <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
@@ -253,7 +235,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Khung hình</label>
-            <select id="aspect-ratio" onchange="markPromptNeedsGemini()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
+            <select id="aspect-ratio" onchange="markPromptNeedsGemini(true)" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold outline-none">
               <option value="9:16" selected>Dọc 9:16</option>
               <option value="16:9">Ngang 16:9</option>
               <option value="1:1">Vuông 1:1</option>
@@ -293,7 +275,7 @@
         <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-orange-500/30">
           <div class="min-w-0">
             <div class="text-xs font-bold text-white">Hiệu ứng 3D theo từng loại sản phẩm</div>
-            <div id="quick-3d-status-sub" class="text-[11px] text-slate-400">Đang TẮT — bấm nút bên phải để bật hiệu ứng 3D theo ngành</div>
+            <div id="quick-3d-status-sub" class="text-[11px] text-slate-400">Đang TẮT</div>
           </div>
           <button type="button" id="btn-quick-3d-toggle" onclick="toggle3DEffectFromButton()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 shrink-0 transition-colors">
             🧊 3D: TẮT
@@ -346,7 +328,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <div class="sm:col-span-3 space-y-1">
             <label class="block text-xs font-medium text-slate-300">Mô tả giọng nói</label>
-            <input id="voice-description" type="text" oninput="markPromptNeedsGemini()" placeholder="VD: giọng nữ miền Bắc 35 tuổi, ấm áp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-orange-500 outline-none">
+            <input id="voice-description" type="text" oninput="markPromptNeedsGemini(true)" placeholder="VD: giọng nữ miền Bắc 35 tuổi, ấm áp" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-orange-500 outline-none">
           </div>
           <div class="flex items-end">
             <button type="button" onclick="previewVoice()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300">
@@ -357,8 +339,8 @@
 
         <div id="active-skill-banner" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300">Chế độ linh hoạt: Review sản phẩm + Điện ảnh</span>
-            <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow 10s</span>
+            <span id="active-skill-title" class="text-xs font-extrabold text-indigo-300"></span>
+            <span id="sync-health-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Chuẩn Flow</span>
           </div>
           <p id="active-skill-detail" class="text-[11px] text-slate-200 leading-relaxed"></p>
           <p id="sync-audit-text" class="text-[11px] text-amber-200 leading-snug"></p>
@@ -410,7 +392,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-sm font-extrabold text-white">3. Chọn Content để xuất Prompt</h2>
-            <p class="text-[11px] text-slate-400">Chuyển nhanh giữa các phương án Content — trần lời thoại tự động theo Loại video & số giây</p>
+            <p id="step3-auto-status" class="text-[11px] text-sky-300">Tự động viết Prompt khi có thay đổi (hoặc bấm nút viết lại)</p>
           </div>
           <button type="button" onclick="switchWorkflowStep(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300">
             + Viết thêm Content
@@ -419,13 +401,17 @@
         <div id="step3-content-switcher" class="flex items-center gap-2 flex-wrap">
           <span class="text-xs text-slate-400">Chưa có content — hãy viết ở bước 1.</span>
         </div>
+        <div id="step3-error-banner" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
+          <span id="step3-error-text"></span>
+          <button type="button" onclick="regenerateScenePromptsWithGemini(true)" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold shrink-0">Thử lại</button>
+        </div>
       </section>
 
       <section class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Chia cảnh tự động (10s / cảnh • trần 50 từ/cảnh)</span>
-            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Theo nhịp Loại video • Sửa trực tiếp nếu cần</p>
+            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Chia cảnh tự động</span>
+            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Ngưỡng an toàn 10s: 35–40 từ (tránh mất lời)</p>
           </div>
           <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 shrink-0">
             Chia lại & Căn giây
@@ -481,7 +467,7 @@
 
   </main>
 
-  <!-- CỬA SỔ NHẬP KEY ĐỂ VÀO TOOL -->
+  <!-- MODAL KEY -->
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
@@ -489,31 +475,21 @@
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
       <p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
-        Nhập <strong>Gemini API Key cá nhân</strong> của bạn để sử dụng tool. Sau khi lưu, lần mở sau sẽ không hiện lại trừ khi bạn xóa Key.
+        Nhập <strong>Gemini API Key cá nhân</strong>. Nếu model hiện tại báo 404, tool sẽ tự thử fallback sang model khả dụng.
       </p>
       <div class="space-y-2.5">
         <input id="modal-user-name" type="text" autocomplete="off" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
         <div>
           <div class="relative flex items-center">
-            <input id="modal-gemini-key" type="password" autocomplete="new-password" placeholder="Dán Gemini API Key của bạn (AIzaSy... hoặc AQ....)" class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-sky-400 outline-none">
-            <button type="button" id="btn-toggle-key-vis" onclick="toggleKeyVisibility()" aria-label="Ẩn hoặc hiện API Key" title="Ẩn / Hiện API Key" class="absolute right-2 px-1.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
-              <svg id="icon-key-eye" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg id="icon-key-eye-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-              </svg>
-            </button>
-          </div>
-          <div class="text-right mt-1">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline">Lấy Key cá nhân tại Google AI Studio ↗</a>
+            <input id="modal-gemini-key" type="password" autocomplete="new-password" placeholder="Dán Gemini API Key (AIzaSy...)" class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-sky-400 outline-none">
+            <button type="button" onclick="toggleKeyVisibility()" class="absolute right-2 px-1.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs">👁</button>
           </div>
         </div>
         <select id="modal-gemini-model" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
-          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Khuyên dùng • Nhanh & Chuẩn)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-          <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Khuyên dùng • Ổn định)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh & Tiết kiệm)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nếu tài khoản có)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
         </select>
       </div>
       <div id="modal-api-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
@@ -530,61 +506,20 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
 
   <script>
-    const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+    const MODEL_FALLBACK_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-pro'];
     const ALLOWED_FLOW_DURATIONS = [4, 6, 8, 10, 15];
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
-    // Nhịp đọc & văn phong riêng theo từng Loại video (đủ chỗ nêu công dụng & điểm mạnh)
+    // Nhịp đọc an toàn: 10s ~ 36–40 từ (tránh mất lời khi dựng/lồng tiếng)
     const VIDEO_TYPE_SKILLS = {
-      'Quảng cáo bán hàng': {
-        targetWps: 4.5,
-        maxWps: 5.0,
-        paceLabel: 'Nhanh gọn, chốt lợi ích',
-        sceneDirectives: 'Mở đầu bật điểm mạnh nhất, thân bài liệt kê công dụng/thông số gọn gàng, kết bài kêu gọi rõ ràng.',
-        cameraRule: 'Góc rộng bối cảnh, góc nghiêng và cận cảnh',
-        copyStyle: 'Câu ngắn dứt khoát, giàu từ khóa công dụng, không lan man.'
-      },
-      'Review sản phẩm': {
-        targetWps: 4.4,
-        maxWps: 4.9,
-        paceLabel: 'Trải nghiệm thực tế, đủ ý',
-        sceneDirectives: 'Soi chất liệu, kiểm chứng công năng thực tế, chỉ rõ ưu điểm nổi bật và lý do nên chọn.',
-        cameraRule: 'POV cầm trên tay, cận cảnh chi tiết',
-        copyStyle: 'Tự nhiên như người dùng thật kể lại trải nghiệm, nêu đủ 2–3 điểm mạnh.'
-      },
-      'Giáo dục': {
-        targetWps: 4.2,
-        maxWps: 4.7,
-        paceLabel: 'Rõ ý, giải thích sâu',
-        sceneDirectives: 'Bóc tách nguyên lý/công dụng từng bước dễ hiểu, ví dụ trực quan.',
-        cameraRule: 'Khung hình rõ chủ thể, góc quay trực diện',
-        copyStyle: 'Mạch lạc, có cấu trúc nhân–quả, dễ nhớ.'
-      },
-      'Kể chuyện': {
-        targetWps: 3.9,
-        maxWps: 4.4,
-        paceLabel: 'Nhịp kể có cao trào',
-        sceneDirectives: 'Nối tiếp tình huống thực tế, để sản phẩm xuất hiện đúng lúc giải quyết vấn đề.',
-        cameraRule: 'Wide establishing, dolly, cận cảnh biểu cảm',
-        copyStyle: 'Giàu hình ảnh, gắn cảm xúc với bối cảnh đời thường.'
-      },
-      'Phim ngắn': {
-        targetWps: 3.8,
-        maxWps: 4.3,
-        paceLabel: 'Điện ảnh, tiết chế lời',
-        sceneDirectives: 'Chia cảnh theo nhịp cảm xúc và đối thoại/tình huống tự nhiên.',
-        cameraRule: 'Góc máy điện ảnh đa chiều',
-        copyStyle: 'Thoại ngắn, tự nhiên, ưu tiên hành động và sắc thái.'
-      },
-      'Vlog': {
-        targetWps: 4.0,
-        maxWps: 4.5,
-        paceLabel: 'Đời thường, trò chuyện',
-        sceneDirectives: 'Bắt trọn khoảnh khắc sinh hoạt cùng sản phẩm, chia sẻ tự nhiên.',
-        cameraRule: 'Cầm tay selfie/POV tự nhiên, pan nhẹ',
-        copyStyle: 'Thân mật, gần gũi như đang nói chuyện với bạn bè.'
-      }
+      'Quảng cáo bán hàng': { targetWps: 3.8, maxWps: 4.0, paceLabel: 'Nhanh gọn, chốt lợi ích', sceneDirectives: 'Mở đầu bật điểm mạnh nhất, thân bài nêu công dụng/điểm mạnh rõ ràng, kết bài kêu gọi.', cameraRule: 'Góc rộng bối cảnh, góc nghiêng và cận cảnh', copyStyle: 'Câu ngắn dứt khoát, đủ công dụng & điểm mạnh.' },
+      'Review sản phẩm': { targetWps: 3.7, maxWps: 4.0, paceLabel: 'Trải nghiệm thực tế, đủ ý', sceneDirectives: 'Soi chất liệu, kiểm chứng công năng, chỉ rõ ưu điểm nổi bật.', cameraRule: 'POV cầm trên tay, cận cảnh chi tiết', copyStyle: 'Tự nhiên như người dùng thật, nêu đủ 2–3 điểm mạnh.' },
+      'Giáo dục': { targetWps: 3.6, maxWps: 3.9, paceLabel: 'Rõ ý, dễ hiểu', sceneDirectives: 'Bóc tách công dụng từng bước ngắn gọn, ví dụ trực quan.', cameraRule: 'Khung hình rõ chủ thể, góc quay trực diện', copyStyle: 'Mạch lạc, có cấu trúc nhân–quả.' },
+      'Kể chuyện': { targetWps: 3.4, maxWps: 3.8, paceLabel: 'Nhịp kể có cao trào', sceneDirectives: 'Tình huống thực tế, sản phẩm xuất hiện đúng lúc giải quyết vấn đề.', cameraRule: 'Wide establishing, dolly, cận cảnh biểu cảm', copyStyle: 'Giàu hình ảnh, gắn cảm xúc.' },
+      'Phim ngắn': { targetWps: 3.3, maxWps: 3.7, paceLabel: 'Điện ảnh, tiết chế lời', sceneDirectives: 'Chia cảnh theo nhịp cảm xúc và đối thoại tự nhiên.', cameraRule: 'Góc máy điện ảnh đa chiều', copyStyle: 'Thoại ngắn, tự nhiên.' },
+      'Vlog': { targetWps: 3.5, maxWps: 3.9, paceLabel: 'Đời thường, trò chuyện', sceneDirectives: 'Khoảnh khắc sinh hoạt cùng sản phẩm, chia sẻ tự nhiên.', cameraRule: 'Cầm tay selfie/POV tự nhiên, pan nhẹ', copyStyle: 'Thân mật, gần gũi.' }
     };
 
     const NICHE_3D_PROFILES = {
@@ -631,25 +566,32 @@
       ['health', /(sức khỏe|vitamin|omega|đai lưng|massage)/i]
     ];
 
-    let activeWorkflowStep = 1;
-    let sceneCountValue = 3;
-    let descImageDataUrl = '';
-    let visionProductSpec = '';
-    let lockedProductSpec = '';
-    let lockCharacterAndProduct = true;
-    let latestVisualContext = '';
-    let generatedVariants = [];
-    let selectedVariantIdx = 0;
-    let activeVoiceLockCode = '';
-    let geminiScenePromptsList = [];
-    let promptSignatureBuilt = '';
-    let isGeneratingPrompts = false;
+    let activeWorkflowStep = 1, sceneCountValue = 3, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
+    let lockCharacterAndProduct = true, latestVisualContext = '', generatedVariants = [], selectedVariantIdx = 0;
+    let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', isGeneratingPrompts = false;
     let characters = [{ id: 1, name: 'Nhân vật / Reviewer tham chiếu (Ảnh A)', description: '', images: [] }];
-    let scenes = [];
-    let isGeminiVerified = false;
-    let verifiedKeyFingerprint = '';
-    let toastTimer = null;
-    let promptGenTimer = null;
+    let scenes = [], isGeminiVerified = false, verifiedKeyFingerprint = '', toastTimer = null, promptGenTimer = null;
+
+    function setErrorBanner(msg) {
+      const b1 = document.getElementById('ai-error-banner');
+      const t1 = document.getElementById('ai-error-text');
+      const b3 = document.getElementById('step3-error-banner');
+      const t3 = document.getElementById('step3-error-text');
+      if (msg) {
+        if (t1) t1.textContent = msg;
+        if (b1) b1.classList.remove('hidden');
+        if (t3) t3.textContent = msg;
+        if (b3) b3.classList.remove('hidden');
+      } else {
+        b1?.classList.add('hidden');
+        b3?.classList.add('hidden');
+      }
+    }
+
+    function setStep3AutoStatus(msg) {
+      const el = document.getElementById('step3-auto-status');
+      if (el) el.textContent = msg;
+    }
 
     function getContentCountSelection() {
       const n = parseInt(document.getElementById('content-count')?.value || '2', 10);
@@ -661,100 +603,58 @@
         .replace(/mô tả sản phẩm\s*:\s*/gi, '')
         .replace(/(?:^|\s)[•\-–—*]\s*(loại kính|chất liệu|màu sắc|kiểu dáng|công năng|tính năng|thương hiệu|đặc điểm)\s*:\s*/gi, ' ')
         .replace(/\b(content\s*\d+\s*[:\-–—]?\s*)+/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+        .replace(/\s+/g, ' ').trim();
     }
 
-    function tokenizeWords(t) {
-      return String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu) || [];
-    }
+    function tokenizeWords(t) { return String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu) || []; }
+    function countWords(t) { return tokenizeWords(t).length; }
 
-    function countWords(t) {
-      return tokenizeWords(t).length;
-    }
-
-    // Nắn gọn ở ranh giới câu/mệnh đề/từ khi vượt trần cứng của Loại video (không cắt cụt giữa từ)
     function fitDialogueToMaxWords(rawText, maxWords) {
       const clean = stripMetaLabelsFromCopy(rawText);
       const words = tokenizeWords(clean);
       if (!clean || words.length <= maxWords) return clean;
-
       const sentences = clean.split(/(?<=[.!?…])\s+/).filter(Boolean);
       const picked = [];
       let used = 0;
       for (const s of sentences) {
         const wc = countWords(s);
-        if (used + wc <= maxWords) {
-          picked.push(s.trim());
-          used += wc;
-        } else {
-          break;
-        }
+        if (used + wc <= maxWords) { picked.push(s.trim()); used += wc; } else break;
       }
-      if (picked.length > 0 && used >= Math.max(5, Math.floor(maxWords * 0.65))) {
-        return picked.join(' ').trim();
-      }
-
-      const clauses = clean.split(/(?<=[,;:])\s+/).filter(Boolean);
-      const clausePicked = [];
-      let clauseUsed = 0;
-      for (const cl of clauses) {
-        const wc = countWords(cl);
-        if (clauseUsed + wc <= maxWords) {
-          clausePicked.push(cl.trim());
-          clauseUsed += wc;
-        } else {
-          break;
-        }
-      }
-      if (clausePicked.length > 0 && clauseUsed >= Math.max(5, Math.floor(maxWords * 0.65))) {
-        return clausePicked.join(' ').replace(/[,;:]\s*$/, '').trim();
-      }
-
+      if (picked.length > 0 && used >= Math.max(5, Math.floor(maxWords * 0.65))) return picked.join(' ').trim();
       const tokenMatches = Array.from(clean.matchAll(/[\p{L}\p{N}_-]+/gu));
       if (tokenMatches.length <= maxWords) return clean;
       const lastMatch = tokenMatches[maxWords - 1];
-      const cutPos = lastMatch.index + lastMatch[0].length;
-      return clean.slice(0, cutPos).replace(/[,;:\s-]+$/g, '').trim();
+      return clean.slice(0, lastMatch.index + lastMatch[0].length).replace(/[,;:\s-]+$/g, '').trim();
     }
 
     function stitchScenesIntoVoiceover(sceneItems) {
-      return (sceneItems || [])
-        .map(s => stripMetaLabelsFromCopy(s?.script ?? s?.dialogue ?? ''))
-        .filter(Boolean)
-        .join(' ')
-        .trim();
+      return (sceneItems || []).map(s => stripMetaLabelsFromCopy(s?.script ?? s?.dialogue ?? '')).filter(Boolean).join(' ').trim();
     }
 
     function getCurrentSetupSignature() {
       const opts = getProductionOptions();
-      const charDesc = (characters[0]?.description || '').trim();
-      const charImgCount = (characters[0]?.images || []).length;
-      const nicheSel = document.getElementById('niche-domain-select')?.value || 'auto';
-      const tool = document.getElementById('video-tool-target')?.value || 'flow';
-      const lang = document.getElementById('prompt-lang-mode')?.value || 'vi';
-      const sceneScripts = scenes.map(s => stripMetaLabelsFromCopy(s.script)).join('||');
       return JSON.stringify({
         selectedVariantIdx,
         sceneCount: getSceneCount(),
-        sceneScripts,
+        sceneScripts: scenes.map(s => stripMetaLabelsFromCopy(s.script)).join('||'),
         opts,
-        nicheSel,
-        tool,
-        lang,
+        nicheSel: document.getElementById('niche-domain-select')?.value || 'auto',
+        tool: document.getElementById('video-tool-target')?.value || 'flow',
+        lang: document.getElementById('prompt-lang-mode')?.value || 'vi',
         lockedProductSpec,
         lockCharacterAndProduct,
-        charDesc,
-        charImgCount
+        charDesc: (characters[0]?.description || '').trim(),
+        charImgCount: (characters[0]?.images || []).length
       });
     }
 
-    function markPromptNeedsGemini(autoRunIfOnStep3 = false) {
+    function markPromptNeedsGemini(autoRunIfOnStep3 = true) {
       geminiScenePromptsList = [];
       promptSignatureBuilt = '';
       renderPromptsFromState();
       runPipelineCheck(false);
-      if (autoRunIfOnStep3 && activeWorkflowStep === 3) {
+      if (autoRunIfOnStep3 && activeWorkflowStep === 3 && scenes.length) {
+        setStep3AutoStatus('Đang chờ 0.7s để Gemini tự động viết lại Prompt...');
         scheduleGeminiPromptRefresh(false);
       }
     }
@@ -763,38 +663,28 @@
       const target = Math.max(1, Math.min(3, Number(stepNum) || 1));
       activeWorkflowStep = target;
       for (let i = 1; i <= 3; i++) {
-        const panel = document.getElementById(`workflow-step-${i}`);
+        document.getElementById(`workflow-step-${i}`)?.classList.toggle('hidden', i !== target);
         const tab = document.getElementById(`step-tab-${i}`);
-        if (panel) panel.classList.toggle('hidden', i !== target);
-        if (tab) {
-          tab.className = `${i === target ? 'step-tab-active' : 'step-tab-idle'} px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all`;
-        }
+        if (tab) tab.className = `${i === target ? 'step-tab-active' : 'step-tab-idle'} px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all`;
       }
       renderStep3ContentSwitcher();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (target === 3 && scenes.length && promptSignatureBuilt !== getCurrentSetupSignature()) {
+        setStep3AutoStatus('Đã vào Mốc 3 — Gemini đang tự động viết Prompt...');
         regenerateScenePromptsWithGemini(false);
       }
     }
 
     function proceedToGeminiProduction() {
-      if (!scenes.length && (document.getElementById('sp-script')?.value || '').trim()) {
-        autoSplitScenesFromScript(false);
-      }
+      if (!scenes.length && (document.getElementById('sp-script')?.value || '').trim()) autoSplitScenesFromScript(false);
       markPromptNeedsGemini(false);
       switchWorkflowStep(3);
-      if (scenes.length) {
-        regenerateScenePromptsWithGemini(true);
-      } else {
-        showToast('Hãy viết hoặc chọn Content ở Bước 1 trước khi Gemini viết Prompt.');
-      }
+      if (scenes.length) regenerateScenePromptsWithGemini(true);
+      else showToast('Hãy viết hoặc chọn Content ở Bước 1 trước.');
     }
 
     function onPromptTargetChanged() {
-      markPromptNeedsGemini(false);
-      if (scenes.length && checkCustomerKeyReady().ok) {
-        regenerateScenePromptsWithGemini(false);
-      }
+      markPromptNeedsGemini(true);
     }
 
     function renderStep3ContentSwitcher() {
@@ -806,50 +696,23 @@
       }
       box.innerHTML = generatedVariants.map((item, idx) => {
         const active = idx === selectedVariantIdx;
-        return `
-          <button type="button" onclick="applyVariant(${idx}, true, true)" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all ${active ? 'gradient-btn text-white border-transparent shadow' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500'}">
-            Content ${idx + 1} (${countWords(item.text)} từ)
-          </button>
-        `;
+        return `<button type="button" onclick="applyVariant(${idx}, true, true)" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold transition-all ${active ? 'gradient-btn text-white border-transparent shadow' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500'}">Content ${idx + 1} (${countWords(item.text)} từ)</button>`;
       }).join('');
     }
 
-    function hasCharacterRefImage(charObj) {
-      return Boolean(charObj && Array.isArray(charObj.images) && charObj.images.length > 0);
-    }
-
-    function cancelPendingPromptRefresh() {
-      if (promptGenTimer) {
-        clearTimeout(promptGenTimer);
-        promptGenTimer = null;
-      }
-    }
-
-    function setKeyInputVisibility(visible = false) {
-      const input = document.getElementById('modal-gemini-key');
-      const eyeOpen = document.getElementById('icon-key-eye');
-      const eyeOff = document.getElementById('icon-key-eye-off');
-      if (input) input.type = visible ? 'text' : 'password';
-      if (eyeOpen && eyeOff) {
-        eyeOpen.classList.toggle('hidden', visible);
-        eyeOff.classList.toggle('hidden', !visible);
-      }
-    }
+    function hasCharacterRefImage(charObj) { return Boolean(charObj && Array.isArray(charObj.images) && charObj.images.length > 0); }
+    function cancelPendingPromptRefresh() { if (promptGenTimer) { clearTimeout(promptGenTimer); promptGenTimer = null; } }
 
     function toggleKeyVisibility() {
       const input = document.getElementById('modal-gemini-key');
-      if (!input) return;
-      setKeyInputVisibility(input.type === 'password');
+      if (input) input.type = input.type === 'password' ? 'text' : 'password';
     }
 
     function computeKeyFingerprint(key) {
       const s = String(key || '').trim();
       if (!s) return '';
       let h = 2166136261;
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
       return `${s.length}_${(h >>> 0).toString(16)}`;
     }
 
@@ -864,11 +727,7 @@
           : 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 shrink-0 transition-colors';
         btn.textContent = isOn ? '🧊 3D: ĐANG BẬT' : '🧊 3D: TẮT';
       }
-      if (sub) {
-        sub.textContent = isOn
-          ? `Đang BẬT — Gemini tự biến tấu 3D theo "${prod3d.nicheName}"`
-          : `Đang TẮT — bấm nút bên phải để bật 3D theo "${prod3d.nicheName}"`;
-      }
+      if (sub) sub.textContent = isOn ? `Đang BẬT — 3D theo "${prod3d.nicheName}"` : `Đang TẮT — theo "${prod3d.nicheName}"`;
     }
 
     function toggle3DEffectFromButton() {
@@ -897,9 +756,9 @@
     function getWordBoundsForSec(sec, videoType = null) {
       const vt = videoType || (document.getElementById('video-type')?.value || 'Review sản phẩm');
       const skill = VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
-      const maxW = Math.max(12, Math.round(sec * skill.maxWps));
-      const targetW = Math.max(10, Math.round(sec * skill.targetWps));
-      const minW = Math.max(8, Math.round(targetW * 0.78));
+      const maxW = Math.max(10, Math.round(sec * skill.maxWps));
+      const targetW = Math.max(8, Math.round(sec * skill.targetWps));
+      const minW = Math.max(6, Math.round(targetW * 0.78));
       return { minW, targetW, maxW, paceLabel: skill.paceLabel };
     }
 
@@ -912,19 +771,14 @@
       const secTitle = document.getElementById('scenes-section-title');
       const secSub = document.getElementById('scenes-section-sub');
       if (secTitle) secTitle.textContent = `Chia cảnh tự động (${sec}s / cảnh • ~${targetW} từ, trần ${maxW} từ)`;
-      if (secSub) secSub.textContent = `${vt} (${paceLabel}) • Sửa trực tiếp nếu cần`;
+      if (secSub) secSub.textContent = `${vt} (${paceLabel}) • Ngưỡng 10s an toàn ≤40 từ`;
     }
 
     function onSceneDurationChanged() {
       updateSceneDurationLabels();
       updateSkillBanner();
-      const currentScript = (document.getElementById('sp-script')?.value || '').trim();
-      if (currentScript) {
-        autoSplitScenesFromScript(false);
-      } else {
-        updateScriptStats('');
-        runPipelineCheck(false);
-      }
+      if ((document.getElementById('sp-script')?.value || '').trim()) autoSplitScenesFromScript(false);
+      else { updateScriptStats(''); runPipelineCheck(false); }
     }
 
     function fitScriptToDurationNow(notify = true) {
@@ -933,8 +787,8 @@
       const totalCap = getMaxTotalWords();
       const fitted = fitDialogueToMaxWords(raw, totalCap);
       document.getElementById('sp-script').value = fitted;
-      autoSplitScenesFromScript(false);
-      if (notify) showToast(`Đã nắn gọn theo trần ${totalCap} từ (${getSceneCount()} cảnh x ${getSceneDurationSec()}s).`);
+      autoSplitScenesFromScript(true);
+      if (notify) showToast(`Đã nắn gọn theo trần ${totalCap} từ.`);
     }
 
     function getActiveStyleSkill() {
@@ -946,17 +800,13 @@
       const sel = document.getElementById('niche-domain-select')?.value || 'auto';
       if (sel !== 'auto' && NICHE_LABELS[sel]) return sel;
       const probe = `${text || ''} ${visionProductSpec || ''} ${lockedProductSpec || ''} ${aiLabel || ''}`;
-      for (const [key, rx] of NICHE_DETECT_RULES) {
-        if (rx.test(probe)) return key;
-      }
+      for (const [key, rx] of NICHE_DETECT_RULES) if (rx.test(probe)) return key;
       return 'personal_care';
     }
 
     function getActive3DProductGuidance() {
       const nicheKey = resolveNicheKey(getActiveDesc(), '');
-      const nicheName = NICHE_LABELS[nicheKey] || 'Sản phẩm';
-      const baseGuide = NICHE_3D_PROFILES[nicheKey] || NICHE_3D_PROFILES.personal_care;
-      return { nicheKey, nicheName, baseGuide };
+      return { nicheKey, nicheName: NICHE_LABELS[nicheKey] || 'Sản phẩm', baseGuide: NICHE_3D_PROFILES[nicheKey] || NICHE_3D_PROFILES.personal_care };
     }
 
     function updateSkillBanner() {
@@ -971,56 +821,36 @@
       const titleEl = document.getElementById('active-skill-title');
       const detailEl = document.getElementById('active-skill-detail');
       if (titleEl) titleEl.textContent = `${vt} (${paceLabel}) • ${vs} • ${sec}s (~${targetW}–${maxW} từ/cảnh)`;
-      if (detailEl) {
-        detailEl.textContent = `${vSkill.copyStyle} | ${is3DOn ? `3D (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
-      }
+      if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | ${is3DOn ? `3D (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
     }
 
     function getSceneWordStatus(wc) {
       const { minW, maxW } = getSceneWordBounds();
-      if (wc <= maxW && wc >= minW) return { label: `${wc}/${maxW} từ (Đủ ý)`, cls: 'text-emerald-300' };
+      if (wc > maxW) return { label: `${wc}/${maxW} từ (Vượt trần — dễ mất lời)`, cls: 'text-rose-300' };
       if (wc < minW) return { label: `${wc}/${maxW} từ (Còn ngắn)`, cls: 'text-amber-300' };
-      return { label: `${wc}/${maxW} từ (Vượt trần)`, cls: 'text-rose-300' };
+      return { label: `${wc}/${maxW} từ (Đủ ý, an toàn)`, cls: 'text-emerald-300' };
     }
 
     function runPipelineCheck(notify = false) {
       updateSceneDurationLabels();
       updateSkillBanner();
-      const issues = [];
-      const okItems = [];
+      const issues = [], okItems = [];
       const keyCheck = checkCustomerKeyReady();
-      if (keyCheck.ok) okItems.push('Key cá nhân đã lưu');
-      else issues.push(keyCheck.reason);
-
+      if (keyCheck.ok) okItems.push('Key cá nhân đã lưu'); else issues.push(keyCheck.reason);
       const hasDescOrImg = Boolean(getActiveDesc()) || Boolean(descImageDataUrl);
-      if (hasDescOrImg) okItems.push('Mô tả/Ảnh nguồn');
-      else issues.push('Thiếu mô tả hoặc ảnh nguồn');
-
-      const numScenes = getSceneCount();
-      const sec = getSceneDurationSec();
-      const { maxW } = getWordBoundsForSec(sec);
+      if (hasDescOrImg) okItems.push('Mô tả/Ảnh nguồn'); else issues.push('Thiếu mô tả hoặc ảnh nguồn');
+      const numScenes = getSceneCount(), sec = getSceneDurationSec(), { maxW } = getWordBoundsForSec(sec);
       okItems.push(`${numScenes} cảnh x ${sec}s (trần ${numScenes * maxW} từ)`);
-
-      if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) {
-        issues.push('Chờ Gemini viết lại Prompt theo Thiết lập mới');
-      }
-
+      if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) issues.push('Chờ Gemini viết lại Prompt');
       const badge = document.getElementById('sync-health-badge');
       const auditEl = document.getElementById('sync-audit-text');
       if (badge) {
-        if (issues.length === 0 && hasDescOrImg) {
-          badge.className = 'px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300';
-          badge.textContent = `✓ Sẵn sàng (${sec}s)`;
-        } else {
-          badge.className = 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-300';
-          badge.textContent = `Cần bổ sung (${issues.length})`;
-        }
+        badge.className = issues.length === 0 && hasDescOrImg
+          ? 'px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300'
+          : 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-300';
+        badge.textContent = issues.length === 0 && hasDescOrImg ? `✓ Sẵn sàng (${sec}s)` : `Cần bổ sung (${issues.length})`;
       }
-      if (auditEl) {
-        auditEl.textContent = issues.length
-          ? `Đã khớp: ${okItems.join(' • ')} | Chưa khớp: ${issues.join(', ')}.`
-          : `Trạng thái khớp: ${okItems.join(' • ')}.`;
-      }
+      if (auditEl) auditEl.textContent = issues.length ? `Khớp: ${okItems.join(' • ')} | Chưa khớp: ${issues.join(', ')}.` : `Khớp: ${okItems.join(' • ')}.`;
       if (notify) showToast(issues.length ? `Còn: ${issues[0]}` : 'Mọi chức năng đã khớp!');
     }
 
@@ -1029,47 +859,22 @@
       if (sel !== 'auto' && NICHE_LABELS[sel]) document.getElementById('detected-niche-badge').textContent = NICHE_LABELS[sel];
       updateSceneDurationLabels();
       updateSkillBanner();
-      const currentScript = (document.getElementById('sp-script')?.value || '').trim();
-      if (currentScript) {
-        autoSplitScenesFromScript(true);
-      } else {
-        updateScriptStats('');
-        renderScenes();
-        markPromptNeedsGemini(false);
-      }
+      if ((document.getElementById('sp-script')?.value || '').trim()) autoSplitScenesFromScript(true);
+      else { updateScriptStats(''); renderScenes(); markPromptNeedsGemini(false); }
     }
 
     function onContentCountChanged() {
       const wanted = getContentCountSelection();
-      if (generatedVariants.length > wanted) {
-        renderVariantCards(generatedVariants.slice(0, wanted), true);
-      }
+      if (generatedVariants.length > wanted) renderVariantCards(generatedVariants.slice(0, wanted), true);
     }
 
-    function safeStorageGet(key) { try { return localStorage.getItem(key) || ''; } catch (_) { return ''; } }
-    function safeStorageSet(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
-    function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+    function safeStorageGet(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
+    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (_) {} }
 
     function copyToClipboardSafe(text) {
-      const value = String(text || '');
-      if (!value) return;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(value).catch(() => fallbackCopyText(value));
-      } else fallbackCopyText(value);
-    }
-
-    function fallbackCopyText(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (_) {}
+      if (!text) return;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
     }
 
     function getProductionOptions() {
@@ -1091,25 +896,18 @@
       };
     }
 
-    function onProductionOptionChange() {
-      updateSkillBanner();
-      renderScenes();
-      markPromptNeedsGemini(true);
-    }
+    function onProductionOptionChange() { updateSkillBanner(); renderScenes(); markPromptNeedsGemini(true); }
 
     function stepSceneCount(delta) {
       const next = Math.max(1, Math.min(30, sceneCountValue + delta));
       if (next === sceneCountValue) return;
       sceneCountValue = next;
-      const disp = document.getElementById('scene-count-display');
-      if (disp) disp.textContent = String(sceneCountValue);
+      document.getElementById('scene-count-display').textContent = String(sceneCountValue);
       updateScriptStats(document.getElementById('sp-script')?.value || '');
-      autoSplitScenesFromScript(false);
+      autoSplitScenesFromScript(true);
     }
 
     function getSceneCount() { return Math.max(1, Math.min(30, sceneCountValue)); }
-    function getDurationSec() { return getSceneCount() * getSceneDurationSec(); }
-    function getMinTotalWords() { return getSceneCount() * getSceneWordBounds().minW; }
     function getMaxTotalWords() { return getSceneCount() * getSceneWordBounds().maxW; }
 
     function showToast(msg) {
@@ -1118,7 +916,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
     function setFeedback(msg) {
@@ -1130,86 +928,50 @@
 
     function getUserName() { return safeStorageGet('t68_user_name').trim(); }
     function getGeminiKey() { return safeStorageGet('t68_gemini_key').trim().replace(/\s+/g, ''); }
-    function getGeminiModel() {
-      const saved = safeStorageGet('t68_gemini_model').trim();
-      return (!saved || saved.includes('2.5')) ? DEFAULT_GEMINI_MODEL : saved;
-    }
-
-    function hasValidKeyFormat(k) {
-      const s = String(k || '').trim();
-      return /^(AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9_-]{20,})$/.test(s) || s.length >= 20;
-    }
+    function getGeminiModel() { return safeStorageGet('t68_gemini_model').trim() || DEFAULT_GEMINI_MODEL; }
+    function hasValidKeyFormat(k) { return String(k || '').trim().length >= 20; }
 
     function syncPersistedKeyVerificationState() {
       const key = getGeminiKey();
       const fp = computeKeyFingerprint(key);
       const savedFp = safeStorageGet(VERIFIED_FP_STORAGE_KEY).trim();
-      if (key && hasValidKeyFormat(key) && savedFp && savedFp === fp) {
-        isGeminiVerified = true;
-        verifiedKeyFingerprint = fp;
-      } else {
-        isGeminiVerified = false;
-        verifiedKeyFingerprint = '';
-      }
+      isGeminiVerified = Boolean(key && hasValidKeyFormat(key) && savedFp && savedFp === fp);
+      verifiedKeyFingerprint = isGeminiVerified ? fp : '';
     }
 
     function checkCustomerKeyReady() {
       syncPersistedKeyVerificationState();
       const key = getGeminiKey();
       if (!key) return { ok: false, reason: 'Chưa gắn Gemini API Key cá nhân' };
-      if (!hasValidKeyFormat(key)) return { ok: false, reason: 'API Key chưa đúng định dạng' };
-      if (!isGeminiVerified || verifiedKeyFingerprint !== computeKeyFingerprint(key)) return { ok: false, reason: 'Cần xác thực API Key' };
+      if (!hasValidKeyFormat(key)) return { ok: false, reason: 'API Key chưa hợp lệ' };
       return { ok: true, reason: '' };
     }
 
     function ensureCustomerGeminiKey(notify = true, openModalIfMissing = true) {
-      syncPersistedKeyVerificationState();
       const key = getGeminiKey();
       if (!key || !hasValidKeyFormat(key)) {
         initAccountUI();
-        if (notify) showToast('Vui lòng nhập Gemini API Key cá nhân của bạn!');
-        if (openModalIfMissing) {
-          setFeedback('Nhập Gemini API Key cá nhân của bạn để mở khóa và sử dụng tool.');
-          openAccountModal();
-        }
+        if (notify) showToast('Vui lòng nhập Gemini API Key cá nhân!');
+        if (openModalIfMissing) { setFeedback('Nhập Gemini API Key cá nhân để dùng tool.'); openAccountModal(); }
         return '';
       }
-      if (!isGeminiVerified) {
-        safeStorageSet(VERIFIED_FP_STORAGE_KEY, computeKeyFingerprint(key));
-        syncPersistedKeyVerificationState();
-      }
+      safeStorageSet(VERIFIED_FP_STORAGE_KEY, computeKeyFingerprint(key));
+      syncPersistedKeyVerificationState();
       initAccountUI();
       return key;
     }
 
-    function auditSourceForLeakedKeys() {
-      try {
-        const scripts = Array.from(document.querySelectorAll('script'));
-        const inlineCode = scripts.filter(s => !s.src).map(s => s.textContent || '').join('\n');
-        if (/AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9._-]{15,}/.test(inlineCode)) {
-          showToast('Cảnh báo: Phát hiện chuỗi Key trong mã nguồn!');
-        }
-      } catch (_) {}
-    }
-
     function initAccountUI() {
       syncPersistedKeyVerificationState();
-      const key = getGeminiKey();
-      const modelVal = getGeminiModel();
-      const user = getUserName();
+      const key = getGeminiKey(), modelVal = getGeminiModel(), user = getUserName();
       const info = document.getElementById('header-user-info');
       const dot = document.getElementById('account-status-dot');
       const statusText = document.getElementById('account-status-text');
       if (!info || !dot || !statusText) return;
-
-      if (key && isGeminiVerified) {
-        info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã lưu & sẵn sàng (${modelVal})`;
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        statusText.textContent = 'Key của bạn ✓';
-      } else if (key) {
+      if (key) {
         info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã lưu (${key.slice(0, 6)}...) • ${modelVal}`;
-        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-        statusText.textContent = 'Key đã lưu';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = 'Key ✓';
       } else {
         info.textContent = 'Chưa gắn Key • Nhập Gemini API Key cá nhân để dùng tool';
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
@@ -1218,112 +980,101 @@
     }
 
     function openAccountModal() {
-      const modelVal = getGeminiModel();
-      safeStorageSet('t68_gemini_model', modelVal);
       document.getElementById('modal-user-name').value = getUserName();
       document.getElementById('modal-gemini-key').value = getGeminiKey();
-      setKeyInputVisibility(false);
       const sel = document.getElementById('modal-gemini-model');
-      sel.value = Array.from(sel.options).some(o => o.value === modelVal) ? modelVal : DEFAULT_GEMINI_MODEL;
+      const m = getGeminiModel();
+      sel.value = Array.from(sel.options).some(o => o.value === m) ? m : DEFAULT_GEMINI_MODEL;
       document.getElementById('account-modal').classList.remove('hidden');
     }
 
-    function closeModal(id) {
-      if (id === 'account-modal') setKeyInputVisibility(false);
-      document.getElementById(id)?.classList.add('hidden');
-    }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
 
-    async function callGeminiApiWithKey(apiKey, model, { promptText, imageDataUrls = [], jsonMode = false, temperature = 0.95 }) {
+    async function callGeminiApiWithKey(apiKey, model, { promptText, imageDataUrls = [], jsonMode = false, temperature = 0.85 }) {
       const cleanKey = String(apiKey || '').trim().replace(/\s+/g, '');
-      if (!cleanKey || !hasValidKeyFormat(cleanKey)) throw new Error('Thiếu hoặc sai định dạng Gemini API Key cá nhân.');
-      const cleanModel = (!model || model.includes('2.5')) ? DEFAULT_GEMINI_MODEL : model;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
+      const primaryModel = String(model || DEFAULT_GEMINI_MODEL).trim();
+      const candidates = [primaryModel, ...MODEL_FALLBACK_CHAIN.filter(m => m !== primaryModel)];
       const parts = [{ text: promptText }];
       for (const imgUrl of (imageDataUrls || [])) {
-        if (!imgUrl) continue;
-        const m = String(imgUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        const m = String(imgUrl || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
         if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
       }
       const cfg = { temperature, maxOutputTokens: 8192 };
       if (jsonMode) cfg.responseMimeType = 'application/json';
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: cfg })
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+
+      let lastErr = null;
+      for (const candidate of candidates) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
+            body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: cfg })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            const msg = data?.error?.message || `HTTP ${resp.status}`;
+            if (resp.status === 404 || /not found|not supported/i.test(msg)) {
+              lastErr = new Error(`${candidate}: ${msg}`);
+              continue;
+            }
+            throw new Error(`${candidate}: ${msg}`);
+          }
+          if (candidate !== primaryModel) {
+            safeStorageSet('t68_gemini_model', candidate);
+            initAccountUI();
+          }
+          return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+        } catch (err) {
+          lastErr = err;
+          if (!/404|not found/i.test(err.message)) throw err;
+        }
+      }
+      throw lastErr || new Error('Không gọi được Gemini API.');
     }
 
     async function verifyAndSaveKey(userVal, keyVal, modelVal) {
       const cleanKey = String(keyVal || '').trim().replace(/\s+/g, '');
       const cleanUser = String(userVal || '').trim();
-      const cleanModel = (!modelVal || modelVal.includes('2.5')) ? DEFAULT_GEMINI_MODEL : modelVal;
-      if (!cleanKey || !hasValidKeyFormat(cleanKey)) {
-        setFeedback('Vui lòng nhập Gemini API Key cá nhân hợp lệ.');
-        return false;
-      }
+      const cleanModel = String(modelVal || DEFAULT_GEMINI_MODEL).trim();
+      if (!hasValidKeyFormat(cleanKey)) { setFeedback('Key tối thiểu 20 ký tự.'); return false; }
       try {
-        setFeedback(`Đang xác thực API Key với Gemini (${cleanModel})...`);
-        await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'Trả lời 1 từ: OK', temperature: 0.1 });
-        if (cleanUser) safeStorageSet('t68_user_name', cleanUser);
-        else safeStorageRemove('t68_user_name');
+        setFeedback(`Đang xác thực Key (${cleanModel})...`);
+        await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'OK', temperature: 0.1 });
+        if (cleanUser) safeStorageSet('t68_user_name', cleanUser); else safeStorageRemove('t68_user_name');
         safeStorageSet('t68_gemini_key', cleanKey);
-        safeStorageSet('t68_gemini_model', cleanModel);
-        const fp = computeKeyFingerprint(cleanKey);
-        safeStorageSet(VERIFIED_FP_STORAGE_KEY, fp);
-        isGeminiVerified = true;
-        verifiedKeyFingerprint = fp;
+        safeStorageSet('t68_gemini_model', getGeminiModel());
+        safeStorageSet(VERIFIED_FP_STORAGE_KEY, computeKeyFingerprint(cleanKey));
         setFeedback('');
+        setErrorBanner('');
         initAccountUI();
         runPipelineCheck(false);
         showToast('Đã xác thực & lưu Key!');
         return true;
       } catch (err) {
-        setFeedback(`Xác thực Key thất bại: ${err.message}`);
+        setFeedback(`Lỗi xác thực: ${err.message}`);
         return false;
       }
     }
 
     async function testModalApiKey() {
-      await verifyAndSaveKey(
-        document.getElementById('modal-user-name').value,
-        document.getElementById('modal-gemini-key').value,
-        document.getElementById('modal-gemini-model').value
-      );
+      await verifyAndSaveKey(document.getElementById('modal-user-name').value, document.getElementById('modal-gemini-key').value, document.getElementById('modal-gemini-model').value);
     }
 
     async function saveAccountSettings() {
-      const ok = await verifyAndSaveKey(
-        document.getElementById('modal-user-name').value,
-        document.getElementById('modal-gemini-key').value,
-        document.getElementById('modal-gemini-model').value
-      );
-      if (ok) {
-        closeModal('account-modal');
-        if (descImageDataUrl && !getActiveDesc()) await readProductImageToDesc(false);
-        if (getActiveDesc() || descImageDataUrl) runFullAiAutomation(true, true);
-      }
+      const ok = await verifyAndSaveKey(document.getElementById('modal-user-name').value, document.getElementById('modal-gemini-key').value, document.getElementById('modal-gemini-model').value);
+      if (ok) { closeModal('account-modal'); if (getActiveDesc() || descImageDataUrl) runFullAiAutomation(true, true); }
     }
 
     function logoutUserAccount() {
-      safeStorageRemove('t68_user_name');
-      safeStorageRemove('t68_gemini_key');
-      safeStorageRemove(VERIFIED_FP_STORAGE_KEY);
-      isGeminiVerified = false;
-      verifiedKeyFingerprint = '';
-      setFeedback('');
-      initAccountUI();
-      runPipelineCheck(false);
-      closeModal('account-modal');
-      showToast('Đã xóa thông tin & Key khỏi trình duyệt.');
+      safeStorageRemove('t68_user_name'); safeStorageRemove('t68_gemini_key'); safeStorageRemove(VERIFIED_FP_STORAGE_KEY);
+      setFeedback(''); initAccountUI(); runPipelineCheck(false); closeModal('account-modal'); showToast('Đã xóa Key.');
     }
 
-    function refreshVoiceLockCode(forceNew = false) {
+    function refreshVoiceLockCode() {
       const region = document.getElementById('voice-region')?.value || 'Miền Bắc';
       const opts = getProductionOptions();
-      if (!activeVoiceLockCode || forceNew || !opts.keepVoice) {
+      if (!activeVoiceLockCode || !opts.keepVoice) {
         activeVoiceLockCode = `VLOCK-${region.replace(/\s+/g, '').toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       }
       const el = document.getElementById('voice-lock-summary');
@@ -1332,101 +1083,57 @@
     }
 
     function getActiveDesc() { return stripMetaLabelsFromCopy((document.getElementById('sp-desc')?.value || '').trim()); }
-
-    function onProductDescEdited() {
-      updateSkillBanner();
-      if (lockCharacterAndProduct) syncProductLockFromSource(false);
-      else runPipelineCheck(false);
-    }
+    function onProductDescEdited() { updateSkillBanner(); if (lockCharacterAndProduct) syncProductLockFromSource(false); else runPipelineCheck(false); }
 
     function syncProductLockFromSource(notify = false) {
-      const desc = getActiveDesc();
-      const base = desc || visionProductSpec;
-      if (base) lockedProductSpec = base;
-      else if (descImageDataUrl) lockedProductSpec = 'Sản phẩm theo ảnh đính kèm';
-      else lockedProductSpec = '';
+      lockedProductSpec = getActiveDesc() || visionProductSpec || (descImageDataUrl ? 'Sản phẩm theo ảnh đính kèm' : '');
       updateLockedProductSummary();
-      markPromptNeedsGemini(true);
-      if (notify) showToast('Đã cập nhật khóa sản phẩm theo nhân vật!');
+      markPromptNeedsGemini(false);
+      if (notify) showToast('Đã cập nhật khóa sản phẩm!');
     }
 
     function updateLockedProductSummary() {
       const el = document.getElementById('locked-product-summary');
-      if (!el) return;
-      el.textContent = lockedProductSpec
-        ? `${lockCharacterAndProduct ? '[KHÓA] ' : '[MỞ] '}${lockedProductSpec}`
-        : 'Chưa có mô tả hoặc ảnh sản phẩm để khóa theo nhân vật.';
+      if (el) el.textContent = lockedProductSpec ? `${lockCharacterAndProduct ? '[KHÓA] ' : '[MỞ] '}${lockedProductSpec}` : 'Chưa có mô tả hoặc ảnh sản phẩm.';
     }
 
     function updateScriptStats(text) {
       const el = document.getElementById('script-stats');
       if (!el) return;
-      const wc = countWords(text);
-      const sec = getSceneDurationSec();
-      const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
-      const { maxW } = getWordBoundsForSec(sec, vt);
-      const totalCap = getMaxTotalWords();
-      const skill = getActiveVideoSkill();
+      const wc = countWords(text), sec = getSceneDurationSec(), vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
+      const { maxW } = getWordBoundsForSec(sec, vt), totalCap = getMaxTotalWords(), skill = getActiveVideoSkill();
       const est = wc > 0 ? Math.max(1, Math.round(wc / skill.targetWps)) : 0;
-      const flag = wc > totalCap ? ' • VƯỢT TRẦN' : ' • ĐỦ Ý';
-      el.textContent = `${wc} từ (~${est}s)${flag} • trần ${totalCap} từ (${vt} ${maxW} từ/cảnh ${sec}s)`;
+      el.textContent = `${wc} từ (~${est}s)${wc > totalCap ? ' • VƯỢT TRẦN (DỄ MẤT LỜI)' : ' • AN TOÀN'} • trần ${totalCap} từ (${maxW} từ/cảnh ${sec}s)`;
     }
 
-    function onVoiceConfigChanged() {
-      refreshVoiceLockCode(false);
-      markPromptNeedsGemini(true);
-    }
+    function onVoiceConfigChanged() { refreshVoiceLockCode(); markPromptNeedsGemini(true); }
 
     function resetForNewProduct(notify = false) {
-      cancelPendingPromptRefresh();
-      document.getElementById('sp-desc').value = '';
-      visionProductSpec = '';
-      lockedProductSpec = '';
-      geminiScenePromptsList = [];
-      promptSignatureBuilt = '';
-      clearDescImage();
-      updateLockedProductSummary();
-      generatedVariants = [];
-      selectedVariantIdx = 0;
-      latestVisualContext = '';
-      activeVoiceLockCode = '';
-      document.getElementById('voice-lock-summary').textContent = 'Mã khóa giọng: Chưa kích hoạt';
-      document.getElementById('content-options-list').innerHTML = '';
-      document.getElementById('sp-script').value = '';
-      updateScriptStats('');
-      scenes = [];
+      cancelPendingPromptRefresh(); setErrorBanner('');
+      document.getElementById('sp-desc').value = ''; visionProductSpec = ''; lockedProductSpec = '';
+      geminiScenePromptsList = []; promptSignatureBuilt = ''; clearDescImage(); updateLockedProductSummary();
+      generatedVariants = []; selectedVariantIdx = 0; latestVisualContext = ''; activeVoiceLockCode = '';
+      document.getElementById('content-options-list').innerHTML = ''; document.getElementById('sp-script').value = '';
+      updateScriptStats(''); scenes = [];
       document.getElementById('scenes-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
       document.getElementById('scene-prompts-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>';
-      renderStep3ContentSwitcher();
-      switchWorkflowStep(1);
-      runPipelineCheck(false);
-      if (notify) showToast('Đã làm mới cho video mới!');
+      renderStep3ContentSwitcher(); switchWorkflowStep(1); runPipelineCheck(false);
+      if (notify) showToast('Đã làm mới!');
     }
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
-    }
+    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
 
     async function handleDescImageUpload(e) {
-      const f = e.target?.files?.[0];
-      if (!f) return;
+      const f = e.target?.files?.[0]; if (!f) return;
       descImageDataUrl = await readFileAsDataUrl(f);
       document.getElementById('desc-img-preview').src = descImageDataUrl;
       document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
-      e.target.value = '';
-      syncProductLockFromSource(false);
-      if (checkCustomerKeyReady().ok) await readProductImageToDesc(false);
+      e.target.value = ''; syncProductLockFromSource(false);
     }
 
     async function handleDescPaste(e) {
-      const items = e.clipboardData?.items || [];
-      for (const it of items) {
-        if (it.type && it.type.startsWith('image/')) {
+      for (const it of (e.clipboardData?.items || [])) {
+        if (it.type?.startsWith('image/')) {
           e.preventDefault();
           const file = it.getAsFile();
           if (file) {
@@ -1434,37 +1141,16 @@
             document.getElementById('desc-img-preview').src = descImageDataUrl;
             document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
             syncProductLockFromSource(false);
-            if (checkCustomerKeyReady().ok) await readProductImageToDesc(false);
           }
           return;
         }
       }
     }
 
-    async function pasteImageFromClipboard() {
-      if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
-        try {
-          const items = await navigator.clipboard.read();
-          for (const item of items) {
-            const imgType = item.types.find(t => t.startsWith('image/'));
-            if (imgType) {
-              const blob = await item.getType(imgType);
-              descImageDataUrl = await readFileAsDataUrl(new File([blob], 'product.png', { type: imgType }));
-              document.getElementById('desc-img-preview').src = descImageDataUrl;
-              document.getElementById('desc-img-preview-wrap').classList.remove('hidden');
-              syncProductLockFromSource(false);
-              if (checkCustomerKeyReady().ok) await readProductImageToDesc(false);
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-      showToast('Dán ảnh vào ô mô tả hoặc bấm + Tải ảnh');
-    }
+    async function pasteImageFromClipboard() { showToast('Dán ảnh vào ô mô tả hoặc bấm + Tải ảnh'); }
 
     function clearDescImage() {
-      descImageDataUrl = '';
-      visionProductSpec = '';
+      descImageDataUrl = ''; visionProductSpec = '';
       document.getElementById('desc-img-preview').src = '';
       document.getElementById('desc-img-preview-wrap').classList.add('hidden');
       document.getElementById('desc-img-input').value = '';
@@ -1472,725 +1158,270 @@
     }
 
     async function readProductImageToDesc(notify = true) {
-      if (!descImageDataUrl) return notify && showToast('Tải hoặc dán ảnh trước!');
-      const apiKey = ensureCustomerGeminiKey(notify, notify);
-      if (!apiKey) return;
-      const statusEl = document.getElementById('vision-status');
+      if (!descImageDataUrl) return notify && showToast('Tải ảnh trước!');
+      const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
       try {
-        if (statusEl) statusEl.textContent = 'Gemini Vision đang đọc ảnh...';
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: 'Nhìn kỹ ảnh sản phẩm và viết 2-3 câu tự nhiên mô tả sản phẩm (chất liệu, màu sắc, kiểu dáng, công năng). Không dùng gạch đầu dòng hay nhãn trường.',
-          imageDataUrls: [descImageDataUrl],
-          temperature: 0.35
-        });
-        const parsedDesc = stripMetaLabelsFromCopy(raw);
-        if (parsedDesc) {
-          visionProductSpec = parsedDesc;
-          const descInput = document.getElementById('sp-desc');
-          descInput.value = !descInput.value.trim() ? parsedDesc : `${descInput.value.trim()} ${parsedDesc}`;
-          syncProductLockFromSource(false);
-          if (statusEl) statusEl.textContent = `Gemini đã đọc ảnh: ${parsedDesc}`;
-          if (notify) showToast('Gemini đã đọc ảnh và điền mô tả!');
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = `Lỗi đọc ảnh: ${err.message}`;
-        if (notify) showToast(`Lỗi đọc ảnh: ${err.message}`);
-      }
-    }
-
-    async function describeReferencePersonFromImage(imageDataUrl) {
-      const apiKey = ensureCustomerGeminiKey(false, false);
-      if (!apiKey || !imageDataUrl) return '';
-      try {
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: 'Mô tả ngắn gọn nhân vật trong ảnh tham chiếu (giới tính, kiểu tóc, trang phục).',
-          imageDataUrls: [imageDataUrl],
-          temperature: 0.25
-        });
-        return stripMetaLabelsFromCopy(raw);
-      } catch (_) { return ''; }
-    }
-
-    function formatOptionsForPrompt(opts, lockId) {
-      const vSkill = getActiveVideoSkill();
-      const sSkill = getActiveStyleSkill();
-      const prod3d = getActive3DProductGuidance();
-      const { targetW, maxW } = getWordBoundsForSec(opts.sceneDurationSec, opts.videoType);
-      const primaryChar = characters[0] || {};
-      const charRefStatus = hasCharacterRefImage(primaryChar)
-        ? `Có ảnh tham chiếu nhân vật: ${primaryChar.description || 'Theo ảnh tham chiếu nhân vật'}`
-        : 'Chưa đưa ảnh tham chiếu nhân vật';
-      return [
-        `Loại video: ${opts.videoType} (${vSkill.paceLabel}, ~${targetW} từ, trần ${maxW} từ / cảnh ${opts.sceneDurationSec}s)`,
-        `CHIA CẢNH: ${vSkill.sceneDirectives}`,
-        `Phong cách: ${opts.visualStyle} (${sSkill.look}), Khung hình: ${opts.aspectRatio}`,
-        `Giọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''}, ${lockId}`,
-        `NV: ${charRefStatus}`,
-        `Giữ Ảnh A: ${opts.keepRefA ? 'CÓ' : 'KHÔNG'}`,
-        `Tự phân bổ góc máy: ${opts.autoAngles ? 'CÓ' : 'KHÔNG'}`,
-        `Chữ tiêu đề cảnh 1: ${opts.titleScene1 ? 'CÓ' : 'KHÔNG'}`,
-        `Phụ đề tiếng Việt: ${opts.viSubtitle ? 'CÓ' : 'KHÔNG'}`,
-        `Không logo/chữ lạ: ${opts.noStrayText ? 'CÓ' : 'KHÔNG'}`,
-        `Nhạc nền: ${opts.bgMusic ? 'CÓ' : 'KHÔNG'}`,
-        opts.effect3D ? `3D: BẬT (${prod3d.nicheName} - ${prod3d.baseGuide})` : '3D: TẮT'
-      ].join('; ');
+        setErrorBanner('');
+        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: 'Mô tả ngắn gọn sản phẩm trong ảnh (chất liệu, kiểu dáng, công năng).', imageDataUrls: [descImageDataUrl], temperature: 0.35 });
+        visionProductSpec = stripMetaLabelsFromCopy(raw);
+        const inp = document.getElementById('sp-desc');
+        inp.value = !inp.value.trim() ? visionProductSpec : `${inp.value.trim()} ${visionProductSpec}`;
+        syncProductLockFromSource(false);
+        if (notify) showToast('Gemini đã đọc ảnh!');
+      } catch (err) { setErrorBanner(`Lỗi đọc ảnh: ${err.message}`); }
     }
 
     function parseVariantsJsonLoose(raw) {
       const text = String(raw || '').trim();
-      const candidates = [text];
-      const m = text.match(/\{[\s\S]*\}/);
-      if (m) candidates.push(m[0]);
-      for (const c of candidates) {
-        try {
-          const obj = JSON.parse(c);
-          if (obj && Array.isArray(obj.variants)) return obj;
-        } catch (_) {}
+      for (const c of [text, text.match(/\{[\s\S]*\}/)?.[0]].filter(Boolean)) {
+        try { const obj = JSON.parse(c); if (obj && Array.isArray(obj.variants)) return obj; } catch (_) {}
       }
       return null;
     }
 
-    async function fetchContentBatchFromGemini(apiKey, productSource, count, numScenes, sec, videoType, minW, targetW, maxW, batchOffset, nonce) {
-      const skill = VIDEO_TYPE_SKILLS[videoType] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
-      const promptText = `Hãy đóng vai copywriter tiếng Việt viết bài cho video dạng "${videoType}". Mã tạo: ${nonce}-B${batchOffset}.
-Văn phong theo Loại video: ${skill.copyStyle}
-Nhịp cảnh: ${skill.sceneDirectives}
-
-Mô tả sản phẩm:
-"${productSource}"
-
-Hãy viết ${count} bài content khác nhau trong mảng "variants":
-- Nêu đủ công dụng và điểm mạnh của sản phẩm (không viết cụt ngủn thiếu ý).
-- Mỗi cảnh dài ${sec}s: lời thoại hướng tới ~${targetW} từ (tối thiểu ${minW} từ, trần cứng ${maxW} từ/cảnh theo nhịp ${skill.maxWps} từ/s).
-- Không chèn nhãn "Mô tả sản phẩm:" hay "Content 1:" vào lời thoại.
-- Chia thành ${numScenes} cảnh trong "scenes" và điền fullVoiceover liền mạch.
-
-Trả về JSON thuần:
-{"variants":[{"angle":"nhãn ngắn 2-4 từ","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`;
-
-      return callGeminiApiWithKey(apiKey, getGeminiModel(), {
-        promptText,
-        imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
-        jsonMode: true,
-        temperature: 0.9
-      });
-    }
-
     async function runFullAiAutomation(notify = false, autoGoStep3AndPrompt = false) {
-      const apiKey = ensureCustomerGeminiKey(notify, notify);
-      if (!apiKey) return;
-      cancelPendingPromptRefresh();
-
-      if (descImageDataUrl && !getActiveDesc()) await readProductImageToDesc(false);
-      const desc = getActiveDesc();
-      const productSource = desc || visionProductSpec || (descImageDataUrl ? 'Sản phẩm theo ảnh đính kèm' : '');
+      const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
+      cancelPendingPromptRefresh(); setErrorBanner('');
+      const productSource = getActiveDesc() || visionProductSpec || (descImageDataUrl ? 'Sản phẩm theo ảnh đính kèm' : '');
       if (!productSource) return notify && showToast('Nhập mô tả sản phẩm hoặc gắn ảnh trước!');
-
       syncProductLockFromSource(false);
 
-      const count = getContentCountSelection();
-      const numScenes = getSceneCount();
-      const sec = getSceneDurationSec();
+      const count = getContentCountSelection(), numScenes = getSceneCount(), sec = getSceneDurationSec();
       const videoType = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const { minW, targetW, maxW } = getWordBoundsForSec(sec, videoType);
-      const nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const skill = VIDEO_TYPE_SKILLS[videoType] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
 
       const indicator = document.getElementById('ai-writing-indicator');
       const stepText = document.getElementById('ai-writing-step-text');
-      const btn = document.getElementById('btn-generate-ai');
-      const btnOneTap = document.getElementById('btn-one-tap');
-
       try {
         indicator.classList.remove('hidden');
         if (stepText) stepText.textContent = `Gemini đang viết ${count} content (${videoType} • ~${targetW}–${maxW} từ/cảnh ${sec}s)...`;
-        btn.disabled = true;
-        if (btnOneTap) btnOneTap.disabled = true;
 
-        const collected = [];
-        const batchSize = 5;
-        for (let offset = 0; offset < count; offset += batchSize) {
-          const take = Math.min(batchSize, count - offset);
-          if (stepText && count > batchSize) {
-            stepText.textContent = `Gemini đang viết content ${offset + 1}–${offset + take} / ${count}...`;
-          }
-          const raw = await fetchContentBatchFromGemini(
-            apiKey, productSource, take, numScenes, sec, videoType, minW, targetW, maxW, offset, nonce
-          );
-          const parsed = parseVariantsJsonLoose(raw);
-          if (parsed && parsed.variants.length) {
-            parsed.variants.forEach((v, i) => collected.push({ v, idx: offset + i }));
-          }
-        }
+        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
+          promptText: `Viết ${count} bài content tiếng Việt cho video "${videoType}" (${skill.copyStyle}).
+Sản phẩm: "${productSource}".
+Mỗi cảnh ${sec}s: ~${targetW} từ (tối thiểu ${minW}, trần cứng ${maxW} từ/cảnh để không mất lời). Nêu đủ công dụng và điểm mạnh.
+Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`,
+          imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
+          jsonMode: true,
+          temperature: 0.9
+        });
+        const parsed = parseVariantsJsonLoose(raw);
+        if (!parsed?.variants?.length) throw new Error('JSON trả về không có variants.');
 
-        const fp = computeKeyFingerprint(apiKey);
-        safeStorageSet(VERIFIED_FP_STORAGE_KEY, fp);
-        isGeminiVerified = true;
-        verifiedKeyFingerprint = fp;
-        initAccountUI();
+        const finalVariants = parsed.variants.slice(0, count).map((v, idx) => {
+          const geminiScenes = (Array.isArray(v.scenes) ? v.scenes : []).slice(0, numScenes).map(sc => ({ dialogue: fitDialogueToMaxWords(sc?.dialogue || '', maxW) })).filter(s => s.dialogue);
+          const fullText = stitchScenesIntoVoiceover(geminiScenes) || fitDialogueToMaxWords(v.fullVoiceover || '', numScenes * maxW);
+          return { tag: `${stripMetaLabelsFromCopy(v.angle || `${videoType} ${idx + 1}`)} • ${sec}s`, text: fullText, visual: v.angle || '', geminiScenes };
+        }).filter(x => x.text.length > 4);
 
-        if (collected.length) {
-          const finalVariants = collected.slice(0, count).map(({ v, idx }) => {
-            const rawScenes = Array.isArray(v.scenes) ? v.scenes : [];
-            const geminiScenes = rawScenes
-              .slice(0, numScenes)
-              .map(sc => ({ dialogue: fitDialogueToMaxWords(sc?.dialogue || '', maxW) }))
-              .filter(s => s.dialogue);
-            const stitched = stitchScenesIntoVoiceover(geminiScenes);
-            const fullText = stitched || fitDialogueToMaxWords(v.fullVoiceover || '', numScenes * maxW);
-            const angleLabel = stripMetaLabelsFromCopy(v.angle || `${videoType} ${idx + 1}`) || `${videoType} ${idx + 1}`;
-            return {
-              tag: `${angleLabel} • ${sec}s`,
-              text: fullText,
-              visual: angleLabel,
-              geminiScenes
-            };
-          }).filter(x => x.text.length > 4);
-
-          if (finalVariants.length) {
-            renderVariantCards(finalVariants, true);
-            runPipelineCheck(false);
-            if (autoGoStep3AndPrompt && scenes.length) {
-              switchWorkflowStep(3);
-              await regenerateScenePromptsWithGemini(true);
-            } else if (notify) {
-              showToast(`Gemini đã viết ${finalVariants.length} content theo ${videoType}!`);
-            }
-            return;
-          }
-        }
-        throw new Error('Dữ liệu Gemini trả về chưa đúng định dạng JSON.');
-      } catch (err) {
-        initAccountUI();
+        renderVariantCards(finalVariants, true);
         runPipelineCheck(false);
-        showToast(`Lỗi Gemini: ${err.message}`);
+        if (autoGoStep3AndPrompt && scenes.length) { switchWorkflowStep(3); await regenerateScenePromptsWithGemini(true); }
+        else if (notify) showToast(`Gemini đã viết ${finalVariants.length} content!`);
+      } catch (err) {
+        setErrorBanner(`Lỗi Gemini viết content: ${err.message}`);
+        if (notify) showToast(`Lỗi: ${err.message}`);
       } finally {
         indicator.classList.add('hidden');
-        if (stepText) stepText.textContent = 'Gemini đang viết content theo Loại video...';
-        btn.disabled = false;
-        if (btnOneTap) btnOneTap.disabled = false;
       }
     }
 
     async function regenerateScenePromptsWithGemini(notify = true) {
-      if (!scenes.length) { renderPromptsFromState(); runPipelineCheck(false); return; }
+      if (!scenes.length) { renderPromptsFromState(); return; }
       const apiKey = ensureCustomerGeminiKey(notify, notify);
-      if (!apiKey) { renderPromptsFromState(); runPipelineCheck(false); return; }
+      if (!apiKey) { setErrorBanner('Chưa có Gemini API Key cá nhân để viết Prompt.'); return; }
 
-      cancelPendingPromptRefresh();
-      isGeneratingPrompts = true;
-      renderPromptsFromState();
+      cancelPendingPromptRefresh(); setErrorBanner('');
+      isGeneratingPrompts = true; setStep3AutoStatus('Gemini đang viết Prompt cho từng cảnh...'); renderPromptsFromState();
 
-      const requestSig = getCurrentSetupSignature();
-      const sec = getSceneDurationSec();
-      const opts = getProductionOptions();
+      const requestSig = getCurrentSetupSignature(), sec = getSceneDurationSec(), opts = getProductionOptions();
       const { maxW } = getWordBoundsForSec(sec, opts.videoType);
-      const snapshotScenes = scenes.map((sc, idx) => ({
-        index: idx,
-        script: fitDialogueToMaxWords(sc.script, maxW)
-      }));
-      const prod3d = getActive3DProductGuidance();
-      const tool = document.getElementById('video-tool-target')?.value || 'flow';
-      const lang = document.getElementById('prompt-lang-mode')?.value || 'vi';
-      const lockId = refreshVoiceLockCode(false);
+      const snapshotScenes = scenes.map((sc, idx) => ({ sceneIndex: idx + 1, durationSec: sec, dialogue: fitDialogueToMaxWords(sc.script, maxW) }));
+      const prod3d = getActive3DProductGuidance(), tool = document.getElementById('video-tool-target')?.value || 'flow';
+      const lang = document.getElementById('prompt-lang-mode')?.value || 'vi', lockId = refreshVoiceLockCode();
       const primaryChar = characters[0] || { description: '', images: [] };
-      const hasCharImg = hasCharacterRefImage(primaryChar);
       const prodLockText = lockedProductSpec || getActiveDesc() || 'sản phẩm theo ảnh tham chiếu';
-      const refImagesToSend = [descImageDataUrl, ...(hasCharImg ? primaryChar.images : [])].filter(Boolean).slice(0, 4);
-
-      const scenePayload = snapshotScenes.map((sc, idx) => ({
-        sceneIndex: idx + 1,
-        durationSec: sec,
-        timeRange: `${idx * sec}s-${(idx + 1) * sec}s`,
-        wordCount: countWords(sc.script),
-        maxWordCap: maxW,
-        dialogue: sc.script
-      }));
-
-      const indicator = document.getElementById('ai-writing-indicator');
-      const stepText = document.getElementById('ai-writing-step-text');
 
       try {
-        if (indicator) indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết prompt cho ${snapshotScenes.length} cảnh (${opts.videoType} • ${opts.visualStyle} • ${sec}s)...`;
-
-        const promptText = `Bạn là đạo diễn hình ảnh cho ${tool.toUpperCase()}. Hãy viết prompt chi tiết, tự nhiên cho từng cảnh dựa trên thiết lập người dùng đã chọn.
-Thiết lập: ${formatOptionsForPrompt(opts, lockId)}.
-SP khóa: "${prodLockText}" | ${hasCharImg ? `NV: "${primaryChar.description}"` : 'Không tự bịa NV'}.
-Ngôn ngữ prompt: ${lang === 'bilingual' ? 'Việt + Anh ngắn gọn' : 'Tiếng Việt'}.
-3D: ${opts.effect3D ? `BẬT (${prod3d.baseGuide})` : 'TẮT'}.
-Danh sách cảnh: ${JSON.stringify(scenePayload)}
-Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`;
-
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText,
-          imageDataUrls: refImagesToSend,
+          promptText: `Viết prompt cho ${tool.toUpperCase()} (${opts.videoType}, ${opts.visualStyle}, ${opts.aspectRatio}, ${lockId}, 3D=${opts.effect3D ? prod3d.baseGuide : 'TẮT'}, ngôn ngữ=${lang}).
+SP khóa: "${prodLockText}". Cảnh: ${JSON.stringify(snapshotScenes)}.
+Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
+          imageDataUrls: [descImageDataUrl, ...(primaryChar.images || [])].filter(Boolean).slice(0, 4),
           jsonMode: true,
-          temperature: 0.9
+          temperature: 0.85
         });
+        const m = String(raw || '').match(/\{[\s\S]*\}/);
+        const parsed = m ? JSON.parse(m[0]) : null;
+        if (!parsed?.prompts?.length) throw new Error('Gemini không trả về mảng prompts.');
 
-        let parsed = null;
-        try { parsed = JSON.parse(raw); } catch (_) {
-          const m = String(raw || '').match(/\{[\s\S]*\}/);
-          if (m) parsed = JSON.parse(m[0]);
-        }
-
-        if (parsed && Array.isArray(parsed.prompts) && parsed.prompts.length) {
-          const newPrompts = snapshotScenes.map((sc, idx) => {
-            const found = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
-            return String(found?.prompt || '').trim();
-          });
-          if (getCurrentSetupSignature() === requestSig && newPrompts.some(Boolean)) {
-            geminiScenePromptsList = newPrompts;
-            promptSignatureBuilt = requestSig;
-            renderPromptsFromState();
-            runPipelineCheck(false);
-            if (notify) showToast(`Gemini đã viết xong prompt (${opts.videoType} • ${sec}s) — sẵn sàng copy!`);
-          }
+        const newPrompts = snapshotScenes.map((sc, idx) => (parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx])?.prompt || '').map(s => String(s).trim());
+        if (getCurrentSetupSignature() === requestSig && newPrompts.some(Boolean)) {
+          geminiScenePromptsList = newPrompts; promptSignatureBuilt = requestSig;
+          setStep3AutoStatus(`✓ Đã tự động cập nhật Prompt (${opts.videoType} • ${sec}s)`);
+          renderPromptsFromState(); runPipelineCheck(false);
+          if (notify) showToast('Gemini đã viết xong Prompt!');
         }
       } catch (err) {
-        renderPromptsFromState();
-        runPipelineCheck(false);
-        if (notify) showToast(`Lỗi Gemini viết prompt: ${err.message}`);
+        setErrorBanner(`Lỗi Gemini viết Prompt: ${err.message}`);
+        setStep3AutoStatus('Lỗi viết Prompt — bấm "Thử lại" hoặc đổi Model.');
+        if (notify) showToast(`Lỗi Prompt: ${err.message}`);
       } finally {
-        isGeneratingPrompts = false;
-        if (indicator) indicator.classList.add('hidden');
-        if (stepText) stepText.textContent = 'Gemini đang viết content theo Loại video...';
-        renderPromptsFromState();
+        isGeneratingPrompts = false; renderPromptsFromState();
       }
     }
 
     function scheduleGeminiPromptRefresh(notify = false) {
       cancelPendingPromptRefresh();
-      if (!scenes.length || !checkCustomerKeyReady().ok) { renderPromptsFromState(); runPipelineCheck(false); return; }
-      promptGenTimer = setTimeout(() => { promptGenTimer = null; regenerateScenePromptsWithGemini(notify); }, 650);
+      if (!scenes.length || !checkCustomerKeyReady().ok) return;
+      promptGenTimer = setTimeout(() => { promptGenTimer = null; regenerateScenePromptsWithGemini(notify); }, 700);
     }
 
     function renderVariantCards(list, autoApplyFirst = true) {
-      cancelPendingPromptRefresh();
-      generatedVariants = list;
-      selectedVariantIdx = 0;
-      const box = document.getElementById('content-options-list');
-      box.innerHTML = list.map((item, idx) => {
-        const active = idx === 0;
-        return `
-          <div id="var-card-${idx}" onclick="applyVariant(${idx})" class="p-3 rounded-xl border cursor-pointer transition-all space-y-1 ${active ? 'border-emerald-500 bg-slate-900' : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-orange-400">Content ${idx + 1} • ${escapeHtml(item.tag)} (${countWords(item.text)} từ)</span>
-              <span id="var-badge-${idx}" class="px-2 py-0.5 rounded text-[10px] font-bold ${active ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">
-                ${active ? '✓ Đang dùng' : 'Chọn bài này'}
-              </span>
-            </div>
-            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(item.text)}</p>
+      generatedVariants = list; selectedVariantIdx = 0;
+      document.getElementById('content-options-list').innerHTML = list.map((item, idx) => `
+        <div id="var-card-${idx}" onclick="applyVariant(${idx}, true, true)" class="p-3 rounded-xl border cursor-pointer transition-all space-y-1 ${idx === 0 ? 'border-emerald-500 bg-slate-900' : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-orange-400">Content ${idx + 1} • ${escapeHtml(item.tag)} (${countWords(item.text)} từ)</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${idx === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">${idx === 0 ? '✓ Đang dùng' : 'Chọn bài này'}</span>
           </div>
-        `;
-      }).join('');
+          <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(item.text)}</p>
+        </div>`).join('');
       renderStep3ContentSwitcher();
       if (list[0] && autoApplyFirst) applyVariant(0, false, false);
     }
 
     function applyVariant(idx, notify = true, autoGeneratePrompt = false) {
-      const item = generatedVariants[idx];
-      if (!item) return;
-
-      cancelPendingPromptRefresh();
-      selectedVariantIdx = idx;
-      geminiScenePromptsList = [];
-      promptSignatureBuilt = '';
-
-      generatedVariants.forEach((_, i) => {
-        const card = document.getElementById(`var-card-${i}`);
-        const badge = document.getElementById(`var-badge-${i}`);
-        if (!card || !badge) return;
-        const on = i === idx;
-        card.className = `p-3 rounded-xl border cursor-pointer transition-all space-y-1 ${on ? 'border-emerald-500 bg-slate-900' : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'}`;
-        badge.className = `px-2 py-0.5 rounded text-[10px] font-bold ${on ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}`;
-        badge.textContent = on ? '✓ Đang dùng' : 'Chọn bài này';
-      });
+      const item = generatedVariants[idx]; if (!item) return;
+      selectedVariantIdx = idx; geminiScenePromptsList = []; promptSignatureBuilt = '';
       renderStep3ContentSwitcher();
-
-      const numScenes = getSceneCount();
-      const { maxW } = getSceneWordBounds();
-      latestVisualContext = item.visual || '';
-
+      const numScenes = getSceneCount(), { maxW } = getSceneWordBounds();
       if (Array.isArray(item.geminiScenes) && item.geminiScenes.length === numScenes) {
-        scenes = item.geminiScenes.map((s, i) => ({
-          id: `v${idx}_s${i}_${Date.now()}`,
-          script: fitDialogueToMaxWords(s.dialogue, maxW)
-        }));
-        const syncedScript = stitchScenesIntoVoiceover(scenes);
-        document.getElementById('sp-script').value = syncedScript;
-        updateScriptStats(syncedScript);
-        renderScenes();
-        renderPromptsFromState();
-        runPipelineCheck(false);
-        if (autoGeneratePrompt && checkCustomerKeyReady().ok) regenerateScenePromptsWithGemini(false);
+        scenes = item.geminiScenes.map((s, i) => ({ id: `v${idx}_s${i}`, script: fitDialogueToMaxWords(s.dialogue, maxW) }));
+        const joined = stitchScenesIntoVoiceover(scenes);
+        document.getElementById('sp-script').value = joined; updateScriptStats(joined);
+        renderScenes(); renderPromptsFromState(); runPipelineCheck(false);
+        if (autoGeneratePrompt) regenerateScenePromptsWithGemini(false);
       } else {
-        const cleanScript = fitDialogueToMaxWords(item.text, numScenes * maxW);
-        document.getElementById('sp-script').value = cleanScript;
-        updateScriptStats(cleanScript);
+        document.getElementById('sp-script').value = fitDialogueToMaxWords(item.text, numScenes * maxW);
         autoSplitScenesFromScript(autoGeneratePrompt);
       }
-
-      if (notify) showToast(`Đã chuyển sang Content ${idx + 1} (trần ${maxW} từ/cảnh)!`);
+      if (notify) showToast(`Đã chọn Content ${idx + 1}!`);
     }
 
-    function toggleLockCharacterAndProduct() {
-      lockCharacterAndProduct = !lockCharacterAndProduct;
-      const btn = document.getElementById('btn-lock-char');
-      const sub = document.getElementById('lock-status-subtext');
-      if (lockCharacterAndProduct) {
-        btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300';
-        btn.textContent = '🔒 Đã khóa NV + SP';
-        sub.textContent = 'Đang khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật';
-        syncProductLockFromSource(false);
-      } else {
-        btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200';
-        btn.textContent = '🔓 Mở khóa NV + SP';
-        sub.textContent = 'Đang mở khóa — cho phép cập nhật lại nhân vật & sản phẩm';
-      }
-      updateLockedProductSummary();
-      markPromptNeedsGemini(true);
-    }
-
-    function addCharacter() {
-      characters.push({ id: Date.now() + Math.random(), name: `Nhân vật ${characters.length + 1}`, description: '', images: [] });
-      renderCharacters();
-      markPromptNeedsGemini(true);
-    }
-
-    function removeCharacter(id) {
-      characters = characters.filter(c => c.id !== id);
-      if (!characters.length) addCharacter();
-      else { renderCharacters(); markPromptNeedsGemini(true); }
-    }
-
-    function updateChar(id, field, val) {
-      const c = characters.find(x => x.id === id);
-      if (c) { c[field] = val; markPromptNeedsGemini(false); }
-    }
-
+    function toggleLockCharacterAndProduct() { lockCharacterAndProduct = !lockCharacterAndProduct; syncProductLockFromSource(false); }
+    function addCharacter() { characters.push({ id: Date.now(), name: `Nhân vật ${characters.length + 1}`, description: '', images: [] }); renderCharacters(); }
+    function removeCharacter(id) { characters = characters.filter(c => c.id !== id); if (!characters.length) addCharacter(); else renderCharacters(); }
+    function updateChar(id, field, val) { const c = characters.find(x => x.id === id); if (c) c[field] = val; }
     async function handleCharImg(id, e) {
-      const files = Array.from(e.target?.files || []);
-      if (!files.length) return;
+      const files = Array.from(e.target?.files || []); if (!files.length) return;
       const urls = await Promise.all(files.map(readFileAsDataUrl));
-      const c = characters.find(x => x.id === id);
-      if (c) {
-        c.images = c.images.concat(urls);
-        if (!String(c.description || '').trim() && urls[0]) {
-          const autoDesc = await describeReferencePersonFromImage(urls[0]);
-          if (autoDesc) c.description = autoDesc;
-        }
-        renderCharacters();
-        renderScenes();
-        markPromptNeedsGemini(true);
-        showToast(`Đã thêm ${urls.length} ảnh tham chiếu cho ${c.name}!`);
-      }
+      const c = characters.find(x => x.id === id); if (c) { c.images = c.images.concat(urls); renderCharacters(); renderScenes(); markPromptNeedsGemini(true); }
       e.target.value = '';
     }
-
-    function removeCharImg(charId, imgIdx) {
-      const c = characters.find(x => x.id === charId);
-      if (!c) return;
-      c.images.splice(imgIdx, 1);
-      renderCharacters();
-      renderScenes();
-      markPromptNeedsGemini(true);
-    }
-
     function renderCharacters() {
-      const el = document.getElementById('characters-list');
-      if (!el) return;
-      el.innerHTML = characters.map(c => {
-        const thumbs = (c.images || []).map((imgUrl, idx) => `
-          <div class="relative w-14 h-14 rounded-lg overflow-hidden border border-sky-500/40 bg-slate-900 shrink-0">
-            <img src="${imgUrl}" alt="Ảnh tham chiếu ${idx + 1}" class="w-full h-full object-cover">
-            <button type="button" onclick="removeCharImg(${c.id}, ${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 text-[10px] text-rose-300 flex items-center justify-center">&times;</button>
+      const el = document.getElementById('characters-list'); if (!el) return;
+      el.innerHTML = characters.map(c => `
+        <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeAttr(c.name)}" oninput="updateChar(${c.id}, 'name', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white outline-none">
+            <label class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold cursor-pointer">+ Ảnh (${(c.images || []).length})<input type="file" accept="image/*" multiple class="hidden" onchange="handleCharImg(${c.id}, event)"></label>
           </div>
-        `).join('');
-        return `
-          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2">
-            <div class="flex items-center gap-2">
-              <input type="text" value="${escapeAttr(c.name)}" oninput="updateChar(${c.id}, 'name', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white outline-none">
-              <label class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold cursor-pointer">
-                + Ảnh (${(c.images || []).length})
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleCharImg(${c.id}, event)">
-              </label>
-              ${characters.length > 1 ? `<button type="button" onclick="removeCharacter(${c.id})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">Xóa</button>` : ''}
-            </div>
-            ${thumbs ? `<div class="flex items-center gap-2 flex-wrap pt-0.5">${thumbs}</div>` : `<p class="text-[11px] text-slate-400">Chưa gắn ảnh tham chiếu nhân vật.</p>`}
-            <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật tham chiếu..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function getSceneRefInfo(idx) {
-      const opts = getProductionOptions();
-      const vSkill = getActiveVideoSkill();
-      const prod3d = getActive3DProductGuidance();
-      const charImgs = (characters[0] || {}).images || [];
-      let refImgUrl = '';
-      let refLabel = 'Chưa chọn ảnh tham chiếu';
-      if (charImgs.length) {
-        const chosenIdx = opts.keepRefA ? 0 : (idx % charImgs.length);
-        refImgUrl = charImgs[chosenIdx];
-        refLabel = opts.keepRefA ? 'Giữ nguyên Ảnh A (#1) cho mọi cảnh' : `Ảnh tham chiếu #${chosenIdx + 1}/${charImgs.length}`;
-      } else if (descImageDataUrl) {
-        refImgUrl = descImageDataUrl;
-        refLabel = opts.keepRefA ? 'Giữ nguyên ảnh SP (Ảnh A)' : 'Ảnh sản phẩm tham chiếu';
-      }
-      const mode3dTag = opts.effect3D ? ` • 3D: ${prod3d.nicheName}` : '';
-      const angleHint = opts.autoAngles
-        ? `Cảnh ${idx + 1}/${getSceneCount()} (${opts.sceneDurationSec}s${mode3dTag}) • ${vSkill.cameraRule}`
-        : `Giữ góc máy ổn định (${opts.visualStyle}${mode3dTag})`;
-      return { refImgUrl, refLabel, angleHint };
+          <textarea rows="2" oninput="updateChar(${c.id}, 'description', this.value)" placeholder="Mô tả nhân vật tham chiếu..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none">${escapeHtml(c.description)}</textarea>
+        </div>`).join('');
     }
 
     function onScriptManualEdit() {
-      const raw = document.getElementById('sp-script').value || '';
-      updateScriptStats(raw);
+      updateScriptStats(document.getElementById('sp-script').value || '');
       cancelPendingPromptRefresh();
-      promptGenTimer = setTimeout(() => { promptGenTimer = null; autoSplitScenesFromScript(false); }, 700);
+      promptGenTimer = setTimeout(() => { promptGenTimer = null; autoSplitScenesFromScript(true); }, 750);
     }
 
-    function autoSplitScenesFromScript(notify = false) {
+    function autoSplitScenesFromScript(autoPrompt = true) {
       cancelPendingPromptRefresh();
-      const numScenes = getSceneCount();
-      const { maxW } = getSceneWordBounds();
+      const numScenes = getSceneCount(), { maxW } = getSceneWordBounds();
       const fullText = stripMetaLabelsFromCopy(document.getElementById('sp-script').value);
-      if (!fullText) {
-        scenes = [];
-        geminiScenePromptsList = [];
-        promptSignatureBuilt = '';
-        document.getElementById('scenes-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
-        renderPromptsFromState();
-        runPipelineCheck(false);
-        return;
-      }
-
-      const sentences = fullText.split(/(?<=[.!?…])\s+/).filter(Boolean);
-      const buckets = Array.from({ length: numScenes }, () => []);
-      if (sentences.length >= numScenes) {
-        let bucketIdx = 0;
-        let bucketWords = 0;
-        for (const s of sentences) {
-          const wc = countWords(s);
-          if (bucketIdx < numScenes - 1 && bucketWords > 0 && bucketWords + wc > maxW) {
-            bucketIdx++;
-            bucketWords = 0;
-          }
-          buckets[bucketIdx].push(s);
-          bucketWords += wc;
-        }
-      } else {
-        const words = tokenizeWords(fullText);
-        const per = Math.max(1, Math.min(maxW, Math.ceil(words.length / numScenes)));
-        for (let i = 0; i < numScenes; i++) {
-          buckets[i] = [words.slice(i * per, (i + 1) * per).join(' ')];
-        }
-      }
-
-      scenes = buckets.map((arr, i) => ({
-        id: `sc_${selectedVariantIdx}_${i}_${Date.now()}`,
-        script: fitDialogueToMaxWords(arr.join(' ').trim(), maxW)
-      }));
-
-      const stitched = stitchScenesIntoVoiceover(scenes);
-      document.getElementById('sp-script').value = stitched;
-      updateScriptStats(stitched);
-
-      geminiScenePromptsList = [];
-      promptSignatureBuilt = '';
-      renderScenes();
-      renderPromptsFromState();
-      runPipelineCheck(false);
-      if (checkCustomerKeyReady().ok) regenerateScenePromptsWithGemini(notify);
+      if (!fullText) { scenes = []; renderScenes(); renderPromptsFromState(); return; }
+      const words = tokenizeWords(fullText), per = Math.max(1, Math.ceil(words.length / numScenes));
+      scenes = Array.from({ length: numScenes }, (_, i) => ({ id: `sc_${i}`, script: fitDialogueToMaxWords(words.slice(i * per, (i + 1) * per).join(' '), maxW) }));
+      const joined = stitchScenesIntoVoiceover(scenes);
+      document.getElementById('sp-script').value = joined; updateScriptStats(joined);
+      geminiScenePromptsList = []; promptSignatureBuilt = '';
+      renderScenes(); renderPromptsFromState(); runPipelineCheck(false);
+      if (autoPrompt && checkCustomerKeyReady().ok) regenerateScenePromptsWithGemini(false);
     }
 
     function updateSceneScript(id, val) {
-      const sc = scenes.find(x => x.id === id);
-      if (sc) {
-        const { maxW } = getSceneWordBounds();
-        sc.script = fitDialogueToMaxWords(val, maxW);
-        geminiScenePromptsList = [];
-        promptSignatureBuilt = '';
-        const joined = stitchScenesIntoVoiceover(scenes);
-        document.getElementById('sp-script').value = joined;
-        updateScriptStats(joined);
-        renderScenes();
-        renderPromptsFromState();
-        runPipelineCheck(false);
-        scheduleGeminiPromptRefresh(false);
-      }
+      const sc = scenes.find(x => x.id === id); if (!sc) return;
+      sc.script = fitDialogueToMaxWords(val, getSceneWordBounds().maxW);
+      const joined = stitchScenesIntoVoiceover(scenes);
+      document.getElementById('sp-script').value = joined; updateScriptStats(joined);
+      markPromptNeedsGemini(true);
     }
 
     function renderScenes() {
-      const sec = getSceneDurationSec();
-      const el = document.getElementById('scenes-list');
-      if (!el) return;
-      if (!scenes.length) {
-        el.innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
-        return;
-      }
+      const sec = getSceneDurationSec(), el = document.getElementById('scenes-list'); if (!el) return;
+      if (!scenes.length) { el.innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>'; return; }
       el.innerHTML = scenes.map((sc, idx) => {
-        const start = idx * sec;
-        const wc = countWords(sc.script);
-        const wordBadge = getSceneWordStatus(wc);
-        const { refImgUrl, refLabel, angleHint } = getSceneRefInfo(idx);
-        return `
-          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-amber-300">Cảnh ${idx + 1} (${sec}s • ${start}s – ${start + sec}s)</span>
-              <span class="font-semibold ${wordBadge.cls}">${escapeHtml(wordBadge.label)}</span>
-            </div>
-            <div class="flex items-center gap-2.5 p-2 rounded-lg bg-slate-900/90 border border-slate-800">
-              ${refImgUrl ? `<img src="${refImgUrl}" alt="Tham chiếu cảnh ${idx + 1}" class="w-12 h-12 rounded-md object-cover border border-slate-700 shrink-0">` : `<div class="w-12 h-12 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-400 shrink-0">No img</div>`}
-              <div class="min-w-0 flex-1 space-y-0.5">
-                <p class="text-[11px] font-semibold text-sky-300 truncate">${escapeHtml(refLabel)}</p>
-                <p class="text-[10px] text-slate-300 leading-snug">${escapeHtml(angleHint)}</p>
-              </div>
-            </div>
-            <textarea rows="2" oninput="updateSceneScript('${escapeAttr(String(sc.id))}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
+        const wc = countWords(sc.script), st = getSceneWordStatus(wc);
+        return `<div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-amber-300">Cảnh ${idx + 1} (${sec}s • ${idx * sec}s–${(idx + 1) * sec}s)</span>
+            <span class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
           </div>
-        `;
+          <textarea rows="2" oninput="updateSceneScript('${sc.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
+        </div>`;
       }).join('');
     }
 
     function buildScenePromptItems() {
-      const sec = getSceneDurationSec();
-      const opts = getProductionOptions();
-      const { maxW } = getWordBoundsForSec(sec, opts.videoType);
-      const prod3d = getActive3DProductGuidance();
-      const lockId = refreshVoiceLockCode(false);
-      const prodLockText = lockedProductSpec || getActiveDesc() || 'sản phẩm theo ảnh tham chiếu';
-      const isFreshGemini = !isGeneratingPrompts && promptSignatureBuilt === getCurrentSetupSignature() && geminiScenePromptsList.length === scenes.length;
-
+      const sec = getSceneDurationSec(), opts = getProductionOptions(), { maxW } = getWordBoundsForSec(sec, opts.videoType);
+      const lockId = refreshVoiceLockCode(), isFresh = !isGeneratingPrompts && promptSignatureBuilt === getCurrentSetupSignature() && geminiScenePromptsList.length === scenes.length;
       return scenes.map((sc, idx) => {
-        const start = idx * sec;
-        const dialogue = fitDialogueToMaxWords(sc.script, maxW);
-        const wc = countWords(dialogue);
-        const { refLabel } = getSceneRefInfo(idx);
-        const aiPrompt = isFreshGemini ? String(geminiScenePromptsList[idx] || '').trim() : '';
-        const isPending = !aiPrompt;
-
-        const direction = aiPrompt
-          ? aiPrompt
-          : (isGeneratingPrompts
-            ? 'Gemini đang viết prompt cho cảnh này...'
-            : 'Chưa có prompt từ Gemini. Bấm "✨ Gemini viết lại Prompt" để tạo.');
-
-        const fullBlock = `=== CẢNH ${idx + 1} (${sec}s • ${start}s-${start + sec}s • ${wc}/${maxW} từ) ===\nContent: ${selectedVariantIdx + 1} • ${opts.videoType} + ${opts.visualStyle}${opts.effect3D ? ' • 3D: ' + prod3d.nicheName : ''} • Khung ${opts.aspectRatio}\nGiọng: ${opts.voiceRegion}${opts.voiceDescription ? ' (' + opts.voiceDescription + ')' : ''} • ${lockId}\nSP khóa: ${prodLockText} • ${refLabel}\nLời thoại: "${dialogue}"\nPrompt: ${direction}`;
-
-        return { sceneIndex: idx + 1, duration: sec, timeRange: `${start}s-${start + sec}s`, wordCount: wc, maxWords: maxW, voiceLock: lockId, refLabel, prodLockText, script: dialogue, dialogue, direction, isPending, fullBlock };
+        const dialogue = fitDialogueToMaxWords(sc.script, maxW), wc = countWords(dialogue);
+        const aiPrompt = isFresh ? String(geminiScenePromptsList[idx] || '').trim() : '';
+        const direction = aiPrompt || (isGeneratingPrompts ? 'Gemini đang viết prompt...' : 'Chưa có prompt — bấm "Gemini viết lại Prompt".');
+        return { sceneIndex: idx + 1, duration: sec, timeRange: `${idx * sec}s-${(idx + 1) * sec}s`, wordCount: wc, maxWords: maxW, voiceLock: lockId, script: dialogue, dialogue, direction, isPending: !aiPrompt, fullBlock: `=== CẢNH ${idx + 1} (${sec}s • ${wc}/${maxW} từ) ===\nLời thoại: "${dialogue}"\nPrompt: ${direction}` };
       });
     }
 
     function renderPromptsFromState() {
-      const items = buildScenePromptItems();
-      const box = document.getElementById('scene-prompts-list');
-      if (!box) return;
-      if (!items.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>';
-        return;
-      }
+      const items = buildScenePromptItems(), box = document.getElementById('scene-prompts-list'); if (!box) return;
+      if (!items.length) { box.innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>'; return; }
       box.innerHTML = items.map((p, idx) => `
         <div class="p-3 rounded-xl bg-slate-950/95 border ${p.isPending ? 'border-amber-500/35' : 'border-emerald-500/25'} space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'}">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.timeRange}) • ${p.wordCount}/${p.maxWords} từ</span>
-            <button type="button" onclick="copySinglePrompt(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-white">Copy Cảnh ${p.sceneIndex}</button>
+            <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'}">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.wordCount}/${p.maxWords} từ)</span>
+            <button type="button" onclick="copySinglePrompt(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-white">Copy Cảnh ${p.sceneIndex}</button>
           </div>
-          <p class="text-[10px] text-sky-300 font-semibold">${escapeHtml(p.refLabel)} • SP khóa: ${escapeHtml(p.prodLockText)}</p>
           <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-xs text-amber-200">"${escapeHtml(p.dialogue)}"</div>
           <p class="text-xs ${p.isPending ? 'text-amber-200/90 italic' : 'text-slate-200'} leading-relaxed whitespace-pre-line select-all">${escapeHtml(p.direction)}</p>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
-    function copySinglePrompt(idx) {
-      const item = buildScenePromptItems()[idx];
-      if (!item) return;
-      if (item.isPending) return showToast('Đợi Gemini viết xong prompt cho cảnh này trước!');
-      copyToClipboardSafe(item.fullBlock);
-      showToast(`Đã copy Cảnh ${idx + 1} (Content ${selectedVariantIdx + 1})!`);
-    }
-
-    function copyFullVoiceoverOnly() {
-      const text = stitchScenesIntoVoiceover(buildScenePromptItems());
-      if (!text) return showToast('Chưa có lời thoại!');
-      copyToClipboardSafe(text);
-      showToast(`Đã copy lời thoại nối liền của Content ${selectedVariantIdx + 1}!`);
-    }
-
-    function copyAllScenePrompts() {
-      const items = buildScenePromptItems();
-      if (!items.length) return showToast('Chưa có prompt để copy!');
-      if (items.some(x => x.isPending)) return showToast('Đợi Gemini viết xong prompt trước!');
-      const voiceover = stitchScenesIntoVoiceover(items);
-      const all = items.map(x => x.fullBlock).join('\n\n') + `\n\n=== VOICEOVER NỐI LIỀN (${items[0].voiceLock}) ===\n${voiceover}`;
-      copyToClipboardSafe(all);
-      showToast(`Đã copy trọn bộ ${items.length} cảnh & voiceover của Content ${selectedVariantIdx + 1}!`);
-    }
-
-    function copyAndOpenFlow() {
-      const items = buildScenePromptItems();
-      if (!items.length) return showToast('Tạo kịch bản trước!');
-      if (items.some(x => x.isPending)) return showToast('Đợi Gemini viết xong prompt trước!');
-      copyAllScenePrompts();
-      setTimeout(() => { try { window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); } catch (_) {} }, 400);
-    }
-
-    function previewVoice() {
-      const region = document.getElementById('voice-region')?.value || 'Miền Bắc';
-      const descVoice = document.getElementById('voice-description')?.value || '';
-      const text = stitchScenesIntoVoiceover(buildScenePromptItems()) || `Chào bạn, đây là giọng ${region}${descVoice ? ', ' + descVoice : ''}.`;
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'vi-VN';
-          window.speechSynthesis.speak(u);
-        }
-      } catch (_) {}
-      showToast(`Giọng ${region}${descVoice ? ' • ' + descVoice : ''}`);
-    }
+    function copySinglePrompt(idx) { const it = buildScenePromptItems()[idx]; if (!it || it.isPending) return showToast('Chờ Gemini viết xong!'); copyToClipboardSafe(it.fullBlock); showToast(`Đã copy Cảnh ${idx + 1}!`); }
+    function copyFullVoiceoverOnly() { const t = stitchScenesIntoVoiceover(buildScenePromptItems()); if (!t) return showToast('Chưa có lời thoại!'); copyToClipboardSafe(t); showToast('Đã copy lời thoại!'); }
+    function copyAllScenePrompts() { const items = buildScenePromptItems(); if (!items.length || items.some(x => x.isPending)) return showToast('Chờ Gemini viết xong!'); copyToClipboardSafe(items.map(x => x.fullBlock).join('\n\n')); showToast('Đã copy trọn bộ!'); }
+    function copyAndOpenFlow() { copyAllScenePrompts(); setTimeout(() => { try { window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); } catch (_) {} }, 350); }
+    function previewVoice() { showToast(`Giọng ${document.getElementById('voice-region')?.value || 'Miền Bắc'}`); }
 
     function fillSample() {
       document.getElementById('video-type').value = 'Review sản phẩm';
       document.getElementById('visual-style').value = 'Chân thực';
       document.getElementById('scene-duration-sec').value = '10';
       document.getElementById('niche-domain-select').value = 'footwear';
-      document.getElementById('voice-description').value = 'giọng nữ miền Bắc 35 tuổi, ấm áp';
       document.getElementById('sp-desc').value = 'Giày thể thao Pickleball đế cao su chống trượt, thân lưới mesh thoáng khí, đệm êm bảo vệ cổ chân.';
-      updateSceneDurationLabels();
-      updateSkillBanner();
-      syncProductLockFromSource(false);
+      updateSceneDurationLabels(); updateSkillBanner(); syncProductLockFromSource(false);
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
 
     document.addEventListener('DOMContentLoaded', () => {
-      auditSourceForLeakedKeys();
-      const savedKey = getGeminiKey();
-      if (savedKey && hasValidKeyFormat(savedKey)) {
-        safeStorageSet(VERIFIED_FP_STORAGE_KEY, computeKeyFingerprint(savedKey));
-      }
-      initAccountUI();
-      switchWorkflowStep(1);
-      updateSceneDurationLabels();
-      updateSkillBanner();
-      renderCharacters();
-      updateLockedProductSummary();
-      updateScriptStats('');
-      runPipelineCheck(false);
-
-      if (!savedKey || !hasValidKeyFormat(savedKey)) {
-        setFeedback('Nhập Gemini API Key cá nhân của bạn để bắt đầu sử dụng tool.');
-        openAccountModal();
-      }
+      initAccountUI(); switchWorkflowStep(1); updateSceneDurationLabels(); updateSkillBanner();
+      renderCharacters(); updateLockedProductSummary(); updateScriptStats(''); runPipelineCheck(false);
+      if (!hasValidKeyFormat(getGeminiKey())) { setFeedback('Nhập Gemini API Key cá nhân để bắt đầu.'); openAccountModal(); }
     });
   </script>
 </body>
