@@ -217,7 +217,7 @@
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Số cảnh (1–30)</label>
             <div class="flex items-center justify-between rounded-xl bg-slate-950 border border-slate-700 px-2 py-1">
               <button type="button" onclick="stepSceneCount(-1)" class="w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-200 font-bold text-sm flex items-center justify-center">-</button>
-              <span id="scene-count-display" class="text-xs font-extrabold text-white">3</span>
+              <span id="scene-count-display" class="text-xs font-extrabold text-white">2</span>
               <button type="button" onclick="stepSceneCount(1)" class="w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-200 font-bold text-sm flex items-center justify-center">+</button>
             </div>
           </div>
@@ -236,11 +236,11 @@
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Độ dài / cảnh (Flow: 4s – 15s)</label>
             <select id="scene-duration-sec" onchange="onSceneDurationChanged()" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-sky-500/40 text-xs text-sky-200 font-bold outline-none">
-              <option value="4">4 giây / cảnh</option>
-              <option value="6">6 giây / cảnh</option>
-              <option value="8">8 giây / cảnh</option>
-              <option value="10" selected>10 giây / cảnh</option>
-              <option value="15">15 giây / cảnh</option>
+              <option value="4">4 giây / cảnh (10–14 từ)</option>
+              <option value="6">6 giây / cảnh (16–20 từ)</option>
+              <option value="8" selected>8 giây / cảnh (22–26 từ)</option>
+              <option value="10">10 giây / cảnh (28–32 từ)</option>
+              <option value="15">15 giây / cảnh (42–48 từ)</option>
             </select>
           </div>
 
@@ -386,7 +386,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-sm font-extrabold text-white">3. Chọn Content để xuất Prompt</h2>
-            <p id="step3-auto-status" class="text-[11px] text-sky-300">Tự động cập nhật cảnh & Prompt khi đổi Thiết lập</p>
+            <p id="step3-auto-status" class="text-[11px] text-sky-300">Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thể loại</p>
           </div>
           <button type="button" onclick="switchWorkflowStep(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300">
             + Viết thêm Content
@@ -397,18 +397,18 @@
         </div>
         <div id="step3-error-banner" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
           <span id="step3-error-text"></span>
-          <button type="button" onclick="regenerateScenePromptsWithGemini(true)" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold shrink-0">Thử lại</button>
+          <button type="button" onclick="regenerateScenePromptsWithGemini(true, true)" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold shrink-0">Thử lại</button>
         </div>
       </section>
 
       <section class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Chia cảnh tự động</span>
-            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Ngưỡng an toàn 10s: ≤40 từ (tránh mất lời)</p>
+            <span id="scenes-section-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Lời thoại riêng từng cảnh</span>
+            <p id="scenes-section-sub" class="text-[11px] text-slate-400">Chuẩn nhịp Flow: câu tròn ý, có dấu câu</p>
           </div>
-          <button type="button" onclick="autoSplitScenesFromScript(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-amber-300 shrink-0">
-            Chia lại & Căn giây
+          <button type="button" onclick="regenerateScenePromptsWithGemini(true, true)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-bold text-white shrink-0">
+            ✨ Gemini viết lại lời thoại & Prompt
           </button>
         </div>
         <div id="scenes-list" class="space-y-2">
@@ -423,8 +423,8 @@
             <p id="voice-lock-summary" class="text-[11px] text-slate-300">Mã khóa giọng: Chưa kích hoạt</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="regenerateScenePromptsWithGemini(true)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">
-              ✨ Gemini viết lại Prompt
+            <button type="button" onclick="regenerateScenePromptsWithGemini(true, false)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">
+              ✨ Viết lại Prompt
             </button>
             <button type="button" onclick="copyAllScenePrompts()" class="px-3 py-1.5 rounded-xl gradient-btn text-xs font-extrabold text-white">
               📋 Copy tất cả
@@ -506,6 +506,15 @@
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
+    // Bảng định mức từ thực tế cho Gemini & Google Flow (đảm bảo đọc trọn câu, không cắt cụt)
+    const DURATION_WORD_BUDGETS = {
+      4:  { minW: 8,  targetW: 11, maxW: 14 },
+      6:  { minW: 14, targetW: 17, maxW: 20 },
+      8:  { minW: 18, targetW: 22, maxW: 26 },
+      10: { minW: 23, targetW: 28, maxW: 32 },
+      15: { minW: 36, targetW: 42, maxW: 48 }
+    };
+
     const CAMERA_ANGLE_POOL = [
       'Góc rộng bối cảnh (Wide establishing) giới thiệu chủ thể',
       'Góc trung ngang tầm mắt (Medium eye-level) tương tác tự nhiên',
@@ -516,12 +525,42 @@
     ];
 
     const VIDEO_TYPE_SKILLS = {
-      'Quảng cáo bán hàng': { targetWps: 3.8, maxWps: 4.0, paceLabel: 'Nhanh gọn, chốt lợi ích', sceneDirectives: 'Mở đầu bật điểm mạnh nhất, thân bài nêu công dụng/điểm mạnh rõ ràng, kết bài kêu gọi.', cameraRule: 'Góc rộng bối cảnh, góc nghiêng và cận cảnh', copyStyle: 'Câu ngắn dứt khoát, đủ công dụng & điểm mạnh.' },
-      'Review sản phẩm': { targetWps: 3.7, maxWps: 4.0, paceLabel: 'Trải nghiệm thực tế, đủ ý', sceneDirectives: 'Soi chất liệu, kiểm chứng công năng, chỉ rõ ưu điểm nổi bật.', cameraRule: 'POV cầm trên tay, cận cảnh chi tiết', copyStyle: 'Tự nhiên như người dùng thật, nêu đủ 2–3 điểm mạnh.' },
-      'Giáo dục': { targetWps: 3.6, maxWps: 3.9, paceLabel: 'Rõ ý, dễ hiểu', sceneDirectives: 'Bóc tách công dụng từng bước ngắn gọn, ví dụ trực quan.', cameraRule: 'Khung hình rõ chủ thể, góc quay trực diện', copyStyle: 'Mạch lạc, có cấu trúc nhân–quả.' },
-      'Kể chuyện': { targetWps: 3.4, maxWps: 3.8, paceLabel: 'Nhịp kể có cao trào', sceneDirectives: 'Tình huống thực tế, sản phẩm xuất hiện đúng lúc giải quyết vấn đề.', cameraRule: 'Wide establishing, dolly, cận cảnh biểu cảm', copyStyle: 'Giàu hình ảnh, gắn cảm xúc.' },
-      'Phim ngắn': { targetWps: 3.3, maxWps: 3.7, paceLabel: 'Điện ảnh, tiết chế lời', sceneDirectives: 'Chia cảnh theo nhịp cảm xúc và đối thoại tự nhiên.', cameraRule: 'Góc máy điện ảnh đa chiều', copyStyle: 'Thoại ngắn, tự nhiên.' },
-      'Vlog': { targetWps: 3.5, maxWps: 3.9, paceLabel: 'Đời thường, trò chuyện', sceneDirectives: 'Khoảnh khắc sinh hoạt cùng sản phẩm, chia sẻ tự nhiên.', cameraRule: 'Cầm tay selfie/POV tự nhiên, pan nhẹ', copyStyle: 'Thân mật, gần gũi.' }
+      'Quảng cáo bán hàng': {
+        paceLabel: 'Nhanh gọn, chốt lợi ích',
+        sceneDirectives: 'Cảnh đầu bật vấn đề/điểm mạnh nhất, các cảnh giữa chứng minh công dụng trực quan, cảnh cuối chốt lợi ích & kêu gọi hành động.',
+        promptStyle: 'TVC thương mại năng động, nhịp cắt dứt khoát, ánh sáng nổi bật sản phẩm, chuyển động tự tin hướng về camera.',
+        copyStyle: 'Câu ngắn, giàu động từ, dứt khoát, nhấn mạnh lợi ích chính.'
+      },
+      'Review sản phẩm': {
+        paceLabel: 'Trải nghiệm thực tế, chân thật',
+        sceneDirectives: 'Cảnh đầu ấn tượng đầu tiên khi cầm/đeo/dùng thử, các cảnh giữa soi chất liệu và hiệu quả thực tế, cảnh cuối kết luận ngắn gọn.',
+        promptStyle: 'Phong cách review thực tế gần gũi, chuyển động tay/đầu tự nhiên, lấy nét rõ sản phẩm trong bối cảnh đời thực.',
+        copyStyle: 'Tự nhiên như người dùng thật, ngắn gọn, có dấu câu rõ ràng.'
+      },
+      'Giáo dục': {
+        paceLabel: 'Rõ ý, dễ hiểu',
+        sceneDirectives: 'Cảnh đầu nêu câu hỏi/lưu ý quan trọng, các cảnh giữa giải thích từng bước dễ hiểu, cảnh cuối tóm tắt ngắn gọn.',
+        promptStyle: 'Bố cục rõ ràng, ánh sáng đều dễ nhìn, nhân vật cử chỉ minh họa tự nhiên, góc quay trực diện.',
+        copyStyle: 'Mạch lạc, rõ nguyên nhân – kết quả, câu dễ nghe.'
+      },
+      'Kể chuyện': {
+        paceLabel: 'Nhịp kể có cảm xúc',
+        sceneDirectives: 'Cảnh đầu mở tình huống đời thường, các cảnh giữa phát triển trải nghiệm cùng sản phẩm, cảnh cuối khép lại trọn vẹn cảm xúc.',
+        promptStyle: 'Góc quay kể chuyện giàu chiều sâu, ánh sáng ấm tự nhiên, chuyển động mượt (dolly/pan nhẹ), nhấn mạnh biểu cảm.',
+        copyStyle: 'Giàu hình ảnh, gần gũi, ngắt nghỉ tự nhiên.'
+      },
+      'Phim ngắn': {
+        paceLabel: 'Điện ảnh, tiết chế thoại',
+        sceneDirectives: 'Mỗi cảnh đẩy cảm xúc và hành động tiến lên một nhịp, thoại ngắn gọn nhưng có sức nặng.',
+        promptStyle: 'Chất điện ảnh (cinematic), độ sâu trường ảnh mỏng, bố cục tương phản ánh sáng – bóng tối tinh tế, chuyển động máy mượt.',
+        copyStyle: 'Thoại cô đọng, tự nhiên, giàu cảm xúc.'
+      },
+      'Vlog': {
+        paceLabel: 'Đời thường, trò chuyện',
+        sceneDirectives: 'Ghi lại khoảnh khắc sinh hoạt thật cùng sản phẩm, trò chuyện thân mật với người xem.',
+        promptStyle: 'Phong cách vlog đời thường cầm tay nhẹ nhàng, ánh sáng tự nhiên ban ngày, biểu cảm vui vẻ thoải mái.',
+        copyStyle: 'Thân mật, trò chuyện tự nhiên, câu ngắn.'
+      }
     };
 
     const NICHE_3D_PROFILES = {
@@ -536,15 +575,6 @@
       appliances: 'Cơ chế vận hành trực quan, giữ nguyên kiểu dáng gốc.',
       bags: 'Vân chất liệu, phom dáng và khóa kéo, giữ nguyên thiết kế gốc.',
       health: 'Điểm nhấn công năng trực quan, giữ nguyên bao bì gốc.'
-    };
-
-    const VISUAL_STYLE_SKILLS = {
-      'Điện ảnh': { look: 'ánh sáng điện ảnh có chiều sâu, DOF mượt' },
-      'Chân thực': { look: 'quay thực tế tự nhiên, ánh sáng thật' },
-      'Hoạt hình 3D': { look: 'hoạt hình 3D hiện đại, khối nổi rõ' },
-      'Anime': { look: 'anime sắc nét, đường nét rõ' },
-      'Cổ trang Việt Nam': { look: 'cổ trang Việt Nam, không gian truyền thống' },
-      'Vintage': { look: 'hoài cổ vintage, tông ấm nhẹ' }
     };
 
     const NICHE_LABELS = {
@@ -568,11 +598,11 @@
       ['health', /(sức khỏe|vitamin|omega|đai lưng|massage)/i]
     ];
 
-    let activeWorkflowStep = 1, sceneCountValue = 3, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
-    let lockCharacterAndProduct = true, latestVisualContext = '', generatedVariants = [], selectedVariantIdx = 0;
+    let activeWorkflowStep = 1, sceneCountValue = 2, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
+    let lockCharacterAndProduct = true, generatedVariants = [], selectedVariantIdx = 0;
     let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', isGeneratingPrompts = false;
     let characters = [{ id: 1, name: 'Nhân vật / Mẫu tham chiếu (Ảnh A)', description: '', images: [] }];
-    let scenes = [], isGeminiVerified = false, verifiedKeyFingerprint = '', toastTimer = null, promptGenTimer = null;
+    let scenes = [], toastTimer = null, promptGenTimer = null;
 
     function buildCameraAnglePlan(totalScenes, autoAngles) {
       const n = Math.max(1, Number(totalScenes) || 1);
@@ -618,22 +648,70 @@
     function tokenizeWords(t) { return String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu) || []; }
     function countWords(t) { return tokenizeWords(t).length; }
 
-    function fitDialogueToMaxWords(rawText, maxWords) {
+    // Cắt gọn chỉ theo ranh giới câu / mệnh đề có nghĩa (không bao giờ xén cụt giữa từ)
+    function trimBySentenceBoundary(rawText, maxWords) {
       const clean = stripMetaLabelsFromCopy(rawText);
-      const words = tokenizeWords(clean);
-      if (!clean || words.length <= maxWords) return clean;
+      if (!clean || countWords(clean) <= maxWords) return clean;
       const sentences = clean.split(/(?<=[.!?…])\s+/).filter(Boolean);
       const picked = [];
       let used = 0;
       for (const s of sentences) {
         const wc = countWords(s);
-        if (used + wc <= maxWords) { picked.push(s.trim()); used += wc; } else break;
+        if (used + wc <= maxWords) { picked.push(s.trim()); used += wc; }
+        else break;
       }
-      if (picked.length > 0 && used >= Math.max(5, Math.floor(maxWords * 0.65))) return picked.join(' ').trim();
-      const tokenMatches = Array.from(clean.matchAll(/[\p{L}\p{N}_-]+/gu));
-      if (tokenMatches.length <= maxWords) return clean;
-      const lastMatch = tokenMatches[maxWords - 1];
-      return clean.slice(0, lastMatch.index + lastMatch[0].length).replace(/[,;:\s-]+$/g, '').trim();
+      if (picked.length > 0 && used >= Math.max(5, Math.floor(maxWords * 0.55))) {
+        return picked.join(' ').trim();
+      }
+      // Fallback theo dấu phẩy / chấm phẩy nếu 1 câu quá dài
+      const clauses = clean.split(/(?<=[,;:])\s+/).filter(Boolean);
+      if (clauses.length > 1) {
+        const cp = [];
+        let cu = 0;
+        for (const c of clauses) {
+          const wc = countWords(c);
+          if (cu + wc <= maxWords) { cp.push(c.trim()); cu += wc; }
+          else break;
+        }
+        if (cp.length > 0) return cp.join(' ').replace(/[,;:\s]+$/g, '') + '.';
+      }
+      return clean;
+    }
+
+    // Chia văn bản theo ranh giới câu/mệnh đề (tuyệt đối không xé lẻ từ)
+    function splitTextIntoScenesNatural(fullText, numScenes) {
+      const clean = stripMetaLabelsFromCopy(fullText);
+      if (!clean) return Array.from({ length: numScenes }, () => '');
+      let units = clean.split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+      if (units.length < numScenes) {
+        units = clean.split(/(?<=[.!?…;,:])\s+/).map(s => s.trim()).filter(Boolean);
+      }
+      if (units.length <= 1 || numScenes === 1) {
+        return Array.from({ length: numScenes }, (_, i) => i === 0 ? clean : '');
+      }
+      const totalWords = units.reduce((acc, u) => acc + countWords(u), 0);
+      const targetPer = totalWords / numScenes;
+      const result = [];
+      let uIdx = 0;
+      for (let s = 0; s < numScenes; s++) {
+        const bucket = [];
+        let bw = 0;
+        const remainingScenes = numScenes - s;
+        while (uIdx < units.length) {
+          const remainingUnits = units.length - uIdx;
+          if (bucket.length > 0 && remainingUnits < remainingScenes) break;
+          const nextW = countWords(units[uIdx]);
+          if (bucket.length > 0 && s < numScenes - 1 && (bw + nextW - targetPer) > (targetPer - bw)) break;
+          bucket.push(units[uIdx]);
+          bw += nextW;
+          uIdx++;
+        }
+        result.push(bucket.join(' ').trim());
+      }
+      if (uIdx < units.length) {
+        result[result.length - 1] = [result[result.length - 1], ...units.slice(uIdx)].filter(Boolean).join(' ').trim();
+      }
+      return result;
     }
 
     function stitchScenesIntoVoiceover(sceneItems) {
@@ -666,29 +744,13 @@
       return variant ? stripMetaLabelsFromCopy(variant.text || '') : '';
     }
 
-    function resplitFromCurrentSource(autoPrompt = false) {
-      const source = getSourceScriptForResplit();
-      if (!source) {
-        scenes = [];
-        geminiScenePromptsList = [];
-        promptSignatureBuilt = '';
-        renderScenes();
-        renderPromptsFromState();
-        runPipelineCheck(false);
-        return false;
-      }
-      document.getElementById('sp-script').value = source;
-      autoSplitScenesFromScript(autoPrompt);
-      return true;
-    }
-
     function markPromptNeedsGemini(autoRunIfOnStep3 = true) {
       geminiScenePromptsList = [];
       promptSignatureBuilt = '';
       renderPromptsFromState();
       runPipelineCheck(false);
       if (autoRunIfOnStep3 && activeWorkflowStep === 3 && scenes.length) {
-        setStep3AutoStatus('Thiết lập vừa đổi — đang chờ tự động viết lại Prompt...');
+        setStep3AutoStatus('Thiết lập vừa đổi — đang chờ tự động cập nhật Prompt...');
         scheduleGeminiPromptRefresh(false);
       }
     }
@@ -704,20 +766,22 @@
       renderStep3ContentSwitcher();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (target === 3) {
-        if (!scenes.length && getSourceScriptForResplit()) resplitFromCurrentSource(false);
-        if (scenes.length && promptSignatureBuilt !== getCurrentSetupSignature()) {
-          setStep3AutoStatus('Đã chuyển sang Mốc 3 — Gemini đang tự động cập nhật Prompt...');
-          regenerateScenePromptsWithGemini(false);
+        const needsRewrite = scenes.length !== getSceneCount();
+        if (needsRewrite && (getSourceScriptForResplit() || generatedVariants[selectedVariantIdx])) {
+          regenerateScenePromptsWithGemini(false, true);
+        } else if (scenes.length && promptSignatureBuilt !== getCurrentSetupSignature()) {
+          regenerateScenePromptsWithGemini(false, false);
         }
       }
     }
 
     function proceedToGeminiProduction() {
-      if (!scenes.length && getSourceScriptForResplit()) resplitFromCurrentSource(false);
-      markPromptNeedsGemini(false);
       switchWorkflowStep(3);
-      if (scenes.length) regenerateScenePromptsWithGemini(true);
-      else showToast('Hãy viết hoặc chọn Content ở Bước 1 trước.');
+      if (getSourceScriptForResplit() || scenes.length) {
+        regenerateScenePromptsWithGemini(true, true);
+      } else {
+        showToast('Hãy viết hoặc chọn Content ở Bước 1 trước.');
+      }
     }
 
     function onPromptTargetChanged() { markPromptNeedsGemini(true); }
@@ -735,7 +799,6 @@
       }).join('');
     }
 
-    function hasCharacterRefImage(charObj) { return Boolean(charObj && Array.isArray(charObj.images) && charObj.images.length > 0); }
     function cancelPendingPromptRefresh() { if (promptGenTimer) { clearTimeout(promptGenTimer); promptGenTimer = null; } }
 
     function toggleKeyVisibility() {
@@ -779,8 +842,8 @@
     }
 
     function getSceneDurationSec() {
-      const raw = parseInt(document.getElementById('scene-duration-sec')?.value || '10', 10);
-      return ALLOWED_FLOW_DURATIONS.includes(raw) ? raw : 10;
+      const raw = parseInt(document.getElementById('scene-duration-sec')?.value || '8', 10);
+      return ALLOWED_FLOW_DURATIONS.includes(raw) ? raw : 8;
     }
 
     function getActiveVideoSkill() {
@@ -789,12 +852,10 @@
     }
 
     function getWordBoundsForSec(sec, videoType = null) {
+      const base = DURATION_WORD_BUDGETS[sec] || DURATION_WORD_BUDGETS[8];
       const vt = videoType || (document.getElementById('video-type')?.value || 'Review sản phẩm');
-      const skill = VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
-      const maxW = Math.max(10, Math.round(sec * skill.maxWps));
-      const targetW = Math.max(8, Math.round(sec * skill.targetWps));
-      const minW = Math.max(6, Math.round(targetW * 0.78));
-      return { minW, targetW, maxW, paceLabel: skill.paceLabel };
+      const paceLabel = (VIDEO_TYPE_SKILLS[vt] || VIDEO_TYPE_SKILLS['Review sản phẩm']).paceLabel;
+      return { minW: base.minW, targetW: base.targetW, maxW: base.maxW, paceLabel };
     }
 
     function getSceneWordBounds() { return getWordBoundsForSec(getSceneDurationSec()); }
@@ -802,19 +863,22 @@
     function updateSceneDurationLabels() {
       const sec = getSceneDurationSec();
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
-      const { targetW, maxW, paceLabel } = getWordBoundsForSec(sec, vt);
+      const { minW, targetW, maxW, paceLabel } = getWordBoundsForSec(sec, vt);
       const secTitle = document.getElementById('scenes-section-title');
       const secSub = document.getElementById('scenes-section-sub');
-      if (secTitle) secTitle.textContent = `Chia cảnh tự động (${sec}s / cảnh • ~${targetW} từ, trần ${maxW} từ)`;
-      if (secSub) secSub.textContent = `${vt} (${paceLabel}) • Ngưỡng 10s an toàn ≤40 từ`;
+      if (secTitle) secTitle.textContent = `Lời thoại riêng từng cảnh (${sec}s • ${minW}–${maxW} từ/cảnh)`;
+      if (secSub) secSub.textContent = `${vt} (${paceLabel}) • Mục tiêu ~${targetW} từ/cảnh để đọc trọn câu trên Gemini & Flow`;
     }
 
     function onSceneDurationChanged() {
       updateSceneDurationLabels();
       updateSkillBanner();
-      if (!resplitFromCurrentSource(activeWorkflowStep === 3)) {
-        updateScriptStats('');
-        runPipelineCheck(false);
+      updateScriptStats(document.getElementById('sp-script')?.value || '');
+      renderScenes();
+      if (activeWorkflowStep === 3 && (getSourceScriptForResplit() || scenes.length)) {
+        regenerateScenePromptsWithGemini(false, true);
+      } else {
+        markPromptNeedsGemini(false);
       }
     }
 
@@ -822,14 +886,16 @@
       const raw = stripMetaLabelsFromCopy(document.getElementById('sp-script')?.value || '');
       if (!raw) return notify && showToast('Chưa có lời thoại để nắn.');
       const totalCap = getMaxTotalWords();
-      document.getElementById('sp-script').value = fitDialogueToMaxWords(raw, totalCap);
-      autoSplitScenesFromScript(activeWorkflowStep === 3);
-      if (notify) showToast(`Đã nắn gọn theo trần ${totalCap} từ.`);
-    }
-
-    function getActiveStyleSkill() {
-      const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
-      return VISUAL_STYLE_SKILLS[vs] || VISUAL_STYLE_SKILLS['Điện ảnh'];
+      const trimmed = trimBySentenceBoundary(raw, totalCap);
+      document.getElementById('sp-script').value = trimmed;
+      updateScriptStats(trimmed);
+      if (scenes.length) {
+        const parts = splitTextIntoScenesNatural(trimmed, getSceneCount());
+        scenes = parts.map((txt, i) => ({ id: `sc_${i}`, script: txt }));
+        renderScenes();
+        markPromptNeedsGemini(activeWorkflowStep === 3);
+      }
+      if (notify) showToast(`Đã nắn gọn theo ranh giới câu (~${totalCap} từ).`);
     }
 
     function resolveNicheKey(text, aiLabel = '') {
@@ -850,22 +916,22 @@
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
       const vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const sec = getSceneDurationSec();
-      const { targetW, maxW, paceLabel } = getWordBoundsForSec(sec, vt);
+      const { minW, maxW, paceLabel } = getWordBoundsForSec(sec, vt);
       const vSkill = getActiveVideoSkill();
       const prod3d = getActive3DProductGuidance();
       const is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
       const autoAngles = Boolean(document.getElementById('opt-auto-angles')?.checked);
       const titleEl = document.getElementById('active-skill-title');
       const detailEl = document.getElementById('active-skill-detail');
-      if (titleEl) titleEl.textContent = `${vt} (${paceLabel}) • ${vs} • ${sec}s (~${targetW}–${maxW} từ/cảnh)`;
+      if (titleEl) titleEl.textContent = `${vt} (${paceLabel}) • ${vs} • ${sec}s (${minW}–${maxW} từ/cảnh)`;
       if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | Góc máy: ${autoAngles ? 'Tự phân bổ' : 'Cố định'} | ${is3DOn ? `3D (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
     }
 
     function getSceneWordStatus(wc) {
       const { minW, maxW } = getSceneWordBounds();
-      if (wc > maxW) return { label: `${wc}/${maxW} từ (Vượt trần — dễ mất lời)`, cls: 'text-rose-300' };
-      if (wc < minW) return { label: `${wc}/${maxW} từ (Còn ngắn)`, cls: 'text-amber-300' };
-      return { label: `${wc}/${maxW} từ (Đủ ý, an toàn)`, cls: 'text-emerald-300' };
+      if (wc > maxW) return { label: `${wc}/${maxW} từ (Hơi dài cho ${getSceneDurationSec()}s)`, cls: 'text-rose-300' };
+      if (wc < minW && wc > 0) return { label: `${wc}/${maxW} từ (Ngắn gọn)`, cls: 'text-amber-300' };
+      return { label: `${wc}/${maxW} từ (Đúng nhịp ${getSceneDurationSec()}s)`, cls: 'text-emerald-300' };
     }
 
     function runPipelineCheck(notify = false) {
@@ -877,8 +943,8 @@
       const hasDescOrImg = Boolean(getActiveDesc()) || Boolean(descImageDataUrl);
       if (hasDescOrImg) okItems.push('Mô tả/Ảnh nguồn'); else issues.push('Thiếu mô tả hoặc ảnh nguồn');
       const numScenes = getSceneCount(), sec = getSceneDurationSec(), { maxW } = getWordBoundsForSec(sec);
-      okItems.push(`${numScenes} cảnh x ${sec}s (trần ${numScenes * maxW} từ)`);
-      if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) issues.push('Chờ Gemini viết lại Prompt');
+      okItems.push(`${numScenes} cảnh x ${sec}s (≤${maxW} từ/cảnh)`);
+      if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) issues.push('Chờ Gemini cập nhật Prompt');
       const badge = document.getElementById('sync-health-badge');
       const auditEl = document.getElementById('sync-audit-text');
       if (badge) {
@@ -896,11 +962,9 @@
       if (sel !== 'auto' && NICHE_LABELS[sel]) document.getElementById('detected-niche-badge').textContent = NICHE_LABELS[sel];
       updateSceneDurationLabels();
       updateSkillBanner();
-      if (!resplitFromCurrentSource(activeWorkflowStep === 3)) {
-        updateScriptStats('');
-        renderScenes();
-        markPromptNeedsGemini(false);
-      }
+      renderScenes();
+      if (activeWorkflowStep === 3 && scenes.length) regenerateScenePromptsWithGemini(false, true);
+      else markPromptNeedsGemini(false);
     }
 
     function onContentCountChanged() {
@@ -969,8 +1033,10 @@
       sceneCountValue = next;
       document.getElementById('scene-count-display').textContent = String(sceneCountValue);
       updateSceneDurationLabels();
-      if (!resplitFromCurrentSource(activeWorkflowStep === 3)) {
-        updateScriptStats('');
+      updateScriptStats(document.getElementById('sp-script')?.value || '');
+      if (activeWorkflowStep === 3 && (getSourceScriptForResplit() || scenes.length)) {
+        regenerateScenePromptsWithGemini(false, true);
+      } else {
         markPromptNeedsGemini(false);
       }
     }
@@ -999,16 +1065,7 @@
     function getGeminiModel() { return safeStorageGet('t68_gemini_model').trim() || DEFAULT_GEMINI_MODEL; }
     function hasValidKeyFormat(k) { return String(k || '').trim().length >= 20; }
 
-    function syncPersistedKeyVerificationState() {
-      const key = getGeminiKey();
-      const fp = computeKeyFingerprint(key);
-      const savedFp = safeStorageGet(VERIFIED_FP_STORAGE_KEY).trim();
-      isGeminiVerified = Boolean(key && hasValidKeyFormat(key) && savedFp && savedFp === fp);
-      verifiedKeyFingerprint = isGeminiVerified ? fp : '';
-    }
-
     function checkCustomerKeyReady() {
-      syncPersistedKeyVerificationState();
       const key = getGeminiKey();
       if (!key) return { ok: false, reason: 'Chưa gắn Gemini API Key cá nhân' };
       if (!hasValidKeyFormat(key)) return { ok: false, reason: 'API Key chưa hợp lệ' };
@@ -1024,13 +1081,11 @@
         return '';
       }
       safeStorageSet(VERIFIED_FP_STORAGE_KEY, computeKeyFingerprint(key));
-      syncPersistedKeyVerificationState();
       initAccountUI();
       return key;
     }
 
     function initAccountUI() {
-      syncPersistedKeyVerificationState();
       const key = getGeminiKey(), modelVal = getGeminiModel(), user = getUserName();
       const info = document.getElementById('header-user-info');
       const dot = document.getElementById('account-status-dot');
@@ -1165,10 +1220,9 @@
     function updateScriptStats(text) {
       const el = document.getElementById('script-stats');
       if (!el) return;
-      const wc = countWords(text), sec = getSceneDurationSec(), vt = document.getElementById('video-type')?.value || 'Review sản phẩm';
-      const { maxW } = getWordBoundsForSec(sec, vt), totalCap = getMaxTotalWords(), skill = getActiveVideoSkill();
-      const est = wc > 0 ? Math.max(1, Math.round(wc / skill.targetWps)) : 0;
-      el.textContent = `${wc} từ (~${est}s)${wc > totalCap ? ' • VƯỢT TRẦN (DỄ MẤT LỜI)' : ' • AN TOÀN'} • trần ${totalCap} từ (${maxW} từ/cảnh ${sec}s)`;
+      const wc = countWords(text), sec = getSceneDurationSec();
+      const { maxW } = getWordBoundsForSec(sec), totalCap = getMaxTotalWords();
+      el.textContent = `${wc} từ${wc > totalCap ? ' • VƯỢT NHỊP' : ' • ĐÚNG NHỊP'} • chuẩn ${totalCap} từ (${maxW} từ/cảnh ${sec}s)`;
     }
 
     function onVoiceConfigChanged() {
@@ -1182,12 +1236,12 @@
       cancelPendingPromptRefresh(); setErrorBanner('');
       document.getElementById('sp-desc').value = ''; visionProductSpec = ''; lockedProductSpec = '';
       geminiScenePromptsList = []; promptSignatureBuilt = ''; clearDescImage(); updateLockedProductSummary();
-      generatedVariants = []; selectedVariantIdx = 0; latestVisualContext = ''; activeVoiceLockCode = '';
+      generatedVariants = []; selectedVariantIdx = 0; activeVoiceLockCode = '';
       document.getElementById('content-options-list').innerHTML = ''; document.getElementById('sp-script').value = '';
       updateScriptStats(''); scenes = [];
       document.getElementById('scenes-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
       document.getElementById('scene-prompts-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>';
-      setStep3AutoStatus('Tự động cập nhật cảnh & Prompt khi đổi Thiết lập');
+      setStep3AutoStatus('Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thể loại');
       renderStep3ContentSwitcher(); switchWorkflowStep(1); runPipelineCheck(false);
       if (notify) showToast('Đã làm mới!');
     }
@@ -1269,13 +1323,19 @@
       const stepText = document.getElementById('ai-writing-step-text');
       try {
         indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết ${count} content (${videoType} • ~${targetW}–${maxW} từ/cảnh ${sec}s)...`;
+        if (stepText) stepText.textContent = `Gemini đang viết ${count} content (${videoType} • ${numScenes} cảnh x ${sec}s • ${minW}–${maxW} từ/cảnh)...`;
 
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: `Viết ${count} bài content tiếng Việt cho video "${videoType}" (${skill.copyStyle}).
+          promptText: `Bạn là biên kịch video ngắn tiếng Việt chuyên cho Google Flow / Gemini Video.
+Viết ${count} phương án kịch bản cho thể loại "${videoType}" (${skill.copyStyle}).
+Cấu trúc bắt buộc: ${skill.sceneDirectives}
 Sản phẩm: "${productSource}".
-Mỗi cảnh ${sec}s: ~${targetW} từ (tối thiểu ${minW}, trần cứng ${maxW} từ/cảnh để không mất lời). Nêu đủ công dụng và điểm mạnh.
-Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`,
+Tổng số cảnh: ${numScenes} cảnh, mỗi cảnh dài ĐÚNG ${sec} giây.
+YÊU CẦU LỜI THOẠI TỪNG CẢNH:
+- Mỗi cảnh là một đoạn lời thoại ĐỘC LẬP, TRÒN CÂU, có dấu chấm/phẩy rõ ràng.
+- Tuyệt đối KHÔNG viết 1 bài dài rồi cắt ngang câu.
+- Độ dài MỖI cảnh nằm trong khoảng ${minW}–${maxW} từ (mục tiêu ~${targetW} từ) để đọc vừa khít ${sec} giây.
+Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`,
           imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
           jsonMode: true,
           temperature: 0.9
@@ -1284,14 +1344,14 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
         if (!parsed?.variants?.length) throw new Error('JSON trả về không có variants.');
 
         const finalVariants = parsed.variants.slice(0, count).map((v, idx) => {
-          const geminiScenes = (Array.isArray(v.scenes) ? v.scenes : []).slice(0, numScenes).map(sc => ({ dialogue: fitDialogueToMaxWords(sc?.dialogue || '', maxW) })).filter(s => s.dialogue);
-          const fullText = stitchScenesIntoVoiceover(geminiScenes) || fitDialogueToMaxWords(v.fullVoiceover || '', numScenes * maxW);
+          const geminiScenes = (Array.isArray(v.scenes) ? v.scenes : []).slice(0, numScenes).map(sc => ({ dialogue: stripMetaLabelsFromCopy(sc?.dialogue || '') })).filter(s => s.dialogue);
+          const fullText = stitchScenesIntoVoiceover(geminiScenes) || stripMetaLabelsFromCopy(v.fullVoiceover || '');
           return { tag: `${stripMetaLabelsFromCopy(v.angle || `${videoType} ${idx + 1}`)} • ${sec}s`, text: fullText, visual: v.angle || '', geminiScenes };
         }).filter(x => x.text.length > 4);
 
         renderVariantCards(finalVariants, true);
         runPipelineCheck(false);
-        if (autoGoStep3AndPrompt && scenes.length) { switchWorkflowStep(3); await regenerateScenePromptsWithGemini(true); }
+        if (autoGoStep3AndPrompt && scenes.length) { switchWorkflowStep(3); await regenerateScenePromptsWithGemini(true, false); }
         else if (notify) showToast(`Gemini đã viết ${finalVariants.length} content!`);
       } catch (err) {
         setErrorBanner(`Lỗi Gemini viết content: ${err.message}`);
@@ -1312,28 +1372,30 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
       for (const img of (primaryChar.images || [])) {
         if (images.length >= 4) break;
         images.push(img);
-        roles.push(`Ảnh ${images.length} = Ảnh mẫu tham chiếu (Ảnh A — giữ nguyên người/vóc dáng/trang phục gốc, TUYỆT ĐỐI KHÔNG đổi giới tính)`);
+        roles.push(`Ảnh ${images.length} = Ảnh mẫu tham chiếu (Ảnh A — giữ nguyên khuôn mặt/vóc dáng/trang phục gốc, TUYỆT ĐỐI KHÔNG đổi giới tính)`);
       }
       return { images, roles };
     }
 
-    async function regenerateScenePromptsWithGemini(notify = true) {
-      if (!scenes.length) { renderPromptsFromState(); return; }
+    // Hàm lõi: vừa viết lại lời thoại riêng từng cảnh từ Content đã chọn (nếu rewriteDialogue = true),
+    // vừa tạo Prompt bám sát thể loại video + giữ nguyên nhân vật/sản phẩm tham chiếu.
+    async function regenerateScenePromptsWithGemini(notify = true, rewriteDialogue = false) {
+      const sourceContent = (generatedVariants[selectedVariantIdx]?.text || getSourceScriptForResplit() || '').trim();
+      if (!sourceContent && !scenes.length) { renderPromptsFromState(); return; }
       const apiKey = ensureCustomerGeminiKey(notify, notify);
       if (!apiKey) { setErrorBanner('Chưa có Gemini API Key cá nhân để viết Prompt.'); return; }
 
       cancelPendingPromptRefresh(); setErrorBanner('');
-      isGeneratingPrompts = true; setStep3AutoStatus('Gemini đang viết Prompt cho từng cảnh...'); renderPromptsFromState();
+      isGeneratingPrompts = true;
+      setStep3AutoStatus(rewriteDialogue
+        ? `Gemini đang viết lại lời thoại & Prompt cho ${getSceneCount()} cảnh x ${getSceneDurationSec()}s...`
+        : 'Gemini đang viết Prompt cho từng cảnh...');
+      renderPromptsFromState();
 
-      const requestSig = getCurrentSetupSignature(), sec = getSceneDurationSec(), opts = getProductionOptions();
-      const { maxW } = getWordBoundsForSec(sec, opts.videoType);
-      const anglePlan = buildCameraAnglePlan(scenes.length, opts.autoAngles);
-      const snapshotScenes = scenes.map((sc, idx) => ({
-        sceneIndex: idx + 1,
-        durationSec: sec,
-        cameraAngle: anglePlan[idx],
-        dialogue: fitDialogueToMaxWords(sc.script, maxW)
-      }));
+      const numScenes = getSceneCount(), sec = getSceneDurationSec(), opts = getProductionOptions();
+      const { minW, targetW, maxW } = getWordBoundsForSec(sec, opts.videoType);
+      const vSkill = VIDEO_TYPE_SKILLS[opts.videoType] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
+      const anglePlan = buildCameraAnglePlan(numScenes, opts.autoAngles);
       const prod3d = getActive3DProductGuidance(), tool = document.getElementById('video-tool-target')?.value || 'flow';
       const lang = document.getElementById('prompt-lang-mode')?.value || 'vi', lockId = refreshVoiceLockCode();
       const primaryChar = characters[0] || { description: '', images: [] };
@@ -1341,7 +1403,7 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
       const refPayload = buildReferenceMediaPayload();
 
       const extraRules = [
-        opts.keepRefA ? 'Giữ nguyên Ảnh A (nhân vật & bố cục tham chiếu) nhất quán ở mọi cảnh.' : 'Cho phép biến thiên khoảng cách Ảnh A theo từng cảnh.',
+        opts.keepRefA ? 'Giữ nguyên Ảnh A (nhân vật & trang phục tham chiếu) nhất quán ở mọi cảnh.' : 'Cho phép đổi bối cảnh/khoảng cách nhẹ nhưng vẫn bám sát nhân vật Ảnh A.',
         opts.keepVoice ? `Đồng nhất giọng đọc xuyên suốt theo mã ${lockId} (${opts.voiceRegion}${opts.voiceDescription ? ', ' + opts.voiceDescription : ''}).` : `Đổi sắc thái giọng đọc nhẹ theo nhịp từng cảnh (${opts.voiceRegion}).`,
         opts.autoAngles ? 'Bắt buộc áp dụng đúng cameraAngle đã phân bổ cho từng cảnh.' : 'Giữ góc máy trung cảnh ổn định.',
         opts.titleScene1 ? 'Cảnh 1 có chữ tiêu đề ngắn gọn, rõ nét.' : 'Không thêm chữ tiêu đề ở cảnh 1.',
@@ -1350,46 +1412,87 @@ Chia ${numScenes} cảnh. Trả về JSON: {"variants":[{"angle":"...","fullVoic
         opts.bgMusic ? 'Có nhạc nền phù hợp nhịp video, không lấn giọng đọc.' : 'Không thêm nhạc nền.'
       ].join(' ');
 
+      const existingScenesPayload = Array.from({ length: numScenes }, (_, idx) => ({
+        sceneIndex: idx + 1,
+        durationSec: sec,
+        cameraAngle: anglePlan[idx],
+        currentDialogue: scenes[idx]?.script || ''
+      }));
+
+      const dialogueInstruction = rewriteDialogue
+        ? `NHIỆM VỤ 1 - VIẾT LẠI LỜI THOẠI RIÊNG CHO TỪNG CẢNH (KHÔNG BÊ NGUYÊN, KHÔNG CẮT NGANG):
+Dựa vào ý chính bài Content gốc dưới đây, hãy VIẾT LẠI lời thoại mới tự nhiên cho ${numScenes} cảnh (${sec} giây/cảnh):
+"${sourceContent}"
+- Mỗi cảnh ${minW}–${maxW} từ (mục tiêu ~${targetW} từ), câu TRÒN Ý, CÓ DẤU CHẤM/PHẨY đầy đủ.
+- Bám đúng vai trò cảnh theo thể loại "${opts.videoType}": ${vSkill.sceneDirectives}`
+        : `NHIỆM VỤ 1 - GIỮ ĐÚNG LỜI THOẠI HIỆN TẠI CỦA TỪNG CẢNH:
+Không sửa lời thoại, chỉ dùng đúng currentDialogue của từng cảnh trong dữ liệu đầu vào.`;
+
       try {
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: `Viết prompt cho ${tool.toUpperCase()} (${opts.videoType}, ${opts.visualStyle}, ${opts.aspectRatio}, 3D=${opts.effect3D ? prod3d.baseGuide : 'TẮT'}, ngôn ngữ=${lang}).
-QUY TẮC BẮT BUỘC VỀ NHÂN VẬT & ẢNH THAM CHIẾU:
-- KHÔNG tự viết hoặc tự suy diễn giới tính (nam/nữ), tuổi, sắc tộc hay danh tính nhân vật mới.
-- Nếu có ảnh mẫu tham chiếu (Ảnh A), luôn bám sát ngoại hình/giới tính trong ảnh mẫu; tuyệt đối không biến mẫu nữ thành nam hoặc ngược lại.
+          promptText: `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()} (Gemini Video & Google Flow / Veo 3).
+Thể loại video: "${opts.videoType}" — Phong cách hình ảnh: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Hiệu ứng 3D: "${opts.effect3D ? prod3d.baseGuide : 'TẮT'}" — Ngôn ngữ prompt: "${lang}".
+Định hướng đạo diễn cho thể loại "${opts.videoType}": ${vSkill.promptStyle}
+
+${dialogueInstruction}
+
+NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO CHO TỪNG CẢNH:
+- Cho phép tạo bối cảnh/góc quay sinh động theo đúng cameraAngle và thể loại "${opts.videoType}".
+- BẮT BUỘC GIỮ NGUYÊN nhân vật theo Ảnh tham chiếu A (khuôn mặt, vóc dáng, tóc, trang phục gốc; TUYỆT ĐỐI KHÔNG tự đổi giới tính hoặc bịa ngoại hình mới).
+- BẮT BUỘC GIỮ NGUYÊN sản phẩm theo ảnh/mô tả tham chiếu (kiểu dáng, màu sắc, chất liệu, bao bì gốc); KHÔNG nhồi lại cả tiêu đề sản phẩm dài dòng nếu đã có ảnh tham chiếu.
 - Tùy chọn thiết lập: ${extraRules}
 - Vai trò ảnh đính kèm: ${refPayload.roles.length ? refPayload.roles.join(' | ') : 'Không có ảnh đính kèm'}.
-- Ghi chú người dùng về mẫu (nếu có): "${stripMetaLabelsFromCopy(primaryChar.description || '')}".
-- SP khóa: "${prodLockText}".
-- Cảnh: ${JSON.stringify(snapshotScenes)}.
-Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
+- Ghi chú mẫu tham chiếu: "${stripMetaLabelsFromCopy(primaryChar.description || '')}".
+- Sản phẩm khóa: "${prodLockText}".
+- Danh sách cảnh: ${JSON.stringify(existingScenesPayload)}.
+
+Trả về JSON đúng định dạng:
+{"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`,
           imageDataUrls: refPayload.images,
           jsonMode: true,
-          temperature: 0.75
+          temperature: 0.78
         });
         const m = String(raw || '').match(/\{[\s\S]*\}/);
         const parsed = m ? JSON.parse(m[0]) : null;
         if (!parsed?.prompts?.length) throw new Error('Gemini không trả về mảng prompts.');
 
-        const newPrompts = snapshotScenes.map((sc, idx) => (parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx])?.prompt || '').map(s => String(s).trim());
-        if (getCurrentSetupSignature() === requestSig && newPrompts.some(Boolean)) {
-          geminiScenePromptsList = newPrompts; promptSignatureBuilt = requestSig;
-          setStep3AutoStatus(`✓ Đã tự động cập nhật Prompt (${opts.videoType} • ${scenes.length} cảnh • ${sec}s • ${opts.effect3D ? '3D BẬT' : '3D TẮT'})`);
-          renderPromptsFromState(); runPipelineCheck(false);
-          if (notify) showToast('Gemini đã viết xong Prompt!');
+        if (rewriteDialogue) {
+          scenes = Array.from({ length: numScenes }, (_, idx) => {
+            const item = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
+            const d = stripMetaLabelsFromCopy(item?.dialogue || scenes[idx]?.script || '');
+            return { id: `sc_${idx}`, script: d };
+          });
+          const joined = stitchScenesIntoVoiceover(scenes);
+          document.getElementById('sp-script').value = joined;
+          updateScriptStats(joined);
+          renderScenes();
         }
+
+        const finalPrompts = Array.from({ length: numScenes }, (_, idx) => {
+          const item = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
+          return String(item?.prompt || '').trim();
+        });
+
+        geminiScenePromptsList = finalPrompts;
+        promptSignatureBuilt = getCurrentSetupSignature();
+        setStep3AutoStatus(`✓ Đã đồng bộ lời thoại & Prompt (${opts.videoType} • ${numScenes} cảnh • ${sec}s • ${opts.effect3D ? '3D BẬT' : '3D TẮT'})`);
+        renderPromptsFromState();
+        runPipelineCheck(false);
+        if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt!' : 'Gemini đã viết xong Prompt!');
       } catch (err) {
-        setErrorBanner(`Lỗi Gemini viết Prompt: ${err.message}`);
+        setErrorBanner(`Lỗi Gemini: ${err.message}`);
         setStep3AutoStatus('Lỗi viết Prompt — bấm "Thử lại" hoặc đổi Model.');
-        if (notify) showToast(`Lỗi Prompt: ${err.message}`);
+        if (notify) showToast(`Lỗi: ${err.message}`);
       } finally {
-        isGeneratingPrompts = false; renderPromptsFromState();
+        isGeneratingPrompts = false;
+        renderPromptsFromState();
       }
     }
 
     function scheduleGeminiPromptRefresh(notify = false) {
       cancelPendingPromptRefresh();
       if (!scenes.length || !checkCustomerKeyReady().ok) return;
-      promptGenTimer = setTimeout(() => { promptGenTimer = null; regenerateScenePromptsWithGemini(notify); }, 650);
+      promptGenTimer = setTimeout(() => { promptGenTimer = null; regenerateScenePromptsWithGemini(notify, false); }, 650);
     }
 
     function renderVariantCards(list, autoApplyFirst = true) {
@@ -1410,16 +1513,20 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       const item = generatedVariants[idx]; if (!item) return;
       selectedVariantIdx = idx; geminiScenePromptsList = []; promptSignatureBuilt = '';
       renderStep3ContentSwitcher();
-      const numScenes = getSceneCount(), { maxW } = getSceneWordBounds();
+      const numScenes = getSceneCount();
       if (Array.isArray(item.geminiScenes) && item.geminiScenes.length === numScenes) {
-        scenes = item.geminiScenes.map((s, i) => ({ id: `v${idx}_s${i}`, script: fitDialogueToMaxWords(s.dialogue, maxW) }));
+        scenes = item.geminiScenes.map((s, i) => ({ id: `v${idx}_s${i}`, script: stripMetaLabelsFromCopy(s.dialogue) }));
         const joined = stitchScenesIntoVoiceover(scenes);
         document.getElementById('sp-script').value = joined; updateScriptStats(joined);
         renderScenes(); renderPromptsFromState(); runPipelineCheck(false);
-        if (autoGeneratePrompt || activeWorkflowStep === 3) regenerateScenePromptsWithGemini(false);
+        if (autoGeneratePrompt || activeWorkflowStep === 3) regenerateScenePromptsWithGemini(false, true);
       } else {
-        document.getElementById('sp-script').value = fitDialogueToMaxWords(item.text, numScenes * maxW);
-        autoSplitScenesFromScript(autoGeneratePrompt || activeWorkflowStep === 3);
+        document.getElementById('sp-script').value = item.text;
+        updateScriptStats(item.text);
+        const parts = splitTextIntoScenesNatural(item.text, numScenes);
+        scenes = parts.map((txt, i) => ({ id: `v${idx}_s${i}`, script: txt }));
+        renderScenes(); renderPromptsFromState(); runPipelineCheck(false);
+        if (autoGeneratePrompt || activeWorkflowStep === 3) regenerateScenePromptsWithGemini(false, true);
       }
       if (notify) showToast(`Đã chọn Content ${idx + 1}!`);
     }
@@ -1484,30 +1591,22 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
 
     function onScriptManualEdit() {
       updateScriptStats(document.getElementById('sp-script').value || '');
-      cancelPendingPromptRefresh();
-      promptGenTimer = setTimeout(() => { promptGenTimer = null; autoSplitScenesFromScript(activeWorkflowStep === 3); }, 750);
-    }
-
-    function autoSplitScenesFromScript(autoPrompt = false) {
-      cancelPendingPromptRefresh();
-      const numScenes = getSceneCount(), { maxW } = getSceneWordBounds();
-      const fullText = stripMetaLabelsFromCopy(document.getElementById('sp-script').value);
-      if (!fullText) { scenes = []; renderScenes(); renderPromptsFromState(); return; }
-      const words = tokenizeWords(fullText), per = Math.max(1, Math.ceil(words.length / numScenes));
-      scenes = Array.from({ length: numScenes }, (_, i) => ({ id: `sc_${i}`, script: fitDialogueToMaxWords(words.slice(i * per, (i + 1) * per).join(' '), maxW) }));
-      const joined = stitchScenesIntoVoiceover(scenes);
-      document.getElementById('sp-script').value = joined; updateScriptStats(joined);
-      geminiScenePromptsList = []; promptSignatureBuilt = '';
-      renderScenes(); renderPromptsFromState(); runPipelineCheck(false);
-      if (autoPrompt && checkCustomerKeyReady().ok) regenerateScenePromptsWithGemini(false);
     }
 
     function updateSceneScript(id, val) {
       const sc = scenes.find(x => x.id === id); if (!sc) return;
-      sc.script = fitDialogueToMaxWords(val, getSceneWordBounds().maxW);
+      // Giữ nguyên văn khi người dùng sửa trực tiếp, không tự xén chữ
+      sc.script = String(val || '').trim();
       const joined = stitchScenesIntoVoiceover(scenes);
-      document.getElementById('sp-script').value = joined; updateScriptStats(joined);
-      markPromptNeedsGemini(true);
+      document.getElementById('sp-script').value = joined;
+      updateScriptStats(joined);
+      const badge = document.getElementById(`scene-wc-${id}`);
+      if (badge) {
+        const st = getSceneWordStatus(countWords(sc.script));
+        badge.className = `font-semibold ${st.cls}`;
+        badge.textContent = st.label;
+      }
+      markPromptNeedsGemini(false);
     }
 
     function renderScenes() {
@@ -1520,7 +1619,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
           <div class="flex items-center justify-between gap-2 text-[11px] flex-wrap">
             <span class="font-bold text-amber-300">Cảnh ${idx + 1} (${sec}s • ${idx * sec}s–${(idx + 1) * sec}s)</span>
             <span class="text-sky-300 truncate">${escapeHtml(anglePlan[idx])}</span>
-            <span class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
+            <span id="scene-wc-${sc.id}" class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
           </div>
           <textarea rows="2" oninput="updateSceneScript('${sc.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea>
         </div>`;
@@ -1532,9 +1631,9 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       const lockId = refreshVoiceLockCode(), isFresh = !isGeneratingPrompts && promptSignatureBuilt === getCurrentSetupSignature() && geminiScenePromptsList.length === scenes.length;
       const anglePlan = buildCameraAnglePlan(scenes.length, opts.autoAngles);
       return scenes.map((sc, idx) => {
-        const dialogue = fitDialogueToMaxWords(sc.script, maxW), wc = countWords(dialogue);
+        const dialogue = String(sc.script || '').trim(), wc = countWords(dialogue);
         const aiPrompt = isFresh ? String(geminiScenePromptsList[idx] || '').trim() : '';
-        const direction = aiPrompt || (isGeneratingPrompts ? 'Gemini đang viết prompt...' : 'Chưa có prompt — bấm "Gemini viết lại Prompt".');
+        const direction = aiPrompt || (isGeneratingPrompts ? 'Gemini đang viết lại lời thoại & prompt...' : 'Chưa có prompt — bấm "Gemini viết lại lời thoại & Prompt".');
         return { sceneIndex: idx + 1, duration: sec, timeRange: `${idx * sec}s-${(idx + 1) * sec}s`, cameraAngle: anglePlan[idx], wordCount: wc, maxWords: maxW, voiceLock: lockId, script: dialogue, dialogue, direction, isPending: !aiPrompt, fullBlock: `=== CẢNH ${idx + 1} (${sec}s • ${wc}/${maxW} từ • ${anglePlan[idx]}) ===\nLời thoại: "${dialogue}"\nPrompt: ${direction}` };
       });
     }
@@ -1587,14 +1686,14 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"prompt":"..."}]}`,
       setTimeout(() => { try { window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); } catch (_) {} }, 350);
     }
 
-    function previewVoice() { showToast(`Giọng ${document.getElementById('voice-region')?.value || 'Miền Bắc'}`); }
-
     function fillSample() {
       document.getElementById('video-type').value = 'Review sản phẩm';
-      document.getElementById('visual-style').value = 'Chân thực';
-      document.getElementById('scene-duration-sec').value = '10';
-      document.getElementById('niche-domain-select').value = 'footwear';
-      document.getElementById('sp-desc').value = 'Giày thể thao Pickleball đế cao su chống trượt, thân lưới mesh thoáng khí, đệm êm bảo vệ cổ chân.';
+      document.getElementById('visual-style').value = 'Điện ảnh';
+      document.getElementById('scene-duration-sec').value = '8';
+      sceneCountValue = 2;
+      document.getElementById('scene-count-display').textContent = '2';
+      document.getElementById('niche-domain-select').value = 'accessories';
+      document.getElementById('sp-desc').value = 'Kính râm gọng dày form vuông to, tròng đen nâu trà, chống tia UV và chống ánh sáng xanh khi ngồi máy tính.';
       updateSceneDurationLabels(); updateSkillBanner(); syncProductLockFromSource(false);
     }
 
