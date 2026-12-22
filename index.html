@@ -518,6 +518,43 @@
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
+    const CONTENT_VARIANTS_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        variants: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              angle: { type: 'STRING' },
+              content: { type: 'STRING' }
+            },
+            required: ['angle', 'content']
+          }
+        }
+      },
+      required: ['variants']
+    };
+
+    const SCENE_PROMPTS_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        prompts: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              sceneIndex: { type: 'INTEGER' },
+              dialogue: { type: 'STRING' },
+              prompt: { type: 'STRING' }
+            },
+            required: ['sceneIndex', 'dialogue', 'prompt']
+          }
+        }
+      },
+      required: ['prompts']
+    };
+
     const DURATION_WORD_BUDGETS = {
       4:  { minW: 8,  targetW: 11, maxW: 14 },
       6:  { minW: 14, targetW: 17, maxW: 20 },
@@ -729,6 +766,140 @@
 
     function tokenizeWords(t) { return String(t || '').trim().match(/[\p{L}\p{N}_-]+/gu) || []; }
     function countWords(t) { return tokenizeWords(t).length; }
+
+    function extractJsonBlock(raw) {
+      let s = String(raw || '').trim();
+      s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = s.indexOf('{');
+      if (firstBrace === -1) return s;
+      let depth = 0, inStr = false, escaped = false, endIdx = -1;
+      for (let i = firstBrace; i < s.length; i++) {
+        const ch = s[i];
+        if (escaped) { escaped = false; continue; }
+        if (ch === '\\') { escaped = true; continue; }
+        if (ch === '"') { inStr = !inStr; continue; }
+        if (!inStr) {
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) { endIdx = i; break; }
+          }
+        }
+      }
+      return endIdx !== -1 ? s.slice(firstBrace, endIdx + 1) : s.slice(firstBrace);
+    }
+
+    function repairJsonText(rawBlock) {
+      let out = '';
+      let inStr = false;
+      let escaped = false;
+      for (let i = 0; i < rawBlock.length; i++) {
+        const ch = rawBlock[i];
+        const code = ch.charCodeAt(0);
+        if (escaped) {
+          out += ch;
+          escaped = false;
+          continue;
+        }
+        if (ch === '\\') {
+          const next = rawBlock[i + 1] || '';
+          if (inStr && !/["\\\/bfnrtu]/.test(next)) {
+            out += '\\\\';
+          } else {
+            out += ch;
+            escaped = true;
+          }
+          continue;
+        }
+        if (ch === '"') {
+          if (inStr) {
+            const rest = rawBlock.slice(i + 1).trimStart();
+            if (!rest || /^[,}\]:]/.test(rest)) {
+              inStr = false;
+            } else {
+              out += '\\"';
+            }
+          } else {
+            inStr = true;
+          }
+          out += ch;
+          continue;
+        }
+        if (inStr && (code === 10 || code === 13)) {
+          if (code === 13 && rawBlock.charCodeAt(i + 1) === 10) i++;
+          out += '\\n';
+          continue;
+        }
+        if (inStr && code < 32) {
+          out += ' ';
+          continue;
+        }
+        out += ch;
+      }
+      if (inStr) out += '"';
+      out = out.replace(/,\s*([}\]])/g, '$1');
+      const stack = [];
+      inStr = false; escaped = false;
+      for (let i = 0; i < out.length; i++) {
+        const ch = out[i];
+        if (escaped) { escaped = false; continue; }
+        if (ch === '\\') { escaped = true; continue; }
+        if (ch === '"') { inStr = !inStr; continue; }
+        if (!inStr) {
+          if (ch === '{' || ch === '[') stack.push(ch);
+          else if (ch === '}' && stack[stack.length - 1] === '{') stack.pop();
+          else if (ch === ']' && stack[stack.length - 1] === '[') stack.pop();
+        }
+      }
+      while (stack.length) {
+        const open = stack.pop();
+        out += open === '[' ? ']' : '}';
+      }
+      return out;
+    }
+
+    function decodeJsonStringLiteral(lit) {
+      try { return JSON.parse(`"${lit}"`); }
+      catch (_) { return String(lit || '').replace(/\\n/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\'); }
+    }
+
+    function parseVariantsJsonLoose(raw) {
+      const block = extractJsonBlock(raw);
+      for (const candidate of [block, repairJsonText(block)]) {
+        try {
+          const obj = JSON.parse(candidate);
+          if (obj && Array.isArray(obj.variants) && obj.variants.length) return obj;
+        } catch (_) {}
+      }
+      const recovered = [];
+      const rx = /"angle"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*"content"\s*:\s*"((?:\\.|[^"\\])*)"/gs;
+      let m;
+      while ((m = rx.exec(block)) !== null) {
+        recovered.push({ angle: decodeJsonStringLiteral(m[1]), content: decodeJsonStringLiteral(m[2]) });
+      }
+      return recovered.length ? { variants: recovered } : null;
+    }
+
+    function parsePromptsJsonLoose(raw) {
+      const block = extractJsonBlock(raw);
+      for (const candidate of [block, repairJsonText(block)]) {
+        try {
+          const obj = JSON.parse(candidate);
+          if (obj && Array.isArray(obj.prompts) && obj.prompts.length) return obj;
+        } catch (_) {}
+      }
+      const recovered = [];
+      const rx = /"sceneIndex"\s*:\s*(\d+)[\s\S]*?"dialogue"\s*:\s*"((?:\\.|[^"\\])*)"[\s\S]*?"prompt"\s*:\s*"((?:\\.|[^"\\])*)"/g;
+      let m;
+      while ((m = rx.exec(block)) !== null) {
+        recovered.push({
+          sceneIndex: Number(m[1]),
+          dialogue: decodeJsonStringLiteral(m[2]),
+          prompt: decodeJsonStringLiteral(m[3])
+        });
+      }
+      return recovered.length ? { prompts: recovered } : null;
+    }
 
     function splitTextIntoScenesNatural(fullText, numScenes) {
       const clean = stripMetaLabelsFromCopy(fullText);
@@ -1171,7 +1342,7 @@
 
     function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
 
-    async function callGeminiApiWithKey(apiKey, model, { promptText, imageDataUrls = [], jsonMode = false, temperature = 0.85 }) {
+    async function callGeminiApiWithKey(apiKey, model, { promptText, imageDataUrls = [], jsonMode = false, responseSchema = null, temperature = 0.85, maxOutputTokens = 16384 }) {
       const cleanKey = String(apiKey || '').trim().replace(/\s+/g, '');
       const primaryModel = String(model || DEFAULT_GEMINI_MODEL).trim();
       const candidates = [primaryModel, ...MODEL_FALLBACK_CHAIN.filter(m => m !== primaryModel)];
@@ -1180,8 +1351,11 @@
         const m = String(imgUrl || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
         if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
       }
-      const cfg = { temperature, maxOutputTokens: 8192 };
-      if (jsonMode) cfg.responseMimeType = 'application/json';
+      const cfg = { temperature, maxOutputTokens };
+      if (jsonMode) {
+        cfg.responseMimeType = 'application/json';
+        if (responseSchema) cfg.responseSchema = responseSchema;
+      }
 
       let lastErr = null;
       for (const candidate of candidates) {
@@ -1205,7 +1379,14 @@
             safeStorageSet('t68_gemini_model', candidate);
             initAccountUI();
           }
-          return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+          const cand0 = data?.candidates?.[0];
+          const textOut = cand0?.content?.parts?.map(p => p.text || '').join('\n').trim() || '';
+          if (cand0?.finishReason === 'MAX_TOKENS' && jsonMode) {
+            const err = new Error('MAX_TOKENS: JSON bị cắt ngắn.');
+            err.rawText = textOut;
+            throw err;
+          }
+          return textOut;
         } catch (err) {
           lastErr = err;
           if (!/404|not found/i.test(err.message)) throw err;
@@ -1221,7 +1402,7 @@
       if (!hasValidKeyFormat(cleanKey)) { setFeedback('Key tối thiểu 20 ký tự.'); return false; }
       try {
         setFeedback(`Đang xác thực Key (${cleanModel})...`);
-        await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'OK', temperature: 0.1 });
+        await callGeminiApiWithKey(cleanKey, cleanModel, { promptText: 'OK', temperature: 0.1, maxOutputTokens: 64 });
         if (cleanUser) safeStorageSet('t68_user_name', cleanUser); else safeStorageRemove('t68_user_name');
         safeStorageSet('t68_gemini_key', cleanKey);
         safeStorageSet('t68_gemini_model', cleanModel);
@@ -1346,21 +1527,13 @@
       const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
       try {
         setErrorBanner('');
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: 'Mô tả ngắn gọn sản phẩm trong ảnh (chất liệu, kiểu dáng, công năng, màu sắc). Không suy diễn giới tính người mẫu.', imageDataUrls: [descImageDataUrl], temperature: 0.35 });
+        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: 'Mô tả ngắn gọn sản phẩm trong ảnh (chất liệu, kiểu dáng, công năng, màu sắc). Không suy diễn giới tính người mẫu.', imageDataUrls: [descImageDataUrl], temperature: 0.35, maxOutputTokens: 1024 });
         visionProductSpec = stripMetaLabelsFromCopy(raw);
         const inp = document.getElementById('sp-desc');
         inp.value = !inp.value.trim() ? visionProductSpec : `${inp.value.trim()} ${visionProductSpec}`;
         syncProductLockFromSource(false);
         if (notify) showToast('Gemini đã đọc ảnh!');
       } catch (err) { setErrorBanner(`Lỗi đọc ảnh: ${err.message}`); }
-    }
-
-    function parseVariantsJsonLoose(raw) {
-      const text = String(raw || '').trim();
-      for (const c of [text, text.match(/\{[\s\S]*\}/)?.[0]].filter(Boolean)) {
-        try { const obj = JSON.parse(c); if (obj && Array.isArray(obj.variants)) return obj; } catch (_) {}
-      }
-      return null;
     }
 
     async function runFullAiAutomation(notify = false, autoGoStep3AndPrompt = false) {
@@ -1373,12 +1546,7 @@
       const count = getContentCountSelection();
       const indicator = document.getElementById('ai-writing-indicator');
       const stepText = document.getElementById('ai-writing-step-text');
-      try {
-        indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết ${count} phương án Content tự do theo mô tả/ý tưởng...`;
-
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: `Bạn là chuyên gia sáng tạo nội dung tiếng Việt.
+      const promptText = `Bạn là chuyên gia sáng tạo nội dung tiếng Việt.
 Hãy viết ${count} phương án Content HOÀN TOÀN DỰA TRÊN mô tả sản phẩm / ý tưởng dưới đây:
 "${productSource}"
 
@@ -1386,16 +1554,39 @@ YÊU CẦU:
 - Viết TỰ DO, ĐẦY ĐỦ Ý, TRỌN VẸN, tự nhiên và hấp dẫn nhất có thể.
 - KHÔNG giới hạn số từ, KHÔNG chia cảnh, KHÔNG canh theo số giây.
 - KHÔNG áp đặt bất kỳ thiết lập video nào từ bên ngoài.
-- Mỗi phương án nên khai thác một góc ý tưởng khác nhau.
+- Trả về JSON hợp lệ duy nhất, escape dấu ngoặc kép bên trong chuỗi.
 
-Trả về JSON đúng định dạng:
-{"variants":[{"angle":"Tên góc ý tưởng ngắn gọn","content":"Nội dung đầy đủ"}]}`,
-          imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
-          jsonMode: true,
-          temperature: 0.92
-        });
-        const parsed = parseVariantsJsonLoose(raw);
-        if (!parsed?.variants?.length) throw new Error('JSON trả về không có variants.');
+Định dạng:
+{"variants":[{"angle":"Tên góc ý tưởng ngắn gọn","content":"Nội dung đầy đủ"}]}`;
+
+      try {
+        indicator.classList.remove('hidden');
+        if (stepText) stepText.textContent = `Gemini đang viết ${count} phương án Content tự do theo mô tả/ý tưởng...`;
+
+        let parsed = null;
+        let lastRaw = '';
+        for (const [attemptTemp, attemptTokens] of [[0.9, 16384], [0.25, 16384]]) {
+          try {
+            const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
+              promptText,
+              imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
+              jsonMode: true,
+              responseSchema: CONTENT_VARIANTS_SCHEMA,
+              temperature: attemptTemp,
+              maxOutputTokens: attemptTokens
+            });
+            lastRaw = raw;
+            parsed = parseVariantsJsonLoose(raw);
+            if (parsed?.variants?.length) break;
+          } catch (innerErr) {
+            if (innerErr.rawText) parsed = parseVariantsJsonLoose(innerErr.rawText);
+            if (parsed?.variants?.length) break;
+            if (attemptTemp === 0.25) throw innerErr;
+          }
+        }
+        if (!parsed?.variants?.length) {
+          throw new Error(`JSON parse error (không đọc được variants từ phản hồi: ${String(lastRaw).slice(0, 120)})`);
+        }
 
         const finalVariants = parsed.variants.slice(0, count).map((v, idx) => {
           const fullText = stripMetaLabelsFromCopy(v.content || v.fullVoiceover || '');
@@ -1414,7 +1605,7 @@ Trả về JSON đúng định dạng:
           showToast(`Gemini đã viết ${finalVariants.length} content tự do!`);
         }
       } catch (err) {
-        setErrorBanner(`Lỗi Gemini viết content: ${err.message}`);
+        setErrorBanner(`Lỗi Gemini: ${err.message}`);
         if (notify) showToast(`Lỗi: ${err.message}`);
       } finally {
         indicator.classList.add('hidden');
@@ -1499,9 +1690,7 @@ Dựa vào bài Content gốc dưới đây, hãy VIẾT LẠI thành lời tho�
         : `NHIỆM VỤ 1 - GIỮ ĐÚNG LỜI THOẠI HIỆN TẠI CỦA TỪNG CẢNH:
 Không sửa lời thoại, chỉ dùng đúng currentDialogue của từng cảnh trong dữ liệu đầu vào.`;
 
-      try {
-        const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()} (Gemini Video & Google Flow / Veo 3).
+      const fullPrompt = `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()} (Gemini Video & Google Flow / Veo 3).
 Thể loại video: "${opts.videoType}" — Skill Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách hình ảnh: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Ngôn ngữ prompt: "${lang}".
 ${effect3DBlock}
 Định hướng đạo diễn cho thể loại "${opts.videoType}": ${vSkill.promptStyle}
@@ -1517,15 +1706,34 @@ NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO CHO TỪNG CẢNH:
 - Sản phẩm khóa: "${prodLockText}".
 - Danh sách cảnh: ${JSON.stringify(existingScenesPayload)}.
 
-Trả về JSON đúng định dạng:
-{"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`,
-          imageDataUrls: refPayload.images,
-          jsonMode: true,
-          temperature: 0.82
-        });
-        const m = String(raw || '').match(/\{[\s\S]*\}/);
-        const parsed = m ? JSON.parse(m[0]) : null;
-        if (!parsed?.prompts?.length) throw new Error('Gemini không trả về mảng prompts.');
+Trả về JSON hợp lệ duy nhất (không xuống dòng trần trong chuỗi):
+{"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`;
+
+      try {
+        let parsed = null;
+        let lastRaw = '';
+        for (const [attemptTemp, attemptTokens] of [[0.82, 16384], [0.25, 16384]]) {
+          try {
+            const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
+              promptText: fullPrompt,
+              imageDataUrls: refPayload.images,
+              jsonMode: true,
+              responseSchema: SCENE_PROMPTS_SCHEMA,
+              temperature: attemptTemp,
+              maxOutputTokens: attemptTokens
+            });
+            lastRaw = raw;
+            parsed = parsePromptsJsonLoose(raw);
+            if (parsed?.prompts?.length) break;
+          } catch (innerErr) {
+            if (innerErr.rawText) parsed = parsePromptsJsonLoose(innerErr.rawText);
+            if (parsed?.prompts?.length) break;
+            if (attemptTemp === 0.25) throw innerErr;
+          }
+        }
+        if (!parsed?.prompts?.length) {
+          throw new Error(`JSON parse error (không đọc được prompts: ${String(lastRaw).slice(0, 120)})`);
+        }
 
         if (rewriteDialogue) {
           scenes = Array.from({ length: numScenes }, (_, idx) => {
