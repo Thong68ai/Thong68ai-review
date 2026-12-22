@@ -113,7 +113,7 @@
               <label class="text-xs font-semibold text-slate-200">Mô tả sản phẩm / ý tưởng / lời thoại</label>
               <span id="detected-niche-badge" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">Chỉ từ mô tả SP</span>
             </div>
-            <textarea id="sp-desc" rows="3" onpaste="handleDescPaste(event)" oninput="onProductDescEdited()" placeholder="Nhập mô tả sản phẩm hoặc dán ý tưởng thô — Gemini tự viết bài theo Loại video..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none"></textarea>
+            <textarea id="sp-desc" rows="3" onpaste="handleDescPaste(event)" oninput="onProductDescEdited()" placeholder="Nhập mô tả sản phẩm hoặc dán ý tưởng thô — Gemini viết Content độc lập theo mô tả & ý tưởng..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-orange-500 outline-none"></textarea>
           </div>
         </div>
 
@@ -147,7 +147,7 @@
 
         <div id="ai-writing-indicator" class="hidden p-2 rounded-xl bg-indigo-950/80 border border-indigo-500/40 text-xs text-indigo-200 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping shrink-0"></span>
-          <span id="ai-writing-step-text">Gemini đang viết content theo Loại video...</span>
+          <span id="ai-writing-step-text">Gemini đang viết content chỉ theo mô tả sản phẩm & ý tưởng...</span>
         </div>
 
         <div id="ai-error-banner" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
@@ -401,7 +401,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-sm font-extrabold text-white">3. Chọn Content để xuất Prompt</h2>
-            <p id="step3-auto-status" class="text-[11px] text-sky-300">Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thể loại</p>
+            <p id="step3-auto-status" class="text-[11px] text-sky-300">Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thiết lập + 3D</p>
           </div>
           <button type="button" onclick="switchWorkflowStep(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300">
             + Viết thêm Content
@@ -521,7 +521,6 @@
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
-    // Bảng định mức từ thực tế cho Gemini & Google Flow (đảm bảo đọc trọn câu, không cắt cụt)
     const DURATION_WORD_BUDGETS = {
       4:  { minW: 8,  targetW: 11, maxW: 14 },
       6:  { minW: 14, targetW: 17, maxW: 20 },
@@ -578,7 +577,6 @@
       }
     };
 
-    // Bộ skill sưu tầm cho hook & lời thoại (giật gân, bá đạo, hài hước, gây cấn, tò mò...)
     const HOOK_VOICE_SKILLS = {
       auto: {
         label: 'Tự động theo loại video',
@@ -588,13 +586,13 @@
       },
       shock: {
         label: 'Giật gân',
-        hookRule: 'Cảnh 1 mở bằng tuyên bố gây sốc/sự thật phũ phàng hoặc cảnh báo khiến người xem đứng hình ngay 2 giây đầu (vd: "Đừng mua nếu chưa biết...", "Sai lầm khiến...").',
+        hookRule: 'Cảnh 1 mở bằng tuyên bố gây sốc/sự thật phũ phàng hoặc cảnh báo khiến người xem đứng hình ngay 2 giây đầu.',
         voiceRule: 'Nhịp dứt khoát, nhấn mạnh từ khóa tương phản, câu ngắn gọn nhưng không sáo rỗng hay vi phạm chính sách.',
         visualCue: 'Zoom cận đột ngột, ánh sáng tương phản mạnh, biểu cảm sững người.'
       },
       alpha: {
         label: 'Bá đạo',
-        hookRule: 'Cảnh 1 mở bằng khí chất tự tin tuyệt đối, chủ động dẫn dắt, không van nài hay giải thích dài dòng (vd: "Một lựa chọn là đủ.", "Không cần nói nhiều...").',
+        hookRule: 'Cảnh 1 mở bằng khí chất tự tin tuyệt đối, chủ động dẫn dắt, không van nài hay giải thích dài dòng.',
         voiceRule: 'Giọng điềm tĩnh, chắc nịch, câu gọn như chốt kèo, toát lên đẳng cấp.',
         visualCue: 'Góc máy thấp nhẹ tạo uy lực, dáng đứng/cử chỉ dứt khoát, thần thái lạnh lùng tự tin.'
       },
@@ -612,7 +610,7 @@
       },
       curiosity: {
         label: 'Tò mò',
-        hookRule: 'Cảnh 1 mở bằng "khoảng trống thông tin" hoặc chi tiết lạ khiến người xem buộc phải xem tiếp để biết đáp án.',
+        hookRule: 'Cảnh 1 mở bằng khoảng trống thông tin hoặc chi tiết lạ khiến người xem buộc phải xem tiếp để biết đáp án.',
         voiceRule: 'Hỏi hoặc hé lộ một nửa sự thật ở cảnh đầu, giải đáp dần qua các cảnh giữa, chốt bằng chi tiết đắt giá.',
         visualCue: 'Che khuất một phần kết quả ở đầu cảnh rồi hé lộ dần.'
       },
@@ -648,6 +646,21 @@
       appliances: 'Cơ chế vận hành trực quan, giữ nguyên kiểu dáng gốc.',
       bags: 'Vân chất liệu, phom dáng và khóa kéo, giữ nguyên thiết kế gốc.',
       health: 'Điểm nhấn công năng trực quan, giữ nguyên bao bì gốc.'
+    };
+
+    // Chỉ thị chuyển động 3D cụ thể để Flow/Veo 3 render ra chiều sâu 3D dễ nhận biết (không bị phẳng như video thường)
+    const NICHE_3D_MOTION_SPECS = {
+      womens_wear: '3D cloth simulation, parallax depth separation between foreground fabric folds and background, orbiting camera arc, rim lighting.',
+      mens_wear: '3D structured garment depth, crisp parallax dolly-in, subtle volumetric rim light highlighting weave and seams.',
+      cosmetics: '3D macro liquid swirl and floating droplet physics, refractive glass caustics, smooth 3D orbit around the bottle.',
+      personal_care: '3D micro-foam & water-splash particle motion, depth-of-field rack focus, glossy specular highlights.',
+      electronics: '3D product exploded/orbit camera sweep, crisp edge bevel reflections, depth parallax layers.',
+      footwear: '3D turntable arc with sole flex & tread depth emphasis, dynamic ground shadow, rim light.',
+      accessories: '3D specular light-sweep across frame/lens, shallow depth parallax, crisp metallic/glass highlights.',
+      kids_wear: '3D soft-body fabric bounce, airy depth parallax, bright volumetric lighting.',
+      appliances: '3D cutaway-style camera arc & mechanical motion cue, clean depth separation, studio rim light.',
+      bags: '3D leather-grain depth parallax, 3/4 orbit movement, crisp strap & zipper highlights.',
+      health: '3D clean studio parallax depth, subtle glowing highlight cue on key benefit, orbiting camera.'
     };
 
     const NICHE_LABELS = {
@@ -895,7 +908,7 @@
           : 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200 shrink-0 transition-colors';
         btn.textContent = isOn ? '🧊 3D: ĐANG BẬT' : '🧊 3D: TẮT';
       }
-      if (sub) sub.textContent = isOn ? `Đang BẬT — 3D theo "${prod3d.nicheName}"` : `Đang TẮT — theo "${prod3d.nicheName}"`;
+      if (sub) sub.textContent = isOn ? `Đang BẬT — 3D Motion theo "${prod3d.nicheName}"` : `Đang TẮT — theo "${prod3d.nicheName}"`;
     }
 
     function toggle3DEffectFromButton() {
@@ -908,7 +921,7 @@
     function on3DSwitchChanged(notify = false) {
       sync3DControlsUI();
       onProductionOptionChange();
-      if (notify) showToast(document.getElementById('opt-3d-effect')?.checked ? 'Đã BẬT 3D!' : 'Đã TẮT 3D.');
+      if (notify) showToast(document.getElementById('opt-3d-effect')?.checked ? 'Đã BẬT 3D Motion!' : 'Đã TẮT 3D.');
     }
 
     function getSceneDurationSec() {
@@ -984,7 +997,12 @@
 
     function getActive3DProductGuidance() {
       const nicheKey = resolveNicheKey(getActiveDesc(), '');
-      return { nicheKey, nicheName: NICHE_LABELS[nicheKey] || 'Sản phẩm', baseGuide: NICHE_3D_PROFILES[nicheKey] || NICHE_3D_PROFILES.personal_care };
+      return {
+        nicheKey,
+        nicheName: NICHE_LABELS[nicheKey] || 'Sản phẩm',
+        baseGuide: NICHE_3D_PROFILES[nicheKey] || NICHE_3D_PROFILES.personal_care,
+        motionSpec: NICHE_3D_MOTION_SPECS[nicheKey] || NICHE_3D_MOTION_SPECS.personal_care
+      };
     }
 
     function updateSkillBanner() {
@@ -1021,6 +1039,7 @@
       if (hasDescOrImg) okItems.push('Mô tả/Ảnh nguồn'); else issues.push('Thiếu mô tả hoặc ảnh nguồn');
       const numScenes = getSceneCount(), sec = getSceneDurationSec(), { maxW } = getWordBoundsForSec(sec);
       okItems.push(`${numScenes} cảnh x ${sec}s (≤${maxW} từ/cảnh)`);
+      if (document.getElementById('opt-3d-effect')?.checked) okItems.push('3D Motion BẬT');
       if (scenes.length > 0 && promptSignatureBuilt !== getCurrentSetupSignature()) issues.push('Chờ Gemini cập nhật Prompt');
       const badge = document.getElementById('sync-health-badge');
       const auditEl = document.getElementById('sync-audit-text');
@@ -1319,7 +1338,7 @@
       updateScriptStats(''); scenes = [];
       document.getElementById('scenes-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
       document.getElementById('scene-prompts-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>';
-      setStep3AutoStatus('Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thể loại');
+      setStep3AutoStatus('Gemini tự viết lại lời thoại riêng từng cảnh & Prompt bám sát thiết lập + 3D');
       renderStep3ContentSwitcher(); switchWorkflowStep(1); runPipelineCheck(false);
       if (notify) showToast('Đã làm mới!');
     }
@@ -1385,6 +1404,7 @@
       return null;
     }
 
+    // FIX 1: Viết Content CHỈ theo mô tả sản phẩm / ý tưởng & ảnh — KHÔNG ép Loại video / Skill Hook / Thiết lập Mốc 2
     async function runFullAiAutomation(notify = false, autoGoStep3AndPrompt = false) {
       const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
       cancelPendingPromptRefresh(); setErrorBanner('');
@@ -1393,28 +1413,20 @@
       syncProductLockFromSource(false);
 
       const count = getContentCountSelection(), numScenes = getSceneCount(), sec = getSceneDurationSec();
-      const videoType = document.getElementById('video-type')?.value || 'Review sản phẩm';
-      const hookSkill = getActiveHookSkill();
-      const { minW, targetW, maxW } = getWordBoundsForSec(sec, videoType);
-      const skill = VIDEO_TYPE_SKILLS[videoType] || VIDEO_TYPE_SKILLS['Review sản phẩm'];
+      const { minW, targetW, maxW } = getWordBoundsForSec(sec);
 
       const indicator = document.getElementById('ai-writing-indicator');
       const stepText = document.getElementById('ai-writing-step-text');
       try {
         indicator.classList.remove('hidden');
-        if (stepText) stepText.textContent = `Gemini đang viết ${count} content (${videoType} • ${hookSkill.label} • ${numScenes} cảnh x ${sec}s)...`;
+        if (stepText) stepText.textContent = `Gemini đang viết ${count} content CHỈ theo mô tả/ý tưởng (${numScenes} cảnh x ${sec}s)...`;
 
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
-          promptText: `Bạn là biên kịch video ngắn tiếng Việt chuyên cho Google Flow / Gemini Video.
-Viết ${count} phương án kịch bản cho thể loại "${videoType}" (${skill.copyStyle}).
-SKILL HOOK & LỜI THOẠI: "${hookSkill.label}" — ${hookSkill.hookRule} ${hookSkill.voiceRule}
-Cấu trúc bắt buộc: ${skill.sceneDirectives}
-Sản phẩm: "${productSource}".
-Tổng số cảnh: ${numScenes} cảnh, mỗi cảnh dài ĐÚNG ${sec} giây.
-YÊU CẦU LỜI THOẠI TỪNG CẢNH:
-- Mỗi cảnh là một đoạn lời thoại ĐỘC LẬP, TRÒN CÂU, có dấu chấm/phẩy rõ ràng.
-- Tuyệt đối KHÔNG viết 1 bài dài rồi cắt ngang câu.
-- Độ dài MỖI cảnh nằm trong khoảng ${minW}–${maxW} từ (mục tiêu ~${targetW} từ) để đọc vừa khít ${sec} giây.
+          promptText: `Bạn là biên kịch tiếng Việt. Hãy viết ${count} phương án Content CHỈ DỰA TRÊN mô tả sản phẩm / ý tưởng dưới đây.
+TUYỆT ĐỐI KHÔNG áp đặt thể loại video, hook mẫu, phong cách, giọng vùng miền hay thiết lập ở bước khác nếu người dùng không nhắc trong mô tả.
+Mô tả / ý tưởng: "${productSource}".
+Chia thành ${numScenes} đoạn ngắn tự nhiên (mỗi đoạn khoảng ${minW}–${maxW} từ, mục tiêu ~${targetW} từ, câu tròn ý, có dấu câu).
+Mỗi phương án nên có góc khai thác ý tưởng khác nhau (từ chính nội dung mô tả).
 Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"dialogue":"..."}]}]}`,
           imageDataUrls: descImageDataUrl ? [descImageDataUrl] : [],
           jsonMode: true,
@@ -1426,13 +1438,13 @@ Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"d
         const finalVariants = parsed.variants.slice(0, count).map((v, idx) => {
           const geminiScenes = (Array.isArray(v.scenes) ? v.scenes : []).slice(0, numScenes).map(sc => ({ dialogue: stripMetaLabelsFromCopy(sc?.dialogue || '') })).filter(s => s.dialogue);
           const fullText = stitchScenesIntoVoiceover(geminiScenes) || stripMetaLabelsFromCopy(v.fullVoiceover || '');
-          return { tag: `${stripMetaLabelsFromCopy(v.angle || `${videoType} • ${hookSkill.label} ${idx + 1}`)} • ${sec}s`, text: fullText, visual: v.angle || '', geminiScenes };
+          return { tag: `${stripMetaLabelsFromCopy(v.angle || `Ý tưởng ${idx + 1}`)} • ${sec}s`, text: fullText, visual: v.angle || '', geminiScenes };
         }).filter(x => x.text.length > 4);
 
         renderVariantCards(finalVariants, true);
         runPipelineCheck(false);
         if (autoGoStep3AndPrompt && scenes.length) { switchWorkflowStep(3); await regenerateScenePromptsWithGemini(true, false); }
-        else if (notify) showToast(`Gemini đã viết ${finalVariants.length} content (${hookSkill.label})!`);
+        else if (notify) showToast(`Gemini đã viết ${finalVariants.length} content theo mô tả/ý tưởng!`);
       } catch (err) {
         setErrorBanner(`Lỗi Gemini viết content: ${err.message}`);
         if (notify) showToast(`Lỗi: ${err.message}`);
@@ -1457,6 +1469,7 @@ Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"d
       return { images, roles };
     }
 
+    // FIX 2: Khi bật hiệu ứng 3D, tiêm rõ 3D Motion Lock + chuyển động không gian 3D từng cảnh để Flow/Veo 3 render thấy hiệu ứng 3D
     async function regenerateScenePromptsWithGemini(notify = true, rewriteDialogue = false) {
       const sourceContent = (generatedVariants[selectedVariantIdx]?.text || getSourceScriptForResplit() || '').trim();
       if (!sourceContent && !scenes.length) { renderPromptsFromState(); return; }
@@ -1480,6 +1493,13 @@ Trả về JSON: {"variants":[{"angle":"...","fullVoiceover":"...","scenes":[{"d
       const primaryChar = characters[0] || { description: '', images: [] };
       const prodLockText = lockedProductSpec || getActiveDesc() || 'sản phẩm theo ảnh tham chiếu';
       const refPayload = buildReferenceMediaPayload();
+
+      const effect3DBlock = opts.effect3D
+        ? `BẬT HIỆU ỨNG 3D MẠNH (3D MOTION LOCK - BẮT BUỘC THẤY RÕ TRONG VIDEO):
+- Ngành: ${prod3d.nicheName}. Quy tắc giữ gốc: ${prod3d.baseGuide}
+- Chỉ thị 3D bắt buộc đưa vào MỌI prompt cảnh: ${prod3d.motionSpec}
+- Mỗi cảnh PHẢI có chuyển động 3D rõ ràng (3D depth parallax, camera orbiting/arc/dolly-in, tách lớp tiền cảnh–chủ thể–hậu cảnh, ánh sáng viền 3D), KHÔNG mô tả khung cảnh tĩnh 2D phẳng.`
+        : 'Hiệu ứng 3D: TẮT.';
 
       const extraRules = [
         opts.keepRefA ? 'Giữ nguyên Ảnh A (nhân vật & trang phục tham chiếu) nhất quán ở mọi cảnh.' : 'Cho phép đổi bối cảnh/khoảng cách nhẹ nhưng vẫn bám sát nhân vật Ảnh A.',
@@ -1511,15 +1531,15 @@ Không sửa lời thoại, chỉ dùng đúng currentDialogue của từng cả
       try {
         const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), {
           promptText: `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()} (Gemini Video & Google Flow / Veo 3).
-Thể loại video: "${opts.videoType}" — Skill Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách hình ảnh: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Hiệu ứng 3D: "${opts.effect3D ? prod3d.baseGuide : 'TẮT'}" — Ngôn ngữ prompt: "${lang}".
+Thể loại video: "${opts.videoType}" — Skill Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách hình ảnh: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Ngôn ngữ prompt: "${lang}".
+${effect3DBlock}
 Định hướng đạo diễn cho thể loại "${opts.videoType}": ${vSkill.promptStyle}
 
 ${dialogueInstruction}
 
 NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO CHO TỪNG CẢNH:
-- Cho phép tạo bối cảnh/góc quay sinh động theo đúng cameraAngle, thể loại "${opts.videoType}" và sắc thái hook "${hookSkill.label}".
 - BẮT BUỘC GIỮ NGUYÊN nhân vật theo Ảnh tham chiếu A (khuôn mặt, vóc dáng, tóc, trang phục gốc; TUYỆT ĐỐI KHÔNG tự đổi giới tính hoặc bịa ngoại hình mới).
-- BẮT BUỘC GIỮ NGUYÊN sản phẩm theo ảnh/mô tả tham chiếu (kiểu dáng, màu sắc, chất liệu, bao bì gốc); KHÔNG nhồi lại cả tiêu đề sản phẩm dài dòng nếu đã có ảnh tham chiếu.
+- BẮT BUỘC GIỮ NGUYÊN sản phẩm theo ảnh/mô tả tham chiếu (kiểu dáng, màu sắc, chất liệu, bao bì gốc).
 - Tùy chọn thiết lập: ${extraRules}
 - Vai trò ảnh đính kèm: ${refPayload.roles.length ? refPayload.roles.join(' | ') : 'Không có ảnh đính kèm'}.
 - Ghi chú mẫu tham chiếu: "${stripMetaLabelsFromCopy(primaryChar.description || '')}".
@@ -1550,12 +1570,16 @@ Trả về JSON đúng định dạng:
 
         const finalPrompts = Array.from({ length: numScenes }, (_, idx) => {
           const item = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
-          return String(item?.prompt || '').trim();
+          let pText = String(item?.prompt || '').trim();
+          if (opts.effect3D && pText && !/3d|parallax|orbit|depth/i.test(pText)) {
+            pText = `${pText} [3D Motion: ${prod3d.motionSpec}]`;
+          }
+          return pText;
         });
 
         geminiScenePromptsList = finalPrompts;
         promptSignatureBuilt = getCurrentSetupSignature();
-        setStep3AutoStatus(`✓ Đã đồng bộ lời thoại & Prompt (${opts.videoType} • ${hookSkill.label} • ${numScenes} cảnh • ${sec}s)`);
+        setStep3AutoStatus(`✓ Đã đồng bộ lời thoại & Prompt (${opts.videoType} • ${hookSkill.label} • ${opts.effect3D ? '3D BẬT' : '3D TẮT'} • ${numScenes} cảnh • ${sec}s)`);
         renderPromptsFromState();
         runPipelineCheck(false);
         if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt!' : 'Gemini đã viết xong Prompt!');
