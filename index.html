@@ -398,7 +398,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-sm font-extrabold text-white">3. Chọn Content để chia cảnh & xuất Prompt</h2>
-            <p id="step3-auto-status" class="text-[11px] text-sky-300">Gemini sẽ tự chia Content thành từng cảnh, viết lời thoại theo số giây & xuất Prompt (có 3D nếu bật)</p>
+            <p id="step3-auto-status" class="text-[11px] text-sky-300">Chuyển sang Bước 3 sẽ tự động gọi Gemini viết lại lời thoại từng cảnh & Prompt</p>
           </div>
           <button type="button" onclick="switchWorkflowStep(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-amber-300">
             + Viết thêm Content
@@ -409,7 +409,7 @@
         </div>
         <div id="step3-error-banner" class="hidden p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2">
           <span id="step3-error-text"></span>
-          <button type="button" onclick="regenerateScenePromptsWithGemini(true, true)" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold shrink-0">Thử lại</button>
+          <button type="button" onclick="retryStep3Rewrite()" class="px-2 py-1 rounded bg-indigo-600 text-white text-[11px] font-bold shrink-0">Thử lại</button>
         </div>
       </section>
 
@@ -645,7 +645,6 @@
       health: 'Điểm nhấn công năng trực quan, giữ nguyên bao bì gốc.'
     };
 
-    // Tăng cường độ 3D tối đa (Cinema 3D / Extreme Parallax / Orbit / Volumetric Rim Light) để Flow & Veo 3 render rõ rệt
     const NICHE_3D_MOTION_SPECS = {
       womens_wear: 'CINEMATIC 3D RENDER, extreme 3D parallax depth separating foreground silk/fabric ripples from blurred background, dynamic 180-degree orbiting camera arc, volumetric god-rays & strong rim light tracing garment silhouette, ultra-shallow depth-of-field.',
       mens_wear: 'CINEMATIC 3D RENDER, bold 3D structured garment depth, aggressive dolly-in parallax sweep, dramatic volumetric rim lighting sculpting fabric weave and sharp seams, floating dust particles in 3D space.',
@@ -683,7 +682,7 @@
 
     let activeWorkflowStep = 1, sceneCountValue = 2, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
     let lockCharacterAndProduct = true, generatedVariants = [], selectedVariantIdx = 0;
-    let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', isGeneratingPrompts = false;
+    let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', lastAutoRewriteKey = '', isGeneratingPrompts = false;
     let characters = [{ id: 1, name: 'Nhân vật / Mẫu tham chiếu (Ảnh A)', description: '', images: [] }];
     let scenes = [], toastTimer = null, promptGenTimer = null;
 
@@ -807,6 +806,11 @@
       }
     }
 
+    function retryStep3Rewrite() {
+      lastAutoRewriteKey = '';
+      regenerateScenePromptsWithGemini(true, true);
+    }
+
     function switchWorkflowStep(stepNum) {
       const target = Math.max(1, Math.min(3, Number(stepNum) || 1));
       activeWorkflowStep = target;
@@ -818,20 +822,21 @@
       renderStep3ContentSwitcher();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (target === 3) {
-        const needsRewrite = scenes.length !== getSceneCount();
-        if (needsRewrite && (getSourceScriptForResplit() || generatedVariants[selectedVariantIdx])) {
+        const sourceText = getSourceScriptForResplit();
+        if (!sourceText && !scenes.length) return;
+        const rewriteKey = `${selectedVariantIdx}::${sourceText}::${getCurrentSetupSignature()}`;
+        if (!isGeneratingPrompts && rewriteKey !== lastAutoRewriteKey) {
+          lastAutoRewriteKey = rewriteKey;
+          setStep3AutoStatus('Đang tự động chuyển sang Bước 3 — Gemini đang viết lại lời thoại & Prompt...');
           regenerateScenePromptsWithGemini(false, true);
-        } else if (scenes.length && promptSignatureBuilt !== getCurrentSetupSignature()) {
-          regenerateScenePromptsWithGemini(false, false);
         }
       }
     }
 
     function proceedToGeminiProduction() {
+      lastAutoRewriteKey = '';
       switchWorkflowStep(3);
-      if (getSourceScriptForResplit() || scenes.length) {
-        regenerateScenePromptsWithGemini(true, true);
-      } else {
+      if (!getSourceScriptForResplit() && !scenes.length) {
         showToast('Hãy viết hoặc chọn Content ở Bước 1 trước.');
       }
     }
@@ -933,6 +938,7 @@
       updateSkillBanner();
       renderScenes();
       if (activeWorkflowStep === 3 && (getSourceScriptForResplit() || scenes.length)) {
+        lastAutoRewriteKey = '';
         regenerateScenePromptsWithGemini(false, true);
       } else {
         markPromptNeedsGemini(false);
@@ -1011,8 +1017,12 @@
       updateSceneDurationLabels();
       updateSkillBanner();
       renderScenes();
-      if (activeWorkflowStep === 3 && scenes.length) regenerateScenePromptsWithGemini(false, true);
-      else markPromptNeedsGemini(false);
+      if (activeWorkflowStep === 3 && scenes.length) {
+        lastAutoRewriteKey = '';
+        regenerateScenePromptsWithGemini(false, true);
+      } else {
+        markPromptNeedsGemini(false);
+      }
     }
 
     function onContentCountChanged() {
@@ -1083,6 +1093,7 @@
       document.getElementById('scene-count-display').textContent = String(sceneCountValue);
       updateSceneDurationLabels();
       if (activeWorkflowStep === 3 && (getSourceScriptForResplit() || scenes.length)) {
+        lastAutoRewriteKey = '';
         regenerateScenePromptsWithGemini(false, true);
       } else {
         markPromptNeedsGemini(false);
@@ -1264,7 +1275,6 @@
       if (el) el.textContent = lockedProductSpec ? `${lockCharacterAndProduct ? '[KHÓA] ' : '[MỞ] '}${lockedProductSpec}` : 'Chưa có mô tả hoặc ảnh sản phẩm.';
     }
 
-    // Mốc 1 hiển thị số từ tự do, không áp trần theo số giây
     function updateScriptStats(text) {
       const el = document.getElementById('script-stats');
       if (!el) return;
@@ -1281,13 +1291,13 @@
     function resetForNewProduct(notify = false) {
       cancelPendingPromptRefresh(); setErrorBanner('');
       document.getElementById('sp-desc').value = ''; visionProductSpec = ''; lockedProductSpec = '';
-      geminiScenePromptsList = []; promptSignatureBuilt = ''; clearDescImage(); updateLockedProductSummary();
+      geminiScenePromptsList = []; promptSignatureBuilt = ''; lastAutoRewriteKey = ''; clearDescImage(); updateLockedProductSummary();
       generatedVariants = []; selectedVariantIdx = 0; activeVoiceLockCode = '';
       document.getElementById('content-options-list').innerHTML = ''; document.getElementById('sp-script').value = '';
       updateScriptStats(''); scenes = [];
       document.getElementById('scenes-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>';
       document.getElementById('scene-prompts-list').innerHTML = '<p class="text-xs text-slate-400 py-1">Prompt từng cảnh do Gemini viết sẽ hiển thị tại đây.</p>';
-      setStep3AutoStatus('Gemini sẽ tự chia Content thành từng cảnh, viết lời thoại theo số giây & xuất Prompt (có 3D nếu bật)');
+      setStep3AutoStatus('Chuyển sang Bước 3 sẽ tự động gọi Gemini viết lại lời thoại từng cảnh & Prompt');
       renderStep3ContentSwitcher(); switchWorkflowStep(1); runPipelineCheck(false);
       if (notify) showToast('Đã làm mới!');
     }
@@ -1353,7 +1363,6 @@
       return null;
     }
 
-    // Mốc 1: Viết Content HOÀN TOÀN TỰ DO — KHÔNG lấy số cảnh, số giây, trần từ, thể loại hay hook từ Mốc 2
     async function runFullAiAutomation(notify = false, autoGoStep3AndPrompt = false) {
       const apiKey = ensureCustomerGeminiKey(notify, notify); if (!apiKey) return;
       cancelPendingPromptRefresh(); setErrorBanner('');
@@ -1399,8 +1408,8 @@ Trả về JSON đúng định dạng:
         renderVariantCards(finalVariants, true);
         runPipelineCheck(false);
         if (autoGoStep3AndPrompt && finalVariants.length) {
+          lastAutoRewriteKey = '';
           switchWorkflowStep(3);
-          await regenerateScenePromptsWithGemini(true, true);
         } else if (notify) {
           showToast(`Gemini đã viết ${finalVariants.length} content tự do!`);
         }
@@ -1428,12 +1437,15 @@ Trả về JSON đúng định dạng:
       return { images, roles };
     }
 
-    // Mốc 3: Lấy Content tự do từ Mốc 1 + Thiết lập Mốc 2 → chia cảnh, viết lời thoại theo số giây & xuất Prompt (3D cường độ cao nếu bật)
     async function regenerateScenePromptsWithGemini(notify = true, rewriteDialogue = false) {
       const sourceContent = (generatedVariants[selectedVariantIdx]?.text || getSourceScriptForResplit() || '').trim();
       if (!sourceContent && !scenes.length) { renderPromptsFromState(); return; }
       const apiKey = ensureCustomerGeminiKey(notify, notify);
-      if (!apiKey) { setErrorBanner('Chưa có Gemini API Key cá nhân để viết Prompt.'); return; }
+      if (!apiKey) {
+        lastAutoRewriteKey = '';
+        setErrorBanner('Chưa có Gemini API Key cá nhân để viết Prompt.');
+        return;
+      }
 
       cancelPendingPromptRefresh(); setErrorBanner('');
       isGeneratingPrompts = true;
@@ -1535,11 +1547,13 @@ Trả về JSON đúng định dạng:
 
         geminiScenePromptsList = finalPrompts;
         promptSignatureBuilt = getCurrentSetupSignature();
+        lastAutoRewriteKey = `${selectedVariantIdx}::${sourceContent}::${promptSignatureBuilt}`;
         setStep3AutoStatus(`✓ Đã đồng bộ lời thoại & Prompt (${opts.videoType} • ${hookSkill.label} • ${opts.effect3D ? '3D MẠNH BẬT' : '3D TẮT'} • ${numScenes} cảnh • ${sec}s)`);
         renderPromptsFromState();
         runPipelineCheck(false);
         if (notify) showToast(rewriteDialogue ? 'Gemini đã chia cảnh, viết lời thoại & Prompt!' : 'Gemini đã viết xong Prompt!');
       } catch (err) {
+        lastAutoRewriteKey = '';
         setErrorBanner(`Lỗi Gemini: ${err.message}`);
         setStep3AutoStatus('Lỗi viết Prompt — bấm "Thử lại" hoặc đổi Model.');
         if (notify) showToast(`Lỗi: ${err.message}`);
@@ -1571,7 +1585,7 @@ Trả về JSON đúng định dạng:
 
     function applyVariant(idx, notify = true, autoGeneratePrompt = false) {
       const item = generatedVariants[idx]; if (!item) return;
-      selectedVariantIdx = idx; geminiScenePromptsList = []; promptSignatureBuilt = '';
+      selectedVariantIdx = idx; geminiScenePromptsList = []; promptSignatureBuilt = ''; lastAutoRewriteKey = '';
       document.getElementById('sp-script').value = item.text;
       updateScriptStats(item.text);
       document.querySelectorAll('[id^="var-card-"]').forEach((el, i) => {
@@ -1644,6 +1658,7 @@ Trả về JSON đúng định dạng:
     }
 
     function onScriptManualEdit() {
+      lastAutoRewriteKey = '';
       updateScriptStats(document.getElementById('sp-script').value || '');
     }
 
