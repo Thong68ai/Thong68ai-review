@@ -374,11 +374,16 @@
         <div class="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/25 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-emerald-300">Khóa sản phẩm gắn theo nhân vật:</span>
-            <button type="button" onclick="syncProductLockFromSource(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-sky-300 border border-slate-700">
-              Cập nhật SP khóa
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="syncProductLockFromSource(true)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-sky-300 border border-slate-700">
+                Cập nhật SP khóa
+              </button>
+              <button type="button" id="btn-toggle-product-lock" onclick="toggleProductLockCollapse()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-amber-300 border border-slate-700">
+                Mở rộng
+              </button>
+            </div>
           </div>
-          <p id="locked-product-summary" class="text-xs text-slate-200 leading-relaxed">Chưa có mô tả hoặc ảnh sản phẩm để khóa theo nhân vật.</p>
+          <p id="locked-product-summary" class="text-xs text-slate-200 leading-relaxed truncate">Chưa có mô tả hoặc ảnh sản phẩm để khóa theo nhân vật.</p>
         </div>
 
         <div id="characters-list" class="space-y-2"></div>
@@ -557,7 +562,6 @@
       required: ['prompts']
     };
 
-    // Ngân sách từ thực tế theo độ dài từng cảnh
     const DURATION_WORD_BUDGETS = {
       4:  { minW: 11, targetW: 13, maxW: 15 },
       6:  { minW: 17, targetW: 19, maxW: 22 },
@@ -586,6 +590,15 @@
       'Vlog': { paceLabel: 'Đời thường, trò chuyện', copyStyle: 'Thân mật, trò chuyện tự nhiên, liền mạch.' }
     };
 
+    const VIDEO_TYPE_SCENE_VARIATION = {
+      'Review sản phẩm': 'Đổi không gian thực tế qua từng cảnh (bàn làm việc, ánh sáng tự nhiên, ngoài trời, góc cầm tay soi chi tiết), thay đổi khoảng cách máy & thao tác thử sản phẩm.',
+      'Quảng cáo bán hàng': 'Đổi bối cảnh tương phản cao & nhịp chuyển cảnh (studio tối giản, không gian năng động, cận cảnh điểm bán, góc chốt nổi bật), mỗi cảnh 1 hành động nhấn lợi ích.',
+      'Phim ngắn': 'Đổi bối cảnh theo diễn biến cảm xúc & thời điểm (hành lang/quán cà phê/khung cửa hoàng hôn/nội thất), đổi cự ly máy và tư thế nhân vật để tạo mạch kể.',
+      'Kể chuyện': 'Đổi khung cảnh theo từng mốc câu chuyện (quá khứ/hiện tại, góc nhìn rộng rồi thu hẹp vào chi tiết, đổi ánh sáng & góc tương tác).',
+      'Giáo dục': 'Đổi bối cảnh minh họa trực quan theo từng ý (không gian thực hành, cận cảnh thao tác/chi tiết, góc đối diện giải thích rõ ràng).',
+      'Vlog': 'Đổi điểm di chuyển tự nhiên như nhật ký (đi bộ, ngồi bàn, góc selfie/POV, đổi khung nền đời sống) nhưng vẫn giữ đúng sản phẩm.'
+    };
+
     const HOOK_VOICE_SKILLS = {
       auto: { label: 'Tự động theo loại video', hookRule: 'Mở đầu bám sát loại video, tự nhiên.', voiceRule: 'Giữ nhịp nhất quán, tròn câu.', visualCue: 'Biểu cảm tự nhiên theo góc máy.' },
       shock: { label: 'Giật gân', hookRule: 'Mở đầu bằng tuyên bố gây chú ý mạnh.', voiceRule: 'Nhịp dứt khoát, không cụt từ.', visualCue: 'Zoom cận đột ngột, ánh sáng tương phản.' },
@@ -612,7 +625,6 @@
       health: 'Điểm nhấn công năng trực quan, giữ nguyên bao bì gốc.'
     };
 
-    // Spec 3D cường độ cao tối ưu cho Veo 3 / Flow trên đủ 11 ngành sản phẩm
     const NICHE_3D_MOTION_SPECS = {
       womens_wear: 'High-depth 3D parallax camera orbit (180-degree arc), slow-motion floating silk fabric wave in foreground Z-depth, volumetric rim light tracing silhouette, dramatic rack focus, ultra-tactile depth-of-field separation.',
       mens_wear: 'Bold 3D dolly-in sweep with aggressive Z-axis parallax, crisp volumetric rim lighting sculpting heavy fabric weave and sharp seams, floating dust motes in 3D space, cinematic orbital tilt.',
@@ -649,6 +661,7 @@
     ];
 
     let activeWorkflowStep = 1, sceneCountValue = 2, descImageDataUrl = '', visionProductSpec = '', lockedProductSpec = '';
+    let isProductLockCollapsed = true;
     let lockCharacterAndProduct = true, generatedVariants = [], selectedVariantIdx = 0;
     let activeVoiceLockCode = '', geminiScenePromptsList = [], promptSignatureBuilt = '', lastAutoRewriteKey = '', isGeneratingPrompts = false;
     let characters = [{ id: 1, name: 'Nhân vật / Mẫu tham chiếu (Ảnh A)', description: '', images: [] }];
@@ -1197,31 +1210,45 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
     function getActiveDesc() { return stripMetaLabelsFromCopy((document.getElementById('sp-desc')?.value || '').trim()); }
     function onProductDescEdited() { updateSkillBanner(); if (lockCharacterAndProduct) syncProductLockFromSource(false); else runPipelineCheck(false); }
     function syncProductLockFromSource(notify = false) { lockedProductSpec = getActiveDesc() || visionProductSpec || (descImageDataUrl ? 'Sản phẩm theo ảnh đính kèm' : ''); updateLockedProductSummary(); markPromptNeedsGemini(false); if (notify) showToast('Đã cập nhật khóa sản phẩm!'); }
-    function updateLockedProductSummary() { const el = document.getElementById('locked-product-summary'); if (el) el.textContent = lockedProductSpec ? `${lockCharacterAndProduct ? '[KHÓA] ' : '[MỞ] '}${lockedProductSpec}` : 'Chưa có mô tả hoặc ảnh sản phẩm.'; }
+
+    function toggleProductLockCollapse() {
+      isProductLockCollapsed = !isProductLockCollapsed;
+      updateLockedProductSummary();
+    }
+
+    function updateLockedProductSummary() {
+      const el = document.getElementById('locked-product-summary');
+      const btn = document.getElementById('btn-toggle-product-lock');
+      if (!el) return;
+      const fullText = lockedProductSpec
+        ? `${lockCharacterAndProduct ? '[KHÓA] ' : '[MỞ] '}${lockedProductSpec}`
+        : 'Chưa có mô tả hoặc ảnh sản phẩm.';
+      el.textContent = fullText;
+      el.classList.toggle('truncate', isProductLockCollapsed);
+      if (btn) btn.textContent = isProductLockCollapsed ? 'Mở rộng' : 'Thu gọn';
+    }
+
     function updateScriptStats(text) { const el = document.getElementById('script-stats'); if (!el) return; el.textContent = `${countWords(text)} từ • tự do`; }
     function onVoiceConfigChanged() { const opts = getProductionOptions(); if (!opts.keepVoice) activeVoiceLockCode = ''; refreshVoiceLockCode(); markPromptNeedsGemini(true); }
 
-    // Reset TOÀN BỘ dữ liệu sản phẩm cũ, content, cảnh, prompt, và CẢ ảnh tham chiếu nhân vật
     function resetForNewProduct(notify = false) {
       cancelPendingPromptRefresh();
       setErrorBanner('');
 
-      // 1. Xóa mô tả, nhận diện ngành & ảnh sản phẩm
       document.getElementById('sp-desc').value = '';
       visionProductSpec = '';
       lockedProductSpec = '';
+      isProductLockCollapsed = true;
       clearDescImage();
       const nicheSel = document.getElementById('niche-domain-select');
       if (nicheSel) nicheSel.value = 'auto';
       const badge = document.getElementById('detected-niche-badge');
       if (badge) badge.textContent = 'Viết tự do • không giới hạn';
 
-      // 2. Xóa toàn bộ nhân vật & ảnh tham chiếu cũ (Ảnh A)
       characters = [{ id: Date.now(), name: 'Nhân vật / Mẫu tham chiếu (Ảnh A)', description: '', images: [] }];
       renderCharacters();
       updateLockedProductSummary();
 
-      // 3. Xóa content, cảnh, prompt & khóa giọng cũ
       generatedVariants = [];
       selectedVariantIdx = 0;
       activeVoiceLockCode = '';
@@ -1310,8 +1337,13 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
         ? `BẮT BUỘC BẬT HIỆU ỨNG 3D CƯỜNG ĐỘ CAO (ĐẶC BIỆT RÕ TRÊN VIDEO): Ngành "${prod3d.nicheName}". Bảo toàn sản phẩm gốc: ${prod3d.baseGuide}. Phải đưa trực tiếp chuyển động máy + chiều sâu 3D + ánh sáng quét vào từng prompt: ${prod3d.motionSpec}`
         : 'Hiệu ứng 3D: TẮT.';
 
+      const typeVariation = VIDEO_TYPE_SCENE_VARIATION[opts.videoType] || VIDEO_TYPE_SCENE_VARIATION['Review sản phẩm'];
+      const refARule = opts.keepRefA
+        ? 'Giữ nguyên Ảnh A nhất quán ở mọi cảnh.'
+        : `TẮT GIỮ NGUYÊN ẢNH A: BẮT BUỘC tạo các cảnh quay KHÁC NHAU rõ rệt cho nhân vật qua từng cảnh (khác bối cảnh, khác tư thế/hành động, khác ánh sáng và khoảng cách máy), tối ưu theo loại video "${opts.videoType}": ${typeVariation} Vẫn giữ nguyên nhận diện sản phẩm gốc và không tự ý đổi giới tính nếu chưa nêu rõ.`;
+
       const extraRules = [
-        opts.keepRefA ? 'Giữ nguyên Ảnh A nhất quán ở mọi cảnh.' : 'Cho phép đổi bối cảnh/khoảng cách nhẹ.',
+        refARule,
         opts.keepVoice ? `Đồng nhất giọng đọc theo mã ${lockId} (${opts.voiceRegion}${opts.voiceDescription ? ', ' + opts.voiceDescription : ''}).` : `Đổi sắc thái giọng nhẹ (${opts.voiceRegion}).`,
         opts.autoAngles ? 'Áp dụng đúng cameraAngle đã phân bổ.' : 'Giữ góc máy trung cảnh ổn định.',
         opts.titleScene1 ? 'Cảnh 1 có chữ tiêu đề ngắn gọn.' : 'Không thêm chữ tiêu đề ở cảnh 1.',
@@ -1357,7 +1389,6 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
         const finalPrompts = Array.from({ length: numScenes }, (_, idx) => {
           const item = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
           let pText = String(item?.prompt || '').trim();
-          // Đảm bảo nếu bật 3D thì luôn có cụm lệnh 3D mạnh thực chiến đúng ngành
           if (opts.effect3D && pText && !/(3d parallax|orbital|360-degree|180-degree|z-axis|volumetric rim|ray-traced)/i.test(pText)) {
             pText = `${pText} [3D FX (${prod3d.nicheName}): ${prod3d.motionSpec}]`;
           }
