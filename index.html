@@ -590,13 +590,81 @@
       'Vlog': { paceLabel: 'Đời thường, trò chuyện', copyStyle: 'Thân mật, trò chuyện tự nhiên, liền mạch.' }
     };
 
-    const VIDEO_TYPE_SCENE_VARIATION = {
-      'Review sản phẩm': 'Đổi không gian thực tế qua từng cảnh (bàn làm việc, ánh sáng tự nhiên, ngoài trời, góc cầm tay soi chi tiết), thay đổi khoảng cách máy & thao tác thử sản phẩm.',
-      'Quảng cáo bán hàng': 'Đổi bối cảnh tương phản cao & nhịp chuyển cảnh (studio tối giản, không gian năng động, cận cảnh điểm bán, góc chốt nổi bật), mỗi cảnh 1 hành động nhấn lợi ích.',
-      'Phim ngắn': 'Đổi bối cảnh theo diễn biến cảm xúc & thời điểm (hành lang/quán cà phê/khung cửa hoàng hôn/nội thất), đổi cự ly máy và tư thế nhân vật để tạo mạch kể.',
-      'Kể chuyện': 'Đổi khung cảnh theo từng mốc câu chuyện (quá khứ/hiện tại, góc nhìn rộng rồi thu hẹp vào chi tiết, đổi ánh sáng & góc tương tác).',
-      'Giáo dục': 'Đổi bối cảnh minh họa trực quan theo từng ý (không gian thực hành, cận cảnh thao tác/chi tiết, góc đối diện giải thích rõ ràng).',
-      'Vlog': 'Đổi điểm di chuyển tự nhiên như nhật ký (đi bộ, ngồi bàn, góc selfie/POV, đổi khung nền đời sống) nhưng vẫn giữ đúng sản phẩm.'
+    const VIDEO_TYPE_ACTION_SKILLS = {
+      'Review sản phẩm': {
+        identity: 'Thử nghiệm thực tế & soi chi tiết trung thực (không biến thành standee đứng giơ hàng tĩnh).',
+        beats: [
+          'Mở/cầm sản phẩm trên tay, kiểm tra chi tiết & bắt đầu thao tác thử ngay lập tức',
+          'Đang sử dụng thật trong tình huống đời sống, quay cận kết cấu/phản ứng thực tế',
+          'So sánh trước-sau hoặc chuyển đổi tư thế thử để chứng minh điểm mạnh',
+          'Chốt cảm nhận tự nhiên sau khi dùng xong, giữ sản phẩm đúng nhận diện'
+        ],
+        sceneVariation: 'Đổi không gian thực tế qua từng cảnh (bàn làm việc, ánh sáng tự nhiên, ngoài trời, góc cầm tay soi chi tiết), thay đổi khoảng cách máy & thao tác thử sản phẩm.'
+      },
+      'Quảng cáo bán hàng': {
+        identity: 'Nhịp thương mại bùng nổ, khoảnh khắc dùng tạo hiệu ứng "wow" tức thì & chốt hành động.',
+        beats: [
+          'Cú hook chạm nỗi đau bằng hành động dùng/thử gây chú ý ngay giây đầu',
+          'Chuyển cảnh năng động khoe lợi ích lõi khi sản phẩm đang vận hành/mặc lên người',
+          'Góc 3D/cận cảnh nhấn điểm khác biệt & độ hoàn thiện nổi bật',
+          'Khoảnh khắc tự tin chốt lựa chọn với nhịp máy dứt khoát'
+        ],
+        sceneVariation: 'Đổi bối cảnh tương phản cao & nhịp chuyển cảnh (studio tối giản, không gian năng động, cận cảnh điểm bán, góc chốt nổi bật), mỗi cảnh 1 hành động nhấn lợi ích.'
+      },
+      'Phim ngắn': {
+        identity: 'Điện ảnh có nhân vật & xung đột/cảm xúc; sản phẩm xuất hiện như đạo cụ gắn liền số phận cảnh.',
+        beats: [
+          'Mở đầu tình huống điện ảnh có ánh sáng & tâm trạng rõ rệt, sản phẩm xuất hiện tự nhiên',
+          'Bước ngoặt nhỏ khi nhân vật tương tác/sử dụng sản phẩm để giải quyết khoảnh khắc',
+          'Cao trào cảm xúc hoặc chuyển dịch ánh sáng/không gian theo mạch phim',
+          'Cảnh khép lại giàu dư âm, giữ dáng sản phẩm nguyên vẹn'
+        ],
+        sceneVariation: 'Đổi bối cảnh theo diễn biến cảm xúc & thời điểm (hành lang/quán cà phê/khung cửa hoàng hôn/nội thất), đổi cự ly máy và tư thế nhân vật để tạo mạch kể.'
+      },
+      'Kể chuyện': {
+        identity: 'Tự sự có mở - biến chuyển - kết quả; ưu tiên chuyển động cơ thể & bối cảnh có chiều sâu.',
+        beats: [
+          'Đặt bối cảnh kỷ niệm/thói quen cũ bằng khung hình rộng có chiều sâu',
+          'Khoảnh khắc thử/áp dụng sản phẩm lần đầu với ánh mắt & cử chỉ chân thành',
+          'Sự thay đổi nhịp sống rõ rệt khi dùng đều đặn qua từng góc máy',
+          'Cú chốt ấm áp, gửi gắm trải nghiệm đọng lại'
+        ],
+        sceneVariation: 'Đổi khung cảnh theo từng mốc câu chuyện (quá khứ/hiện tại, góc nhìn rộng rồi thu hẹp vào chi tiết, đổi ánh sáng & góc tương tác).'
+      },
+      'Giáo dục': {
+        identity: 'Minh họa trực quan "nhìn là hiểu ngay", tập trung thao tác đúng cách & mẹo sử dụng.',
+        beats: [
+          'Đặt câu hỏi/lỗi sai phổ biến bằng thao tác trực quan dễ hiểu',
+          'Hướng dẫn bước dùng chuẩn xác với góc máy cận tay & điểm nhấn rõ ràng',
+          'Kiểm chứng kết quả/mẹo tối ưu khi áp dụng đúng cách',
+          'Tóm gọn 1 ghi nhớ dễ áp dụng ngay'
+        ],
+        sceneVariation: 'Đổi bối cảnh minh họa trực quan theo từng ý (không gian thực hành, cận cảnh thao tác/chi tiết, góc đối diện giải thích rõ ràng).'
+      },
+      'Vlog': {
+        identity: 'Nhật ký sống động, chuyển động liên tục như quay bằng máy cầm tay/POV đời thường.',
+        beats: [
+          'Chào cảnh kiểu POV/walk-and-talk khi đang di chuyển hoặc chuẩn bị ra ngoài',
+          'Ghi lại khoảnh khắc dùng/thử sản phẩm giữa ngày bận rộn, không dàn dựng gượng',
+          'Đổi điểm dừng chân (quán nước, ban công, góc làm việc) kèm tương tác tự nhiên',
+          'Chốt vlog nhẹ nhàng, rủ rê thử trải nghiệm'
+        ],
+        sceneVariation: 'Đổi điểm di chuyển tự nhiên như nhật ký (đi bộ, ngồi bàn, góc selfie/POV, đổi khung nền đời sống) nhưng vẫn giữ đúng sản phẩm.'
+      }
+    };
+
+    const NICHE_TRY_USE_ACTIONS = {
+      womens_wear: ['khoác/chỉnh vạt áo', 'xoay nhẹ khoe phom rủ', 'bước đi bắt nhịp vải', 'chạm kiểm tra đường may'],
+      mens_wear: ['chỉnh cổ áo/tay áo', 'sải bước dứt khoát', 'nghiêng người khoe phom đứng', 'kiểm tra độ dày vải'],
+      cosmetics: ['lấy lượng vừa đủ ra mu bàn tay', 'tán đều chất kem/serum', 'soi gương kiểm tra độ tệp', 'chạm nhẹ khoe độ bóng khỏe'],
+      personal_care: ['tạo bọt mịn trong lòng bàn tay', 'massage nhẹ nhàng', 'rửa sạch & lau khô ráo', 'cảm nhận độ thông thoáng'],
+      electronics: ['cắm/kết nối & bật thử', 'xoay góc soi cổng/nút bấm', 'thao tác thực tế trên bàn làm việc', 'kiểm tra đèn tín hiệu'],
+      footwear: ['xỏ chân & buộc dây', 'nhún thử độ đàn hồi đế', 'bước đi/đổi hướng kiểm tra bám', 'quay cận mũi & vân đế'],
+      accessories: ['đeo/chỉnh vào vị trí', 'nghiêng mặt bắt sáng phản chiếu', 'tháo/cầm soi chi tiết hoàn thiện', 'phối cùng trang phục thực tế'],
+      kids_wear: ['mặc thử & vươn vai thoải mái', 'chạy nhảy nhẹ khoe độ co giãn', 'kiểm tra cổ áo mềm mại', 'cười tươi trong ánh sáng ban ngày'],
+      appliances: ['mở nắp/cho nguyên liệu', 'nhấn nút & quan sát vận hành', 'lấy thành phẩm nóng hổi', 'lau vệ sinh nhanh gọn'],
+      bags: ['đeo vai/đeo chéo & sải bước', 'mở khóa lấy đồ bên trong', 'đặt xuống bàn giữ phom', 'soi vân da & đường chỉ'],
+      health: ['chuẩn bị khẩu phần dùng hằng ngày', 'sử dụng đúng tư thế hỗ trợ', 'thư giãn/vận động nhẹ sau dùng', 'duy trì thói quen đều đặn']
     };
 
     const HOOK_VOICE_SKILLS = {
@@ -779,6 +847,22 @@
       });
     }
 
+    function getActiveActionSkill(videoType = null) {
+      const vt = videoType || (document.getElementById('video-type')?.value || 'Review sản phẩm');
+      return VIDEO_TYPE_ACTION_SKILLS[vt] || VIDEO_TYPE_ACTION_SKILLS['Review sản phẩm'];
+    }
+
+    function buildSceneActionPlan(totalScenes, videoType, nicheKey) {
+      const n = Math.max(1, Number(totalScenes) || 1);
+      const skill = getActiveActionSkill(videoType);
+      const nicheActions = NICHE_TRY_USE_ACTIONS[nicheKey] || NICHE_TRY_USE_ACTIONS.accessories;
+      return Array.from({ length: n }, (_, idx) => {
+        const beat = skill.beats[idx % skill.beats.length];
+        const useAct = nicheActions[idx % nicheActions.length];
+        return `${beat} (thao tác: ${useAct})`;
+      });
+    }
+
     function getSceneRolePlan(totalScenes, sec) {
       const n = Math.max(1, Number(totalScenes) || 1);
       if (n === 1) {
@@ -935,9 +1019,10 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
 
     function getCurrentSetupSignature() {
       const opts = getProductionOptions();
+      const nicheKey = resolveNicheKey(getActiveDesc(), '');
       return JSON.stringify({
         selectedVariantIdx, sceneCount: getSceneCount(), opts, activeVoiceLockCode,
-        nicheSel: document.getElementById('niche-domain-select')?.value || 'auto',
+        nicheSel: document.getElementById('niche-domain-select')?.value || 'auto', nicheKey,
         tool: document.getElementById('video-tool-target')?.value || 'flow',
         lang: document.getElementById('prompt-lang-mode')?.value || 'vi',
         lockedProductSpec, lockCharacterAndProduct, hasProductImg: Boolean(descImageDataUrl),
@@ -1055,11 +1140,12 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
       sync3DControlsUI();
       const vt = document.getElementById('video-type')?.value || 'Review sản phẩm', vs = document.getElementById('visual-style')?.value || 'Điện ảnh';
       const hookSkill = getActiveHookSkill(), sec = getSceneDurationSec(), { minW, maxW, paceLabel } = getWordBoundsForSec(sec, vt);
-      const vSkill = getActiveVideoSkill(), prod3d = getActive3DProductGuidance(), is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
+      const vSkill = getActiveVideoSkill(), actionSkill = getActiveActionSkill(vt), prod3d = getActive3DProductGuidance();
+      const is3DOn = Boolean(document.getElementById('opt-3d-effect')?.checked);
       const autoAngles = Boolean(document.getElementById('opt-auto-angles')?.checked);
       const titleEl = document.getElementById('active-skill-title'), detailEl = document.getElementById('active-skill-detail');
       if (titleEl) titleEl.textContent = `${vt} (${paceLabel}) • Hook: ${hookSkill.label} • ${vs} • ${sec}s (~${minW}–${maxW} từ/cảnh)`;
-      if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | ${hookSkill.voiceRule} | Góc máy: ${autoAngles ? 'Tự phân bổ' : 'Cố định'} | ${is3DOn ? `3D MẠNH (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
+      if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | Hành động: ${actionSkill.identity} | Góc máy: ${autoAngles ? 'Tự phân bổ' : 'Cố định'} | ${is3DOn ? `3D MẠNH (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
     }
 
     function getSceneWordStatus(wc) {
@@ -1326,9 +1412,11 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
       setStep3AutoStatus(rewriteDialogue ? `Gemini đang chia ${numScenes} cảnh × ${sec}s & viết lời thoại + Prompt...` : 'Gemini đang viết Prompt cho từng cảnh...');
       renderPromptsFromState();
 
-      const hookSkill = getActiveHookSkill();
+      const hookSkill = getActiveHookSkill(), actionSkill = getActiveActionSkill(opts.videoType);
+      const prod3d = getActive3DProductGuidance();
       const anglePlan = buildCameraAnglePlan(numScenes, opts.autoAngles), rolePlan = getSceneRolePlan(numScenes, sec);
-      const prod3d = getActive3DProductGuidance(), tool = document.getElementById('video-tool-target')?.value || 'flow';
+      const actionPlan = buildSceneActionPlan(numScenes, opts.videoType, prod3d.nicheKey);
+      const tool = document.getElementById('video-tool-target')?.value || 'flow';
       const lang = document.getElementById('prompt-lang-mode')?.value || 'vi', lockId = refreshVoiceLockCode();
       const primaryChar = characters[0] || { description: '', images: [] }, prodLockText = lockedProductSpec || getActiveDesc() || 'sản phẩm theo ảnh tham chiếu';
       const refPayload = buildReferenceMediaPayload();
@@ -1337,10 +1425,9 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
         ? `BẮT BUỘC BẬT HIỆU ỨNG 3D CƯỜNG ĐỘ CAO (ĐẶC BIỆT RÕ TRÊN VIDEO): Ngành "${prod3d.nicheName}". Bảo toàn sản phẩm gốc: ${prod3d.baseGuide}. Phải đưa trực tiếp chuyển động máy + chiều sâu 3D + ánh sáng quét vào từng prompt: ${prod3d.motionSpec}`
         : 'Hiệu ứng 3D: TẮT.';
 
-      const typeVariation = VIDEO_TYPE_SCENE_VARIATION[opts.videoType] || VIDEO_TYPE_SCENE_VARIATION['Review sản phẩm'];
       const refARule = opts.keepRefA
-        ? 'Giữ nguyên Ảnh A nhất quán ở mọi cảnh.'
-        : `TẮT GIỮ NGUYÊN ẢNH A: BẮT BUỘC tạo các cảnh quay KHÁC NHAU rõ rệt cho nhân vật qua từng cảnh (khác bối cảnh, khác tư thế/hành động, khác ánh sáng và khoảng cách máy), tối ưu theo loại video "${opts.videoType}": ${typeVariation} Vẫn giữ nguyên nhận diện sản phẩm gốc và không tự ý đổi giới tính nếu chưa nêu rõ.`;
+        ? `Giữ nguyên Ảnh A nhất quán ở mọi cảnh, NHƯNG BẮT BUỘC đổi tư thế/cử chỉ, động tác thử hoặc dùng sản phẩm (actionBeat) và góc quay qua từng cảnh để không bị giống 1 khung review đứng yên.`
+        : `TẮT GIỮ NGUYÊN ẢNH A: BẮT BUỘC tạo các cảnh quay KHÁC NHAU rõ rệt cho nhân vật qua từng cảnh (khác bối cảnh, khác tư thế/hành động dùng-thử, khác ánh sáng và khoảng cách máy), tối ưu theo loại video "${opts.videoType}": ${actionSkill.sceneVariation} Vẫn giữ nguyên nhận diện sản phẩm gốc và không tự ý đổi giới tính nếu chưa nêu rõ.`;
 
       const extraRules = [
         refARule,
@@ -1354,20 +1441,21 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
 
       const existingScenesPayload = Array.from({ length: numScenes }, (_, idx) => ({
         sceneIndex: idx + 1, durationSec: sec, minWords: minW, targetWords: targetW, maxWords: maxW,
-        sceneRole: rolePlan[idx], cameraAngle: anglePlan[idx], currentDialogue: scenes[idx]?.script || ''
+        sceneRole: rolePlan[idx], actionBeat: actionPlan[idx], cameraAngle: anglePlan[idx], currentDialogue: scenes[idx]?.script || ''
       }));
 
       const fullPrompt = `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()}.
 Thiết lập bắt buộc từ Bước 2:
 - Số cảnh: ${numScenes} cảnh × ${sec}s/cảnh (Tổng ${numScenes * sec}s)
-- Thể loại: "${opts.videoType}" — Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Ngôn ngữ: "${lang}".
+- Thể loại: "${opts.videoType}" — Skill hành động: "${actionSkill.identity}" — Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Ngôn ngữ: "${lang}".
 ${effect3DBlock}
 ${rewriteDialogue ? `NHIỆM VỤ 1 - VIẾT LẠI LỜI THOẠI THEO ĐÚNG ${numScenes} CẢNH:
 Content gốc: "${sourceContent}"
 - ${getScenePacingGuidance(sec, numScenes)}
 - Độ dài linh hoạt quanh ${minW}–${maxW} từ/cảnh (mục tiêu ~${targetW} từ/cảnh), câu tròn ý, KHÔNG cắt cụt từ.
 - Skill Hook "${hookSkill.label}": ${hookSkill.hookRule} ${hookSkill.voiceRule}` : `NHIỆM VỤ 1 - GIỮ LỜI THOẠI HIỆN TẠI (trọn câu, không cụt).`}
-NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO:
+NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO SINH ĐỘNG:
+- MỖI CẢNH PHẢI THỂ HIỆN RÕ actionBeat (thử/dùng/tương tác thật với sản phẩm, tránh cảnh đứng cầm sản phẩm review lặp lại).
 - Tuân thủ nghiêm khóa mẫu/sản phẩm (${lockCharacterAndProduct ? 'KHÓA CHẶT: không tự suy diễn giới tính mẫu nếu ảnh/ghi chú không nêu rõ' : 'MỞ KHÓA'}). Tùy chọn: ${extraRules}
 - Ảnh đính kèm: ${refPayload.roles.length ? refPayload.roles.join(' | ') : 'Không có'}. Ghi chú mẫu: "${stripMetaLabelsFromCopy(primaryChar.description || '')}". Sản phẩm khóa: "${prodLockText}".
 - Cảnh: ${JSON.stringify(existingScenesPayload)}.
@@ -1375,9 +1463,9 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
 
       try {
         let parsed = null, lastRaw = '';
-        for (const [attemptTemp, attemptTokens] of [[0.72, 16384], [0.25, 16384]]) {
+        for (const [attemptTemp, attemptTokens] of [[0.78, 16384], [0.35, 16384]]) {
           try { const raw = await callGeminiApiWithKey(apiKey, getGeminiModel(), { promptText: fullPrompt, imageDataUrls: refPayload.images, jsonMode: true, responseSchema: SCENE_PROMPTS_SCHEMA, temperature: attemptTemp, maxOutputTokens: attemptTokens }); lastRaw = raw; parsed = parsePromptsJsonLoose(raw); if (parsed?.prompts?.length) break; }
-          catch (innerErr) { if (innerErr.rawText) parsed = parsePromptsJsonLoose(innerErr.rawText); if (parsed?.prompts?.length) break; if (attemptTemp === 0.25) throw innerErr; }
+          catch (innerErr) { if (innerErr.rawText) parsed = parsePromptsJsonLoose(innerErr.rawText); if (parsed?.prompts?.length) break; if (attemptTemp === 0.35) throw innerErr; }
         }
         if (!parsed?.prompts?.length) throw new Error(`JSON parse error (${String(lastRaw).slice(0, 120)})`);
         if (rewriteDialogue) {
@@ -1395,9 +1483,9 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
           return pText;
         });
         geminiScenePromptsList = finalPrompts; promptSignatureBuilt = getCurrentSetupSignature(); lastAutoRewriteKey = `${selectedVariantIdx}::${sourceContent}::${promptSignatureBuilt}`;
-        setStep3AutoStatus(`✓ Đã đồng bộ ${numScenes} cảnh × ${sec}s (${numScenes * sec}s • ~${minW}–${maxW} từ/cảnh) • ${opts.effect3D ? `3D MẠNH BẬT (${prod3d.nicheName})` : '3D TẮT'}`);
+        setStep3AutoStatus(`✓ Đã đồng bộ ${numScenes} cảnh × ${sec}s (${numScenes * sec}s • ~${minW}–${maxW} từ/cảnh) • Skill ${opts.videoType} • ${opts.effect3D ? `3D MẠNH BẬT (${prod3d.nicheName})` : '3D TẮT'}`);
         renderPromptsFromState(); runPipelineCheck(false);
-        if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt!' : 'Gemini đã viết xong Prompt!');
+        if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt sinh động!' : 'Gemini đã viết xong Prompt sinh động!');
       } catch (err) { lastAutoRewriteKey = ''; setErrorBanner(`Lỗi Gemini: ${err.message}`); setStep3AutoStatus('Lỗi viết Prompt — bấm "Thử lại" hoặc đổi Model.'); if (notify) showToast(`Lỗi: ${err.message}`); }
       finally { isGeneratingPrompts = false; renderPromptsFromState(); }
     }
@@ -1453,21 +1541,25 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
     function renderScenes() {
       const sec = getSceneDurationSec(), opts = getProductionOptions(), el = document.getElementById('scenes-list'); if (!el) return;
       if (!scenes.length) { el.innerHTML = '<p class="text-xs text-slate-400 py-1">Các cảnh sẽ tự động hiển thị tại đây.</p>'; return; }
+      const prod3d = getActive3DProductGuidance();
       const anglePlan = buildCameraAnglePlan(scenes.length, opts.autoAngles), rolePlan = getSceneRolePlan(scenes.length, sec);
+      const actionPlan = buildSceneActionPlan(scenes.length, opts.videoType, prod3d.nicheKey);
       el.innerHTML = scenes.map((sc, idx) => {
         const wc = countWords(sc.script), st = getSceneWordStatus(wc);
-        return `<div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2"><div class="flex items-center justify-between gap-2 text-[11px] flex-wrap"><span class="font-bold text-amber-300">Cảnh ${idx + 1} (${sec}s • ${idx * sec}s–${(idx + 1) * sec}s)</span><span class="text-sky-300 truncate">${escapeHtml(rolePlan[idx])} • ${escapeHtml(anglePlan[idx])}</span><span id="scene-wc-${sc.id}" class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span></div><textarea rows="${sec >= 20 ? 4 : 2}" oninput="updateSceneScript('${sc.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea></div>`;
+        return `<div class="p-3 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-2"><div class="flex items-center justify-between gap-2 text-[11px] flex-wrap"><span class="font-bold text-amber-300">Cảnh ${idx + 1} (${sec}s • ${idx * sec}s–${(idx + 1) * sec}s)</span><span class="text-sky-300 truncate">${escapeHtml(rolePlan[idx])} • ${escapeHtml(anglePlan[idx])}</span><span id="scene-wc-${sc.id}" class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span></div><p class="text-[11px] text-emerald-300/90">🎬 Nhịp thử/dùng: ${escapeHtml(actionPlan[idx])}</p><textarea rows="${sec >= 20 ? 4 : 2}" oninput="updateSceneScript('${sc.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none">${escapeHtml(sc.script)}</textarea></div>`;
       }).join('');
     }
 
     function buildScenePromptItems() {
       const sec = getSceneDurationSec(), opts = getProductionOptions(), { minW, maxW } = getWordBoundsForSec(sec, opts.videoType);
       const lockId = refreshVoiceLockCode(), isFresh = !isGeneratingPrompts && promptSignatureBuilt === getCurrentSetupSignature() && geminiScenePromptsList.length === scenes.length;
+      const prod3d = getActive3DProductGuidance();
       const anglePlan = buildCameraAnglePlan(scenes.length, opts.autoAngles);
+      const actionPlan = buildSceneActionPlan(scenes.length, opts.videoType, prod3d.nicheKey);
       return scenes.map((sc, idx) => {
         const dialogue = String(sc.script || '').trim(), wc = countWords(dialogue), aiPrompt = isFresh ? String(geminiScenePromptsList[idx] || '').trim() : '';
         const direction = aiPrompt || (isGeneratingPrompts ? 'Gemini đang chia cảnh, viết lời thoại & prompt...' : 'Chưa có prompt — bấm "Gemini viết lại lời thoại & Prompt".');
-        return { sceneIndex: idx + 1, duration: sec, timeRange: `${idx * sec}s-${(idx + 1) * sec}s`, cameraAngle: anglePlan[idx], wordCount: wc, minWords: minW, maxWords: maxW, voiceLock: lockId, script: dialogue, dialogue, direction, isPending: !aiPrompt, fullBlock: `=== CẢNH ${idx + 1} (${sec}s • ${wc}/~${minW}–${maxW} từ • ${anglePlan[idx]}) ===\nLời thoại: "${dialogue}"\nPrompt: ${direction}` };
+        return { sceneIndex: idx + 1, duration: sec, timeRange: `${idx * sec}s-${(idx + 1) * sec}s`, cameraAngle: anglePlan[idx], actionBeat: actionPlan[idx], wordCount: wc, minWords: minW, maxWords: maxW, voiceLock: lockId, script: dialogue, dialogue, direction, isPending: !aiPrompt, fullBlock: `=== CẢNH ${idx + 1} (${sec}s • ${wc}/~${minW}–${maxW} từ • ${anglePlan[idx]}) ===\nNhịp thử/dùng: ${actionPlan[idx]}\nLời thoại: "${dialogue}"\nPrompt: ${direction}` };
       });
     }
 
@@ -1480,6 +1572,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
             <span class="text-xs font-extrabold ${p.isPending ? 'text-amber-300' : 'text-emerald-300'} leading-snug">Cảnh ${p.sceneIndex} • ${p.duration}s (${p.wordCount}/~${p.minWords}–${p.maxWords} từ) • ${escapeHtml(p.cameraAngle)}</span>
             <button type="button" id="btn-copy-scene-${idx}" onclick="copySinglePrompt(${idx})" class="w-full sm:w-auto px-4 py-2.5 rounded-xl ${p.isPending ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'gradient-btn text-white shadow-lg hover:opacity-95'} text-xs sm:text-sm font-extrabold shrink-0 transition-all flex items-center justify-center gap-1.5"><span>📋</span><span>Copy Cảnh ${p.sceneIndex}</span></button>
           </div>
+          <p class="text-[11px] text-sky-300/90">🎬 Thử/dùng: ${escapeHtml(p.actionBeat)}</p>
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-amber-200">"${escapeHtml(p.dialogue)}"</div>
           <p class="text-xs ${p.isPending ? 'text-amber-200/90 italic' : 'text-slate-200'} leading-relaxed whitespace-pre-line select-all">${escapeHtml(p.direction)}</p>
         </div>`).join('');
