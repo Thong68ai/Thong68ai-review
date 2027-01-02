@@ -12,6 +12,10 @@
     .gradient-btn { background: linear-gradient(135deg, #f97316 0%, #ec4899 100%); }
     .gemini-btn { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); }
     .one-tap-btn { background: linear-gradient(135deg, #059669 0%, #0d9488 100%); }
+    .upgrade-bar {
+      background: linear-gradient(90deg, #ea580c 0%, #db2777 50%, #7c3aed 100%);
+      box-shadow: 0 4px 20px rgba(234, 88, 12, 0.35);
+    }
     .step-tab-active {
       background: #fff7ed; color: #9a3412; border-color: #fb923c;
       box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.35);
@@ -31,9 +35,25 @@
     input:checked + .switch-track::after { transform: translateX(20px); }
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body class="min-h-screen pb-24 sm:pb-16">
 
-  <header class="sticky top-0 z-30 glass-card backdrop-blur-md px-4 py-3 space-y-2.5">
+  <!-- THANH CHUYỂN HƯỚNG THẲNG: TOP TRÊN LAPTOP, BOTTOM TRÊN ĐIỆN THOẠI -->
+  <div id="thong68ai-upgrade-bar" class="fixed bottom-0 sm:bottom-auto sm:top-0 inset-x-0 z-40 upgrade-bar border-t sm:border-t-0 sm:border-b border-white/25 px-3 py-2">
+    <a
+      href="https://thong68ai.ap.vn"
+      target="_top"
+      rel="noopener"
+      onclick="navigateDirectToThong68(event)"
+      class="mx-auto max-w-3xl flex items-center justify-between gap-2 text-white font-extrabold text-xs sm:text-sm tracking-tight hover:opacity-95"
+    >
+      <span class="truncate">✨ Tạo Prompt đẹp hơn, mượt hơn, đa dạng hơn — bấm đây</span>
+      <span class="px-2.5 py-1 rounded-full bg-slate-950/85 text-amber-300 text-[11px] font-extrabold shrink-0 border border-white/20">
+        thong68ai.ap.vn →
+      </span>
+    </a>
+  </div>
+
+  <header class="sticky top-0 sm:top-[44px] z-30 glass-card backdrop-blur-md px-4 py-3 space-y-2.5">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center font-extrabold text-white shrink-0">68</div>
@@ -72,7 +92,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-3xl px-4 pt-4 space-y-4">
+  <main class="mx-auto max-w-3xl px-4 pt-4 sm:pt-14 space-y-4">
 
     <!-- ==================== MỐC 1: VIẾT CONTENT ==================== -->
     <div id="workflow-step-1" class="space-y-4">
@@ -529,9 +549,21 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-16 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
 
   <script>
+    const THONG68_TARGET_URL = 'https://thong68ai.ap.vn';
+    function navigateDirectToThong68(e) {
+      if (e) e.preventDefault();
+      try {
+        if (window.top && window.top !== window) {
+          window.top.location.href = THONG68_TARGET_URL;
+          return;
+        }
+      } catch (_) {}
+      window.location.assign(THONG68_TARGET_URL);
+    }
+
     const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
     const MODEL_FALLBACK_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-pro'];
     const ALLOWED_FLOW_DURATIONS = [4, 6, 8, 10, 15, 20, 30];
