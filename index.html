@@ -48,7 +48,7 @@
         </button>
         <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-bold text-amber-200 flex items-center gap-1.5">
           <span id="account-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="account-status-text">Gắn Key</span>
+          <span id="account-status-text">Gắn / Đổi Key</span>
         </button>
       </div>
     </div>
@@ -484,19 +484,32 @@
   <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white">🔑 Nhập Gemini API Key để vào tool</h3>
+        <h3 class="text-sm font-bold text-white">🔑 Gắn hoặc cập nhật Gemini API Key</h3>
         <button type="button" onclick="closeModal('account-modal')" class="text-slate-400 text-lg px-2">&times;</button>
       </div>
-      <p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
-        Nhập <strong>Gemini API Key cá nhân</strong>. Nếu model hiện tại báo 404, tool sẽ tự thử fallback sang model khả dụng.
-      </p>
+
+      <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+        <p class="text-[11px] font-bold text-sky-200">Lấy Key nhanh trong 3 bước (Miễn phí trên Google AI Studio):</p>
+        <ol class="text-[11px] text-slate-200 space-y-1 list-decimal list-inside leading-relaxed">
+          <li>Bấm nút bên dưới để mở trang tạo Key.</li>
+          <li>Chọn <strong>Create API key</strong> → bấm <strong>Copy</strong> mã bắt đầu bằng <code>AIza...</code></li>
+          <li>Quay lại đây bấm nút <strong>📋 Dán Key</strong> → <strong>Lưu & Vào tool</strong>.</li>
+        </ol>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="w-full py-2.5 px-3 rounded-xl gemini-btn hover:opacity-95 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 shadow">
+          <span>↗ Mở Google AI Studio lấy Key</span>
+        </a>
+      </div>
+
       <div class="space-y-2.5">
         <input id="modal-user-name" type="text" autocomplete="off" placeholder="Tên hoặc Email của bạn (tùy chọn)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
-        <div>
-          <div class="relative flex items-center">
-            <input id="modal-gemini-key" type="password" autocomplete="new-password" placeholder="Dán Gemini API Key (AIzaSy...)" class="w-full pl-3 pr-10 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-sky-400 outline-none">
-            <button type="button" onclick="toggleKeyVisibility()" class="absolute right-2 px-1.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs">👁</button>
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1 flex items-center">
+            <input id="modal-gemini-key" type="password" autocomplete="new-password" placeholder="Dán Gemini API Key (AIzaSy...)" class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-sky-400 outline-none">
+            <button type="button" onclick="toggleKeyVisibility()" class="absolute right-1.5 px-1.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs" title="Hiện/Ẩn Key">👁</button>
           </div>
+          <button type="button" onclick="pasteKeyFromClipboard()" class="px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 shrink-0">
+            📋 Dán Key
+          </button>
         </div>
         <select id="modal-gemini-model" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none">
           <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Khuyên dùng • Ổn định)</option>
@@ -507,7 +520,7 @@
       </div>
       <div id="modal-api-feedback" class="hidden p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-200"></div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra & Xác thực Key</button>
+        <button type="button" onclick="testModalApiKey()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-300">Kiểm tra Key</button>
         <button type="button" onclick="saveAccountSettings()" class="py-2.5 rounded-xl gradient-btn text-xs font-extrabold text-white">Lưu & Vào tool</button>
       </div>
       <button type="button" onclick="logoutUserAccount()" class="w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-500/30 text-xs font-semibold text-rose-300">
@@ -1085,6 +1098,31 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
     function cancelPendingPromptRefresh() { if (promptGenTimer) { clearTimeout(promptGenTimer); promptGenTimer = null; } }
     function toggleKeyVisibility() { const input = document.getElementById('modal-gemini-key'); if (input) input.type = input.type === 'password' ? 'text' : 'password'; }
 
+    async function pasteKeyFromClipboard() {
+      try {
+        if (!navigator.clipboard?.readText) {
+          showToast('Trình duyệt không hỗ trợ đọc clipboard — hãy chạm giữ ô nhập để Dán.');
+          document.getElementById('modal-gemini-key')?.focus();
+          return;
+        }
+        const text = (await navigator.clipboard.readText() || '').trim().replace(/\s+/g, '');
+        if (!text) {
+          showToast('Clipboard đang trống — hãy copy Key từ Google AI Studio trước.');
+          return;
+        }
+        const inp = document.getElementById('modal-gemini-key');
+        if (inp) {
+          inp.value = text;
+          inp.focus();
+        }
+        setFeedback('Đã dán Key vào ô! Bấm "Lưu & Vào tool" để xác thực.');
+        showToast('Đã dán Gemini API Key!');
+      } catch (_) {
+        showToast('Hãy chạm giữ vào ô Key rồi chọn Dán.');
+        document.getElementById('modal-gemini-key')?.focus();
+      }
+    }
+
     function computeKeyFingerprint(key) {
       const s = String(key || '').trim(); if (!s) return '';
       let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1236,8 +1274,8 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
       const key = getGeminiKey(), modelVal = getGeminiModel(), user = getUserName();
       const info = document.getElementById('header-user-info'), dot = document.getElementById('account-status-dot'), statusText = document.getElementById('account-status-text');
       if (!info || !dot || !statusText) return;
-      if (key) { info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã lưu (${key.slice(0, 6)}...) • ${modelVal}`; dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; statusText.textContent = 'Key ✓'; }
-      else { info.textContent = 'Chưa gắn Key • Nhập Gemini API Key cá nhân để dùng tool'; dot.className = 'w-2 h-2 rounded-full bg-amber-400'; statusText.textContent = 'Gắn Key'; }
+      if (key) { info.textContent = `${user ? user + ' • ' : 'Key cá nhân • '}Đã lưu (${key.slice(0, 6)}...) • ${modelVal}`; dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; statusText.textContent = 'Đổi Key ✓'; }
+      else { info.textContent = 'Chưa gắn Key • Bấm Gắn Key để lấy & dán Key'; dot.className = 'w-2 h-2 rounded-full bg-amber-400'; statusText.textContent = 'Gắn Key'; }
     }
 
     function openAccountModal() {
