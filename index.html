@@ -379,7 +379,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Nhân vật & Ảnh tham chiếu (Ảnh A)</span>
-            <p id="lock-status-subtext" class="text-[11px] text-slate-400">Khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật (giữ nguyên mẫu ảnh, không đổi giới tính)</p>
+            <p id="lock-status-subtext" class="text-[11px] text-slate-400">Khóa nhân vật tham chiếu + khóa sản phẩm theo nhân vật (giữ nguyên mẫu ảnh, dáng cao chuẩn, không đổi giới tính)</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btn-lock-char" onclick="toggleLockCharacterAndProduct()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300">
@@ -570,6 +570,9 @@
     const VERIFIED_FP_STORAGE_KEY = 't68_key_verified_fp';
     const MAX_CONTENT_VARIANTS = 10;
 
+    const BODY_PROPORTION_LOCK = 'Tỷ lệ cơ thể người mẫu chuẩn, dáng cao thanh thoát, cột sống thẳng, chân dài cân đối, không bị lùn/nén khung dọc, không gù vai; camera đặt ngang tầm mắt hoặc hơi thấp nhẹ (low-angle subtle) để tôn dáng, tránh góc ép từ trên cao làm lùn người.';
+    const IDENTITY_AND_ENV_LOCK = 'Giữ nguyên 100% khuôn mặt, tóc, tỷ lệ cơ thể của nhân vật tham chiếu (Ảnh A) và giữ nguyên kiểu dáng/màu/bao bì sản phẩm gốc; CHỈ thay đổi bối cảnh, ánh sáng môi trường và góc quay theo từng cảnh.';
+
     const CONTENT_VARIANTS_SCHEMA = {
       type: 'OBJECT',
       properties: {
@@ -618,12 +621,12 @@
     };
 
     const CAMERA_ANGLE_POOL = [
-      'Góc rộng bối cảnh (Wide establishing) giới thiệu chủ thể',
-      'Góc trung ngang tầm mắt (Medium eye-level) tương tác tự nhiên',
-      'Góc cận cảnh chi tiết (Close-up) làm nổi bật chất liệu & kết cấu',
-      'Góc nghiêng 3/4 (3/4 angle) tạo chiều sâu không gian',
-      'Góc POV cầm trên tay / trải nghiệm thực tế',
-      'Góc lia ngang mượt (Dolly/Pan) theo chuyển động chủ thể'
+      'Full-body tracking shot (toàn thân dáng cao, lùi máy đủ thở khung)',
+      'Low-angle 3/4 hero shot (góc hơi thấp tôn chiều cao & thần thái)',
+      'Medium-full 3/4 walk-and-talk (bước đi tự nhiên, giữ dáng thẳng)',
+      'Over-the-shoulder / POV tương tác sản phẩm',
+      'Macro / Close-up chi tiết sản phẩm cắt chèn mượt',
+      'Dolly-arc orbit 3/4 (lia vòng bán nguyệt có chiều sâu)'
     ];
 
     const VIDEO_TYPE_SKILLS = {
@@ -637,86 +640,86 @@
 
     const VIDEO_TYPE_ACTION_SKILLS = {
       'Review sản phẩm': {
-        identity: 'Thử nghiệm thực tế & soi chi tiết trung thực (không biến thành standee đứng giơ hàng tĩnh).',
+        identity: 'Thử nghiệm thực tế & soi chi tiết trung thực, dáng đứng thẳng cân đối, không đứng tĩnh kiểu standee.',
         beats: [
-          'Mở/cầm sản phẩm trên tay, kiểm tra chi tiết & bắt đầu thao tác thử ngay lập tức',
-          'Đang sử dụng thật trong tình huống đời sống, quay cận kết cấu/phản ứng thực tế',
-          'So sánh trước-sau hoặc chuyển đổi tư thế thử để chứng minh điểm mạnh',
-          'Chốt cảm nhận tự nhiên sau khi dùng xong, giữ sản phẩm đúng nhận diện'
+          'Bước vào khung hình toàn thân rồi dừng nhẹ, cầm sản phẩm kiểm tra chi tiết',
+          'Thao tác thử thực tế trong không gian thật, chuyển sang cận cảnh chất liệu',
+          'So sánh góc nhìn/hiệu ứng ở bối cảnh mới với chuyển động cơ thể tự nhiên',
+          'Chốt cảm nhận sau trải nghiệm, giữ nguyên dáng sản phẩm'
         ],
-        sceneVariation: 'Đổi không gian thực tế qua từng cảnh (bàn làm việc, ánh sáng tự nhiên, ngoài trời, góc cầm tay soi chi tiết), thay đổi khoảng cách máy & thao tác thử sản phẩm.'
+        sceneVariation: 'Đổi bối cảnh thực tế qua từng cảnh (sảnh sáng tự nhiên, bàn làm việc tối giản, ban công nắng chiều, góc cầm tay cận cảnh), đổi cự ly & góc máy.'
       },
       'Quảng cáo bán hàng': {
-        identity: 'Nhịp thương mại bùng nổ, khoảnh khắc dùng tạo hiệu ứng "wow" tức thì & chốt hành động.',
+        identity: 'Nhịp TVC/Social Ad sắc nét, dáng người mẫu cao chuẩn tôn phom, chuyển cảnh dứt khoát & chốt lợi ích.',
         beats: [
-          'Cú hook chạm nỗi đau bằng hành động dùng/thử gây chú ý ngay giây đầu',
-          'Chuyển cảnh năng động khoe lợi ích lõi khi sản phẩm đang vận hành/mặc lên người',
-          'Góc 3D/cận cảnh nhấn điểm khác biệt & độ hoàn thiện nổi bật',
-          'Khoảnh khắc tự tin chốt lựa chọn với nhịp máy dứt khoát'
+          'Full-body hero entrance với cú bước chân tự tin tạo hook ngay giây đầu',
+          'Dolly-in 3/4 khoe độ hoàn thiện & thao tác dùng sản phẩm nổi bật',
+          'Cutaway macro ánh sáng/kết cấu kết hợp góc quay 3D chiều sâu',
+          'Low-angle chốt dáng sang trọng, giữ trọn nhận diện sản phẩm'
         ],
-        sceneVariation: 'Đổi bối cảnh tương phản cao & nhịp chuyển cảnh (studio tối giản, không gian năng động, cận cảnh điểm bán, góc chốt nổi bật), mỗi cảnh 1 hành động nhấn lợi ích.'
+        sceneVariation: 'Đổi bối cảnh thương mại tương phản cao (studio ánh sáng kiến trúc, đường phố hiện đại, không gian kính, góc cận điểm bán) nhưng giữ nguyên 100% nhân vật & sản phẩm.'
       },
       'Phim ngắn': {
-        identity: 'Điện ảnh có nhân vật & xung đột/cảm xúc; sản phẩm xuất hiện như đạo cụ gắn liền số phận cảnh.',
+        identity: 'Điện ảnh 35mm chân thực, nhân vật dáng cao có chiều sâu nội tâm, sản phẩm gắn tự nhiên với mạch truyện.',
         beats: [
-          'Mở đầu tình huống điện ảnh có ánh sáng & tâm trạng rõ rệt, sản phẩm xuất hiện tự nhiên',
-          'Bước ngoặt nhỏ khi nhân vật tương tác/sử dụng sản phẩm để giải quyết khoảnh khắc',
-          'Cao trào cảm xúc hoặc chuyển dịch ánh sáng/không gian theo mạch phim',
-          'Cảnh khép lại giàu dư âm, giữ dáng sản phẩm nguyên vẹn'
+          'Wide establishing dáng nhân vật bước qua không gian có ánh sáng phân tầng',
+          'Tracking 3/4 ghi lại khoảnh khắc nhân vật tương tác/sử dụng sản phẩm',
+          'Chuyển dịch ánh sáng & nhịp máy theo cao trào cảm xúc',
+          'Khung toàn thân/bán toàn khép lại giàu dư âm, giữ đúng sản phẩm'
         ],
-        sceneVariation: 'Đổi bối cảnh theo diễn biến cảm xúc & thời điểm (hành lang/quán cà phê/khung cửa hoàng hôn/nội thất), đổi cự ly máy và tư thế nhân vật để tạo mạch kể.'
+        sceneVariation: 'Đổi bối cảnh theo diễn biến phim (hành lang ánh sáng xiên, quán cà phê tối giản, cầu thang/khung cửa chiều tà, phòng khách điện ảnh) mà không đổi nhân vật.'
       },
       'Kể chuyện': {
-        identity: 'Tự sự có mở - biến chuyển - kết quả; ưu tiên chuyển động cơ thể & bối cảnh có chiều sâu.',
+        identity: 'Tự sự có mở - biến chuyển - kết quả; ưu tiên chuyển động cơ thể thanh thoát & bối cảnh có chiều sâu.',
         beats: [
-          'Đặt bối cảnh kỷ niệm/thói quen cũ bằng khung hình rộng có chiều sâu',
+          'Đặt bối cảnh mở đầu rộng thoáng để tôn vóc dáng & không gian',
           'Khoảnh khắc thử/áp dụng sản phẩm lần đầu với ánh mắt & cử chỉ chân thành',
-          'Sự thay đổi nhịp sống rõ rệt khi dùng đều đặn qua từng góc máy',
-          'Cú chốt ấm áp, gửi gắm trải nghiệm đọng lại'
+          'Sự thay đổi nhịp sống rõ rệt qua từng góc máy & bối cảnh mới',
+          'Cú chốt ấm áp, giữ trọn nhận diện mẫu & sản phẩm'
         ],
-        sceneVariation: 'Đổi khung cảnh theo từng mốc câu chuyện (quá khứ/hiện tại, góc nhìn rộng rồi thu hẹp vào chi tiết, đổi ánh sáng & góc tương tác).'
+        sceneVariation: 'Đổi khung cảnh theo từng mốc câu chuyện (không gian sáng sớm, góc làm việc, dạo phố chiều, nội thất ấm áp).'
       },
       'Giáo dục': {
-        identity: 'Minh họa trực quan "nhìn là hiểu ngay", tập trung thao tác đúng cách & mẹo sử dụng.',
+        identity: 'Minh họa trực quan "nhìn là hiểu ngay", dáng đứng chuẩn, thao tác rõ ràng & dễ áp dụng.',
         beats: [
-          'Đặt câu hỏi/lỗi sai phổ biến bằng thao tác trực quan dễ hiểu',
-          'Hướng dẫn bước dùng chuẩn xác với góc máy cận tay & điểm nhấn rõ ràng',
-          'Kiểm chứng kết quả/mẹo tối ưu khi áp dụng đúng cách',
-          'Tóm gọn 1 ghi nhớ dễ áp dụng ngay'
+          'Mở đầu bằng tình huống thực tế dễ gặp với khung hình cân đối',
+          'Hướng dẫn thao tác dùng đúng cách kết hợp góc cận tay',
+          'Kiểm chứng kết quả/mẹo tối ưu qua góc quay khác',
+          'Tóm gọn 1 ghi nhớ rõ ràng, giữ nguyên sản phẩm'
         ],
-        sceneVariation: 'Đổi bối cảnh minh họa trực quan theo từng ý (không gian thực hành, cận cảnh thao tác/chi tiết, góc đối diện giải thích rõ ràng).'
+        sceneVariation: 'Đổi bối cảnh minh họa theo từng ý (không gian thực hành, góc bàn thao tác, góc đối diện giải thích).'
       },
       'Vlog': {
-        identity: 'Nhật ký sống động, chuyển động liên tục như quay bằng máy cầm tay/POV đời thường.',
+        identity: 'Vlog lifestyle siêu thực như quay bằng gimbal/máy ảnh cao cấp, dáng đi tự nhiên, đổi địa điểm liên tục.',
         beats: [
-          'Chào cảnh kiểu POV/walk-and-talk khi đang di chuyển hoặc chuẩn bị ra ngoài',
-          'Ghi lại khoảnh khắc dùng/thử sản phẩm giữa ngày bận rộn, không dàn dựng gượng',
-          'Đổi điểm dừng chân (quán nước, ban công, góc làm việc) kèm tương tác tự nhiên',
-          'Chốt vlog nhẹ nhàng, rủ rê thử trải nghiệm'
+          'Walk-and-talk toàn thân/3/4 mở đầu tự nhiên như đang đi cùng người xem',
+          'Ghi lại khoảnh khắc dùng/thử sản phẩm tại điểm dừng chân đầu tiên',
+          'Chuyển sang địa điểm mới với góc máy POV/nghiêng 3/4 sinh động',
+          'Chốt vlog nhẹ nhàng, giữ nguyên nhân vật & sản phẩm'
         ],
-        sceneVariation: 'Đổi điểm di chuyển tự nhiên như nhật ký (đi bộ, ngồi bàn, góc selfie/POV, đổi khung nền đời sống) nhưng vẫn giữ đúng sản phẩm.'
+        sceneVariation: 'Đổi địa điểm đời thường qua từng cảnh (vỉa hè rợp cây, quán cà phê, bậc thềm, góc studio sáng) nhưng giữ nguyên mẫu & sản phẩm.'
       }
     };
 
     const NICHE_TRY_USE_ACTIONS = {
-      womens_wear: ['khoác/chỉnh vạt áo', 'xoay nhẹ khoe phom rủ', 'bước đi bắt nhịp vải', 'chạm kiểm tra đường may'],
-      mens_wear: ['chỉnh cổ áo/tay áo', 'sải bước dứt khoát', 'nghiêng người khoe phom đứng', 'kiểm tra độ dày vải'],
+      womens_wear: ['sải bước khoe phom rủ', 'xoay nhẹ 3/4 bắt sáng vải', 'chỉnh vạt áo tự tin', 'dừng dáng thẳng tôn chân'],
+      mens_wear: ['bước đi dứt khoát tôn vai', 'chỉnh cổ áo/tay áo', 'nghiêng người khoe phom đứng', 'dừng dáng vững chãi'],
       cosmetics: ['lấy lượng vừa đủ ra mu bàn tay', 'tán đều chất kem/serum', 'soi gương kiểm tra độ tệp', 'chạm nhẹ khoe độ bóng khỏe'],
       personal_care: ['tạo bọt mịn trong lòng bàn tay', 'massage nhẹ nhàng', 'rửa sạch & lau khô ráo', 'cảm nhận độ thông thoáng'],
       electronics: ['cắm/kết nối & bật thử', 'xoay góc soi cổng/nút bấm', 'thao tác thực tế trên bàn làm việc', 'kiểm tra đèn tín hiệu'],
-      footwear: ['xỏ chân & buộc dây', 'nhún thử độ đàn hồi đế', 'bước đi/đổi hướng kiểm tra bám', 'quay cận mũi & vân đế'],
+      footwear: ['bước đi full-body khoe dáng chân', 'nhún thử độ đàn hồi đế', 'đổi hướng kiểm tra bám', 'quay cận mũi & vân đế'],
       accessories: ['đeo/chỉnh vào vị trí', 'nghiêng mặt bắt sáng phản chiếu', 'tháo/cầm soi chi tiết hoàn thiện', 'phối cùng trang phục thực tế'],
       kids_wear: ['mặc thử & vươn vai thoải mái', 'chạy nhảy nhẹ khoe độ co giãn', 'kiểm tra cổ áo mềm mại', 'cười tươi trong ánh sáng ban ngày'],
       appliances: ['mở nắp/cho nguyên liệu', 'nhấn nút & quan sát vận hành', 'lấy thành phẩm nóng hổi', 'lau vệ sinh nhanh gọn'],
-      bags: ['đeo vai/đeo chéo & sải bước', 'mở khóa lấy đồ bên trong', 'đặt xuống bàn giữ phom', 'soi vân da & đường chỉ'],
+      bags: ['đeo vai/đeo chéo dáng cao chuẩn', 'mở khóa lấy đồ bên trong', 'đặt xuống bàn giữ phom', 'soi vân da & đường chỉ'],
       health: ['chuẩn bị khẩu phần dùng hằng ngày', 'sử dụng đúng tư thế hỗ trợ', 'thư giãn/vận động nhẹ sau dùng', 'duy trì thói quen đều đặn']
     };
 
     const HOOK_VOICE_SKILLS = {
-      auto: { label: 'Tự động theo loại video', hookRule: 'Mở đầu bám sát loại video, tự nhiên.', voiceRule: 'Giữ nhịp nhất quán, tròn câu.', visualCue: 'Biểu cảm tự nhiên theo góc máy.' },
-      shock: { label: 'Giật gân', hookRule: 'Mở đầu bằng tuyên bố gây chú ý mạnh.', voiceRule: 'Nhịp dứt khoát, không cụt từ.', visualCue: 'Zoom cận đột ngột, ánh sáng tương phản.' },
-      alpha: { label: 'Bá đạo', hookRule: 'Mở đầu tự tin, chủ động dẫn dắt.', voiceRule: 'Điềm tĩnh, chắc nịch, chốt gọn.', visualCue: 'Góc máy thấp nhẹ, thần thái tự tin.' },
-      humorous: { label: 'Hài hước', hookRule: 'Mở đầu dí dỏm, gần gũi đời sống.', voiceRule: 'Tung hứng tự nhiên, có cú chốt vui.', visualCue: 'Biểu cảm lém lỉnh.' },
+      auto: { label: 'Tự động theo loại video', hookRule: 'Mở đầu bám sát loại video, tự nhiên.', voiceRule: 'Giữ nhịp nhất quán, tròn câu.', visualCue: 'Thần thái tự tin, khung hình cân đối.' },
+      shock: { label: 'Giật gân', hookRule: 'Mở đầu bằng tuyên bố gây chú ý mạnh.', voiceRule: 'Nhịp dứt khoát, không cụt từ.', visualCue: 'Dolly-in nhanh + ánh sáng tương phản.' },
+      alpha: { label: 'Bá đạo', hookRule: 'Mở đầu tự tin, chủ động dẫn dắt.', voiceRule: 'Điềm tĩnh, chắc nịch, chốt gọn.', visualCue: 'Low-angle tôn dáng, thần thái đĩnh đạc.' },
+      humorous: { label: 'Hài hước', hookRule: 'Mở đầu dí dỏm, gần gũi đời sống.', voiceRule: 'Tung hứng tự nhiên, có cú chốt vui.', visualCue: 'Biểu cảm lém lỉnh, chuyển cảnh mượt.' },
       suspense: { label: 'Gây cấn', hookRule: 'Mở đầu treo tình huống/thử thách.', voiceRule: 'Ngắt nghỉ có chủ đích, đẩy nhịp về cuối.', visualCue: 'Ánh sáng kịch tính, máy lia chậm.' },
       curiosity: { label: 'Tò mò', hookRule: 'Mở đầu bằng khoảng trống thông tin.', voiceRule: 'Hé lộ dần công dụng, chốt ở cuối.', visualCue: 'Che khuất một phần rồi hé lộ.' },
       contrarian: { label: 'Phản trực giác', hookRule: 'Đi ngược thói quen phổ biến rồi chứng minh.', voiceRule: 'Thẳng thắn, lập luận rõ.', visualCue: 'Đối lập trực quan.' },
@@ -884,7 +887,7 @@
 
     function buildCameraAnglePlan(totalScenes, autoAngles) {
       const n = Math.max(1, Number(totalScenes) || 1);
-      if (!autoAngles) return Array.from({ length: n }, () => 'Giữ cố định góc máy trung cảnh ổn định');
+      if (!autoAngles) return Array.from({ length: n }, () => 'Full-body / 3/4 cân đối, giữ dáng thẳng');
       return Array.from({ length: n }, (_, idx) => {
         if (idx === 0) return CAMERA_ANGLE_POOL[0];
         if (idx === n - 1 && n > 1) return CAMERA_ANGLE_POOL[1];
@@ -1215,7 +1218,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
       const autoAngles = Boolean(document.getElementById('opt-auto-angles')?.checked);
       const titleEl = document.getElementById('active-skill-title'), detailEl = document.getElementById('active-skill-detail');
       if (titleEl) titleEl.textContent = `${vt} (${paceLabel}) • Hook: ${hookSkill.label} • ${vs} • ${sec}s (~${minW}–${maxW} từ/cảnh)`;
-      if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | Hành động: ${actionSkill.identity} | Góc máy: ${autoAngles ? 'Tự phân bổ' : 'Cố định'} | ${is3DOn ? `3D MẠNH (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
+      if (detailEl) detailEl.textContent = `${vSkill.copyStyle} | Dáng cao chuẩn + đổi bối cảnh | Góc máy: ${autoAngles ? 'Tự phân bổ' : 'Cố định'} | ${is3DOn ? `3D MẠNH (${prod3d.nicheName}): ${prod3d.baseGuide}` : '3D đang TẮT.'}`;
     }
 
     function getSceneWordStatus(wc) {
@@ -1495,14 +1498,16 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
         ? `BẮT BUỘC BẬT HIỆU ỨNG 3D CƯỜNG ĐỘ CAO (ĐẶC BIỆT RÕ TRÊN VIDEO): Ngành "${prod3d.nicheName}". Bảo toàn sản phẩm gốc: ${prod3d.baseGuide}. Phải đưa trực tiếp chuyển động máy + chiều sâu 3D + ánh sáng quét vào từng prompt: ${prod3d.motionSpec}`
         : 'Hiệu ứng 3D: TẮT.';
 
-      const refARule = opts.keepRefA
-        ? `Giữ nguyên Ảnh A nhất quán ở mọi cảnh, NHƯNG BẮT BUỘC đổi tư thế/cử chỉ, động tác thử hoặc dùng sản phẩm (actionBeat) và góc quay qua từng cảnh để không bị giống 1 khung review đứng yên.`
-        : `TẮT GIỮ NGUYÊN ẢNH A: BẮT BUỘC tạo các cảnh quay KHÁC NHAU rõ rệt cho nhân vật qua từng cảnh (khác bối cảnh, khác tư thế/hành động dùng-thử, khác ánh sáng và khoảng cách máy), tối ưu theo loại video "${opts.videoType}": ${actionSkill.sceneVariation} Vẫn giữ nguyên nhận diện sản phẩm gốc và không tự ý đổi giới tính nếu chưa nêu rõ.`;
+      const refARule = `${IDENTITY_AND_ENV_LOCK} ${BODY_PROPORTION_LOCK} ${
+        opts.keepRefA
+          ? 'Giữ nguyên Ảnh A nhất quán ở mọi cảnh, NHƯNG BẮT BUỘC đổi bối cảnh, tư thế dáng cao, hành động (actionBeat) và góc quay qua từng cảnh để không bị giống 1 khung review đứng yên.'
+          : `TẮT GIỮ NGUYÊN ẢNH A: BẮT BUỘC đổi bối cảnh & góc quay rõ rệt qua từng cảnh theo "${opts.videoType}": ${actionSkill.sceneVariation} Vẫn giữ nguyên 100% khuôn mặt/dáng người của Ảnh A và sản phẩm gốc.`
+      }`;
 
       const extraRules = [
         refARule,
         opts.keepVoice ? `Đồng nhất giọng đọc theo mã ${lockId} (${opts.voiceRegion}${opts.voiceDescription ? ', ' + opts.voiceDescription : ''}).` : `Đổi sắc thái giọng nhẹ (${opts.voiceRegion}).`,
-        opts.autoAngles ? 'Áp dụng đúng cameraAngle đã phân bổ.' : 'Giữ góc máy trung cảnh ổn định.',
+        opts.autoAngles ? 'Áp dụng đúng cameraAngle đã phân bổ.' : 'Giữ góc máy full-body/3/4 cân đối ổn định.',
         opts.titleScene1 ? 'Cảnh 1 có chữ tiêu đề ngắn gọn.' : 'Không thêm chữ tiêu đề ở cảnh 1.',
         opts.viSubtitle ? 'Có phụ đề tiếng Việt khớp lời thoại.' : 'Không chèn phụ đề.',
         opts.noStrayText ? 'Không logo lạ/watermark.' : 'Cho phép nhãn gốc.',
@@ -1514,18 +1519,19 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":""}]}`,
         sceneRole: rolePlan[idx], actionBeat: actionPlan[idx], cameraAngle: anglePlan[idx], currentDialogue: scenes[idx]?.script || ''
       }));
 
-      const fullPrompt = `Bạn là đạo diễn AI chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()}.
+      const fullPrompt = `Bạn là đạo diễn hình ảnh AI siêu thực (photorealistic 35mm cinema / commercial DP) chuyên viết kịch bản & prompt video cho ${tool.toUpperCase()}.
 Thiết lập bắt buộc từ Bước 2:
 - Số cảnh: ${numScenes} cảnh × ${sec}s/cảnh (Tổng ${numScenes * sec}s)
 - Thể loại: "${opts.videoType}" — Skill hành động: "${actionSkill.identity}" — Hook: "${hookSkill.label}" (${hookSkill.visualCue}) — Phong cách: "${opts.visualStyle}" — Tỷ lệ: "${opts.aspectRatio}" — Ngôn ngữ: "${lang}".
+- Quy tắc bắt buộc mọi cảnh: ${BODY_PROPORTION_LOCK} ${IDENTITY_AND_ENV_LOCK}
 ${effect3DBlock}
 ${rewriteDialogue ? `NHIỆM VỤ 1 - VIẾT LẠI LỜI THOẠI THEO ĐÚNG ${numScenes} CẢNH:
 Content gốc: "${sourceContent}"
 - ${getScenePacingGuidance(sec, numScenes)}
 - Độ dài linh hoạt quanh ${minW}–${maxW} từ/cảnh (mục tiêu ~${targetW} từ/cảnh), câu tròn ý, KHÔNG cắt cụt từ.
 - Skill Hook "${hookSkill.label}": ${hookSkill.hookRule} ${hookSkill.voiceRule}` : `NHIỆM VỤ 1 - GIỮ LỜI THOẠI HIỆN TẠI (trọn câu, không cụt).`}
-NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO SINH ĐỘNG:
-- MỖI CẢNH PHẢI THỂ HIỆN RÕ actionBeat (thử/dùng/tương tác thật với sản phẩm, tránh cảnh đứng cầm sản phẩm review lặp lại).
+NHIỆM VỤ 2 - VIẾT PROMPT TẠO VIDEO SIÊU THỰC, ĐA DẠNG GÓC QUAY, DÁNG CAO CHUẨN:
+- Mỗi cảnh PHẢI ghi rõ: (1) Bối cảnh mới khác cảnh trước, (2) Góc máy & cự ly tôn dáng cao (không ép lùn), (3) Chuyển động/actionBeat thực tế với sản phẩm, (4) Ánh sáng & chất liệu quang học chân thực (da thật có lỗ chân lông, phản xạ ánh sáng tự nhiên, motion blur mượt).
 - Tuân thủ nghiêm khóa mẫu/sản phẩm (${lockCharacterAndProduct ? 'KHÓA CHẶT: không tự suy diễn giới tính mẫu nếu ảnh/ghi chú không nêu rõ' : 'MỞ KHÓA'}). Tùy chọn: ${extraRules}
 - Ảnh đính kèm: ${refPayload.roles.length ? refPayload.roles.join(' | ') : 'Không có'}. Ghi chú mẫu: "${stripMetaLabelsFromCopy(primaryChar.description || '')}". Sản phẩm khóa: "${prodLockText}".
 - Cảnh: ${JSON.stringify(existingScenesPayload)}.
@@ -1547,15 +1553,18 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
         const finalPrompts = Array.from({ length: numScenes }, (_, idx) => {
           const item = parsed.prompts.find(p => Number(p.sceneIndex) === idx + 1) || parsed.prompts[idx];
           let pText = String(item?.prompt || '').trim();
+          if (pText && !/(tall slender|proportioned|low-angle|full-body)/i.test(pText)) {
+            pText = `${pText} [${BODY_PROPORTION_LOCK}]`;
+          }
           if (opts.effect3D && pText && !/(3d parallax|orbital|360-degree|180-degree|z-axis|volumetric rim|ray-traced)/i.test(pText)) {
             pText = `${pText} [3D FX (${prod3d.nicheName}): ${prod3d.motionSpec}]`;
           }
           return pText;
         });
         geminiScenePromptsList = finalPrompts; promptSignatureBuilt = getCurrentSetupSignature(); lastAutoRewriteKey = `${selectedVariantIdx}::${sourceContent}::${promptSignatureBuilt}`;
-        setStep3AutoStatus(`✓ Đã đồng bộ ${numScenes} cảnh × ${sec}s (${numScenes * sec}s • ~${minW}–${maxW} từ/cảnh) • Skill ${opts.videoType} • ${opts.effect3D ? `3D MẠNH BẬT (${prod3d.nicheName})` : '3D TẮT'}`);
+        setStep3AutoStatus(`✓ Đã đồng bộ ${numScenes} cảnh × ${sec}s (${numScenes * sec}s • ~${minW}–${maxW} từ/cảnh) • Skill ${opts.videoType} • Dáng cao chuẩn • ${opts.effect3D ? `3D MẠNH BẬT (${prod3d.nicheName})` : '3D TẮT'}`);
         renderPromptsFromState(); runPipelineCheck(false);
-        if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt sinh động!' : 'Gemini đã viết xong Prompt sinh động!');
+        if (notify) showToast(rewriteDialogue ? 'Gemini đã viết lại lời thoại & Prompt dáng cao siêu thực!' : 'Gemini đã viết xong Prompt dáng cao siêu thực!');
       } catch (err) { lastAutoRewriteKey = ''; setErrorBanner(`Lỗi Gemini: ${err.message}`); setStep3AutoStatus('Lỗi viết Prompt — bấm "Thử lại" hoặc đổi Model.'); if (notify) showToast(`Lỗi: ${err.message}`); }
       finally { isGeneratingPrompts = false; renderPromptsFromState(); }
     }
@@ -1586,7 +1595,7 @@ Trả về JSON: {"prompts":[{"sceneIndex":1,"dialogue":"...","prompt":"..."}]}`
 
     function syncLockButtonUI() {
       const btn = document.getElementById('btn-lock-char'), sub = document.getElementById('lock-status-subtext'); if (!btn || !sub) return;
-      if (lockCharacterAndProduct) { btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300'; btn.textContent = '🔒 Đã khóa NV + SP'; sub.textContent = 'Đang khóa ảnh mẫu tham chiếu + khóa sản phẩm (không tự đổi giới tính)'; }
+      if (lockCharacterAndProduct) { btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300'; btn.textContent = '🔒 Đã khóa NV + SP'; sub.textContent = 'Đang khóa ảnh mẫu tham chiếu + khóa sản phẩm (dáng cao chuẩn, không đổi giới tính)'; }
       else { btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200'; btn.textContent = '🔓 Mở khóa NV + SP'; sub.textContent = 'Đang mở khóa — cho phép cập nhật lại mẫu tham chiếu & sản phẩm'; }
     }
 
